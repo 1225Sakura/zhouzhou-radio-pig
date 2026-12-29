@@ -6,10 +6,13 @@
 import { appendFile, readFile, mkdir, readdir, rename, copyFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { mkdirSync, writeFileSync } from 'node:fs';
 
 export const DATA_DIR = fileURLToPath(new URL('../data/', import.meta.url));
 const SESSIONS = join(DATA_DIR, 'sessions');
 const ARCHIVE = join(SESSIONS, 'archive');
+const DISMISSED = join(SESSIONS, '.last-dismissed');   // 用户点过「忽略」的上一场 id（重启后不再弹）
+function markDismissed(id) { try { mkdirSync(SESSIONS, { recursive: true }); writeFileSync(DISMISSED, String(id || ''), 'utf8'); } catch {} }
 
 let chain = Promise.resolve();   // 串行化写入
 let current = null;              // { sessionId, path, events }
@@ -19,6 +22,7 @@ const serialize = (op) => (chain = chain.then(op, op));
 
 export async function init(now = Date.now()) {
   await mkdir(ARCHIVE, { recursive: true });
+  const dismissed = await readFile(DISMISSED, 'utf8').then((x) => x.trim()).catch(() => '');
   // 启动即「新一场」：已有活动场次 → 归档为上一场（FR-14）
   const files = (await readdir(SESSIONS).catch(() => [])).filter((f) => f.endsWith('.jsonl')).sort();
   if (files.length) {
@@ -33,13 +37,21 @@ export async function init(now = Date.now()) {
         current = { sessionId, path, events };
         if (!last) {   // 续接时也把最近一场归档作为「上一场」保留，重启服务不丢「恢复」
           const arch = (await readdir(ARCHIVE).catch(() => [])).filter((x) => x.endsWith('.jsonl')).sort();
-          for (const af of arch.reverse()) { const evs = await readAll(join(ARCHIVE, af)); if (evs.length > 1) { last = { sessionId: evs[0].p?.sessionId || af, path: join(ARCHIVE, af), events: evs, summary: summarize(evs) }; break; } }
+          for (const af of arch.reverse()) {
+            const evs = await readAll(join(ARCHIVE, af));
+            if (evs.length > 1) {
+              const sm = summarize(evs); const sid = evs[0].p?.sessionId || af.replace(/\.jsonl$/, '');
+              if (sid !== dismissed && (sm.sung > 0 || sm.totalMs > 0)) last = { sessionId: sid, path: join(ARCHIVE, af), events: evs, summary: sm };
+              break;   // 只看最近一场；空场或被忽略就不再拿更早的旧场次打扰
+            }
+          }
         }
         return { current, last };
       }
       const archived = join(ARCHIVE, f);
       await rename(path, archived).catch(() => {});
-      last = { sessionId, path: archived, events, summary: summarize(events) };
+      const sm = summarize(events);
+      if (sessionId !== dismissed && (sm.sung > 0 || sm.totalMs > 0)) last = { sessionId, path: archived, events, summary: sm };
     }
     for (const extra of files.slice(0, -1)) await rename(join(SESSIONS, extra), join(ARCHIVE, extra)).catch(() => {});
   }
@@ -85,7 +97,7 @@ export function appendAll(list) {
 
 export function get() { return current; }
 export function getLast() { return last; }
-export function dismissLast() { last = null; }
+export function dismissLast() { const id = last?.sessionId; last = null; if (id) markDismissed(id); }
 
 export function summarize(events, settings = {}) {
   const x = events.filter((e) => e.type === 'song_start').length;
@@ -117,10 +129,12 @@ export function foldTotalMs(events) {
 export async function reset(now = Date.now(), { keepLast = false } = {}) {
   return serialize(async () => {
     if (current) {
-      last = { sessionId: current.sessionId, path: current.path, events: current.events, summary: summarize(current.events) };
-      const archived = join(ARCHIVE, current.sessionId + '.jsonl');
+      const oldId = current.sessionId; const sm = summarize(current.events);
+      last = (sm.sung > 0 || sm.totalMs > 0) ? { sessionId: oldId, path: current.path, events: current.events, summary: sm } : null;
+      const archived = join(ARCHIVE, oldId + '.jsonl');
       await rename(current.path, archived).catch(() => {});
-      last.path = archived;
+      if (last) last.path = archived;
+      if (!keepLast) markDismissed(oldId);   // 重置后重启也不再弹旧场
     }
     const sessionId = newSessionId(now);
     current = { sessionId, path: join(SESSIONS, sessionId + '.jsonl'), events: [] };
@@ -147,6 +161,7 @@ export async function restore(now = Date.now()) {
     const event = { seq: events.length + 1, t: now, type: 'session_restore', p: { fromSessionId: last.sessionId } };
     current.events.push(event);
     await appendFile(path, JSON.stringify(event) + '\n');
+    markDismissed(last?.sessionId);
     last = null;
     return current;
   });

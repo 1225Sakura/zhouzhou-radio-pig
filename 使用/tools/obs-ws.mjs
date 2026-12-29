@@ -65,7 +65,9 @@ if (cmd === 'probe') {
   await call('SetInputSettings', { inputName: name, inputSettings: settings, overlay: true });
   const items = await call('GetSceneItemList', { sceneName: scene });
   const it = items.sceneItems.find((i) => i.sourceName === name);
-  if (it) await call('SetSceneItemTransform', { sceneName: scene, sceneItemId: it.sceneItemId, sceneItemTransform: { positionX: 0, positionY: 0, alignmentX: 0, alignmentY: 0, boundsType: 'OBS_BOUNDS_NONE', scaleX: 1, scaleY: 1, width: w, height: h } });
+  // 只在新建时归零；已存在的源保留用户摆放的位置/裁切（start-all 与一键配置都会调用本命令）。
+  if (it && !out.existed) await call('SetSceneItemTransform', { sceneName: scene, sceneItemId: it.sceneItemId, sceneItemTransform: { positionX: 0, positionY: 0, alignment: 5, boundsType: 'OBS_BOUNDS_NONE', scaleX: 1, scaleY: 1 } });
+  if (it) { const tr = it.sceneItemTransform || (await call('GetSceneItemTransform', { sceneName: scene, sceneItemId: it.sceneItemId })).sceneItemTransform; out.positionKept = { x: tr.positionX, y: tr.positionY, cropLeft: tr.cropLeft, cropTop: tr.cropTop }; }
   out.scene = scene; out.canvas = { w, h }; out.source = name;
 }
 if (cmd === 'verify') {

@@ -17,7 +17,8 @@ export async function callObs(requestType, requestData = {}, timeoutMs = 4000) {
   return done;
 }
 let lastApplied = '';
-// 把叠层浏览器源缩放到 bounds（画布像素，基于 1080 宽设计稿）
+// 把叠层浏览器源缩到 bounds（设计稿像素→画布），只改裁切；位置保留用户拖动后的屏幕偏移。
+// 偏移 = 当前 positionX/Y - 当前裁切起始 = 用户相对自动位置的移动量。这样队列变长/布局改变只重算裁切，不再把源挪回预设位置。
 export async function fitOverlaySource(bounds, pad = 24) {
   if (!bounds || !bounds.w || !bounds.h) return null;
   const v = await callObs('GetVideoSettings');
@@ -37,6 +38,11 @@ export async function fitOverlaySource(bounds, pad = 24) {
   }
   const items = await callObs('GetSceneItemList', { sceneName: scene });
   const it = items.sceneItems.find((i) => i.sourceName === OVERLAY_SOURCE); if (!it) return { error: 'source not in scene' };
+  const tr = it.sceneItemTransform || (await callObs('GetSceneItemTransform', { sceneName: scene, sceneItemId: it.sceneItemId })).sceneItemTransform;
+  const offsetX = Math.round((Number(tr.positionX) || 0) - (Number(tr.cropLeft) || 0));
+  const offsetY = Math.round((Number(tr.positionY) || 0) - (Number(tr.cropTop) || 0));
   const cropL = Math.max(0, x), cropT = Math.max(0, y), cropR = Math.max(0, cw - (x + w)), cropB = Math.max(0, ch - (y + h));
-  await callObs('SetSceneItemTransform', { sceneName: scene, sceneItemId: it.sceneItemId, sceneItemTransform: { positionX: x, positionY: y, alignmentX: 0, alignmentY: 0, boundsType: 'OBS_BOUNDS_NONE', scaleX: 1, scaleY: 1, cropLeft: cropL, cropTop: cropT, cropRight: cropR, cropBottom: cropB } });
+  await callObs('SetSceneItemTransform', { sceneName: scene, sceneItemId: it.sceneItemId, sceneItemTransform: { positionX: x + offsetX, positionY: y + offsetY, alignment: Number(tr.alignment ?? 5), boundsType: 'OBS_BOUNDS_NONE', scaleX: 1, scaleY: 1, cropLeft: cropL, cropTop: cropT, cropRight: cropR, cropBottom: cropB } });
+  lastApplied = key;
+  return { x, y, w, h, positionX: x + offsetX, positionY: y + offsetY, offsetX, offsetY };
 }

@@ -1,4 +1,5 @@
 /* 舟粥电台 · 控制台 v4 · 可爱风（浅色 + 跟随系统深色） — FR-04 · PROP-07 · T-P4-01 */
+[hidden] { display: none !important; }   /* .banner / .btn 的 display:flex 会压过浏览器 hidden 默认样式，曾导致「忽略」点了仍显示 */
 :root {
   --bg1: #fff5fa; --bg2: #f4f0ff; --card: #ffffff; --card-brd: #ffd9ea; --line: #f1e4ef; --ink: #3d2b45; --ink2: #6f5a77; --ink3: #8c7894;
   --pink: #ff6fae; --pink-d: #e8549a; --pink-bg: #ffe4f0; --lav: #b9a6ff; --lav-bg: #ece7ff; --mint: #5fc98f; --mint-bg: #dcf6e6; --amber: #e0a100; --amber-bg: #fff3c9; --red: #e5486b; --red-bg: #ffe1e8;

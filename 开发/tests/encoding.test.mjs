@@ -145,3 +145,18 @@ test('一键配置OBS检查 BrowserHWAccel：开启显示✓，false 给明确�
   assert.ok(c.includes('浏览器源硬件加速未开启'));
   assert.ok(c.includes('设置 → 高级 → 来源'));
 });
+
+test('Bugfix：隐藏失效、自动贴合移动、空上一场、忽略不持久', () => {
+  const dockCss = readFileSync(join(ROOT, 'dock', 'dock.css'), 'utf8');
+  assert.match(dockCss, /\[hidden\]\s*\{\s*display:\s*none\s*!important;/);
+  const obs = readFileSync(join(ROOT, 'server', 'lib', 'obs.mjs'), 'utf8');
+  assert.ok(obs.includes('Number(tr.positionX) || 0) - (Number(tr.cropLeft) || 0)'));
+  assert.ok(obs.includes('positionX: x + offsetX') && obs.includes('positionY: y + offsetY'));
+  assert.ok(obs.includes('lastApplied = key'));
+  const ws = readFileSync(join(ROOT, 'tools', 'obs-ws.mjs'), 'utf8');
+  assert.ok(ws.includes('if (it && !out.existed) await call(\'SetSceneItemTransform\''));
+  const el = readFileSync(join(ROOT, 'server', 'lib', 'eventLog.mjs'), 'utf8');
+  assert.ok(el.includes('const dismissed = await readFile(DISMISSED'));
+  assert.ok(el.includes('sm.sung > 0 || sm.totalMs > 0'));
+  assert.ok(el.includes('markDismissed(oldId)'));
+});
