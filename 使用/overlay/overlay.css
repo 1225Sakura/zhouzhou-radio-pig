@@ -8,10 +8,10 @@ body.overlay-hidden #stage { opacity: 0; }
 [hidden] { display: none !important; }
 
 /* 主题（くすみパステル） */
-.theme-sakura   { --rgb: 250, 236, 241; --ink: #6E5563; --sub: #8A6B7A; --a1: #E8B4C4; --a2: #C7B5E3; --a3: #F2D3C2; }
-.theme-lavender { --rgb: 238, 234, 248; --ink: #5E5873; --sub: #7A7392; --a1: #C4B5E8; --a2: #A9C9E6; --a3: #EBC7DA; }
-.theme-mint     { --rgb: 232, 244, 241; --ink: #4F6862; --sub: #6A857E; --a1: #A9D6CB; --a2: #C8D9A8; --a3: #F2D0C4; }
-.theme-beige    { --rgb: 244, 237, 228; --ink: #6A5D52; --sub: #86776A; --a1: #D9BFA8; --a2: #C9B9C9; --a3: #B9C8BC; }
+.theme-sakura   { --rgb: 250, 236, 241; --ink: #6E5563; --sub: #6F5061; --a1: #E8B4C4; --a2: #C7B5E3; --a3: #F2D3C2; }
+.theme-lavender { --rgb: 238, 234, 248; --ink: #5E5873; --sub: #5F5978; --a1: #C4B5E8; --a2: #A9C9E6; --a3: #EBC7DA; }
+.theme-mint     { --rgb: 232, 244, 241; --ink: #4F6862; --sub: #4B6960; --a1: #A9D6CB; --a2: #C8D9A8; --a3: #F2D0C4; }
+.theme-beige    { --rgb: 244, 237, 228; --ink: #6A5D52; --sub: #68594B; --a1: #D9BFA8; --a2: #C9B9C9; --a3: #B9C8BC; }
 .theme-custom   { /* 由编辑器写入 --rgb/--ink/--a1 */ }
 
 /* 面板 = 随身听卡片 */
@@ -20,7 +20,7 @@ body.overlay-hidden #stage { opacity: 0; }
   border-radius: 2.3em; padding: .9em 1.23em .9em; background: rgba(var(--rgb), var(--glass, .62));
   border: .115em solid rgba(255, 255, 255, .75);
   box-shadow: 0 .9em 2.5em rgba(70, 50, 70, .18), inset 0 .08em 0 rgba(255, 255, 255, .95), inset 0 -.23em .6em rgba(255, 255, 255, .35);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); overflow: hidden; }
+  overflow: hidden; }
 #panel::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(165deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 32%); }
 .num { font-family: var(--timerFont); font-variant-numeric: tabular-nums; }
 
@@ -73,7 +73,7 @@ body.edit .disc { animation-play-state: running; }   /* 编辑页随时可看唱
 .track { position: relative; height: .31em; border-radius: .31em; background: rgba(255,255,255,.7); box-shadow: inset 0 0 0 .08em rgba(0,0,0,.03); }
 .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: .31em; background: linear-gradient(90deg, var(--a1), var(--a2)); transition: width .5s linear; }
 .knob { position: absolute; top: 50%; left: 0; width: 1em; height: 1em; margin: -.5em 0 0 -.5em; border-radius: 50%; background: #fff; box-shadow: 0 .08em .38em rgba(70,50,70,.28), 0 0 0 .23em rgba(255,255,255,.45); transition: left .5s linear; }
-.times { display: flex; justify-content: space-between; margin-top: .54em; font-size: .85em; font-weight: 600; color: var(--sub); }
+.times { display: flex; justify-content: space-between; margin-top: .54em; font-size: .95em; font-weight: 700; color: var(--sub); }
 
 /* 控制排 */
 .controls { display: flex; justify-content: space-between; align-items: center; margin: .77em .46em .3em; }
@@ -85,7 +85,7 @@ body.edit .disc { animation-play-state: running; }   /* 编辑页随时可看唱
 .iconbtn { display: inline-grid; place-items: center; }
 .nav { display: flex; justify-content: center; gap: 4em; margin: .77em 0 .3em; color: var(--sub); opacity: .55; }
 .nav svg { width: .85em; height: .85em; fill: currentColor; }
-.brand { margin-top: .6em; text-align: center; font-size: .92em; font-weight: 700; letter-spacing: .32em; color: var(--sub); }
+.brand { margin-top: .6em; text-align: center; font-size: .92em; font-weight: 800; letter-spacing: .32em; color: var(--sub); }
 
 /* 历史：彩条 + 序号 + 曲名/歌手 */
 .history { list-style: none; margin: .92em 0 0; padding: 0; display: flex; flex-direction: column; gap: .46em; }
@@ -173,9 +173,9 @@ body.dragging { cursor: grabbing !important; user-select: none !important; }
 /* ---- 切歌特效：闪光 + 扫光 + 标题缩放 ---- */
 #panel { position: absolute; }
 #panel::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.55) 48%, rgba(255,255,255,0) 62%) no-repeat; background-size: 60% 100%; background-position: -80% 0; z-index: 4; }
-#panel.flash { animation: glow 1.2s ease-out; } #panel.flash::after { animation: sweep 1s .1s ease-out; }
-@keyframes glow { 0% { box-shadow: inset 0 0 0 .115em rgba(255,255,255,.75), 0 0 0 .15em var(--a1), 0 0 1.2em var(--a1); } 100% { box-shadow: inset 0 0 0 .115em rgba(255,255,255,.75), 0 .9em 2.5em rgba(70,50,70,.18), inset 0 .08em 0 rgba(255,255,255,.95), inset 0 -.23em .6em rgba(255,255,255,.35); } }
-@keyframes sweep { 0% { opacity: 1; background-position: -80% 0; } 100% { opacity: 1; background-position: 220% 0; } }
+#panel.flash { outline: .15em solid var(--a1); outline-offset: .08em; }
+#panel.flash::after { animation: sweep 1s .1s ease-out; will-change: transform, opacity; }
+@keyframes sweep { 0% { opacity: 1; transform: translateX(-80%); } 100% { opacity: 0; transform: translateX(180%); } }
 #panel.flash .lab, #panel.flash .statustext { animation: labhi 1.4s ease-out; } @keyframes labhi { 0%, 40% { color: var(--a1); } 100% { } }
 .title { font-size: calc(1.77em * var(--title-scale, 1)); }
 /* ---- 进度细线：已唱 / 本场总数 ---- */
@@ -187,13 +187,11 @@ body.dragging { cursor: grabbing !important; user-select: none !important; }
 #panel.deco1 .deco-rib { display: block; position: absolute; top: -.3em; left: -.3em; width: 5em; height: 5em; overflow: hidden; border-top-left-radius: inherit; pointer-events: none; z-index: 5; }
 #panel .deco-rib b { position: absolute; top: 1.15em; left: -1.45em; width: 7.2em; text-align: center; transform: rotate(-45deg); background: var(--a1); color: #fff; font-size: .62em; letter-spacing: .14em; padding: .2em 0; box-shadow: 0 .1em .3em rgba(0,0,0,.25); font-weight: 800; }
 #panel.deco2 .deco-star { display: block; position: absolute; left: 1.2em; right: auto; top: 4.2em; font-style: normal; line-height: 1; color: #ff6fa8; pointer-events: none; z-index: 5; text-shadow: 0 0 .12em #fff, 0 0 .25em #fff, 0 0 .7em var(--a1); animation: tw 1.25s ease-in-out infinite alternate; font-size: 1.75em; }
-@keyframes tw { 0% { opacity: .6; transform: scale(.86) rotate(-8deg); filter: drop-shadow(0 0 .08em #fff); } 50% { opacity: 1; transform: scale(1.28) rotate(6deg); filter: drop-shadow(0 0 .32em #fff) drop-shadow(0 0 .72em #ff6fa8); } 100% { opacity: .82; transform: scale(1.02) rotate(12deg); filter: drop-shadow(0 0 .2em #ff9ec2); } }
+@keyframes tw { 0% { opacity: .6; transform: scale(.86) rotate(-8deg);  } 50% { opacity: 1; transform: scale(1.28) rotate(6deg); } 100% { opacity: .82; transform: scale(1.02) rotate(12deg); } }
 #panel.deco3 .deco-tkbg { display: block; position: absolute; inset: 0; border-radius: inherit; background: rgba(var(--rgb), var(--glass, .78)); pointer-events: none; z-index: -1; -webkit-mask: radial-gradient(circle at 0 50%, transparent .5em, #000 .52em) left/51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent .5em, #000 .52em) right/51% 100% no-repeat; }
 #panel.deco3 .deco-tkbg::after { content: ""; position: absolute; inset: .26em .75em; border: .15em dashed var(--a1); border-radius: .8em; opacity: .75; }
 #panel.deco3 { background: rgba(var(--rgb), calc(var(--glass, .78) * .55)); }
-@property --ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-#panel.deco4 .deco-ring { display: block; position: absolute; inset: 0; border-radius: inherit; padding: .13em; pointer-events: none; z-index: 5; background: conic-gradient(from var(--ang), var(--a1), #ff6fae, #ffd34d, #4fd1ff, var(--a1)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: ring 4s linear infinite; }
-@keyframes ring { to { --ang: 360deg; } }
+#panel.deco4 .deco-ring { display: block; position: absolute; inset: 0; border-radius: inherit; padding: .13em; pointer-events: none; z-index: 5; background: conic-gradient(from 35deg, var(--a1), #ff6fae, #ffd34d, #4fd1ff, var(--a1)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
 /* ---- 悬停控制条（OBS 交互窗口里移上去才显示） ---- */
 #panel .hoverbar { display: none; position: absolute; left: 50%; top: -2.2em; transform: translateX(-50%); z-index: 6; gap: .5em; align-items: center; padding: .3em .5em; border-radius: 999px; background: rgba(255,255,255,.92); box-shadow: 0 .3em 1em rgba(0,0,0,.2); font-size: .8em; white-space: nowrap; }
 #panel .hoverbar button { font: inherit; font-weight: 700; border: 0; background: var(--a1); color: #fff; border-radius: 999px; padding: .35em 1em; cursor: pointer; }
@@ -225,7 +223,7 @@ body.edit #panel .hoverbar { display: flex; opacity: .6; }
 /* 队列行：仅「随身听」形态放到卡片外作独立药丸；list/tall/band 仍走原来的卡片内布局 */
 #panel.form-walkman + #rows { position: absolute; z-index: 3; display: flex; flex-direction: column; gap: .5em; margin: 0; padding: 0; list-style: none; left: calc(var(--x, 5) * 1%); top: calc(var(--y, 60) * 1%); width: calc(var(--w, 52) * 1%); font-size: calc(var(--u) * 1.85 * var(--scale, 1)); color: var(--ink); }
 #panel.form-walkman + #rows:empty { display: none; }
-#panel.form-walkman + #rows .rw { background: rgba(var(--rgb, 250,236,241), calc(var(--glass, .78) * .9)); border: .08em solid rgba(255,255,255,.7); box-shadow: 0 .3em .9em rgba(70,50,70,.12); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); height: 2.3em; padding: 0 .8em; border-radius: .9em; font-size: 1em; }
+#panel.form-walkman + #rows .rw { background: rgba(var(--rgb, 250,236,241), calc(var(--glass, .78) * .9)); border: .08em solid rgba(255,255,255,.7); box-shadow: 0 .3em .9em rgba(70,50,70,.12); height: 2.3em; padding: 0 .8em; border-radius: .9em; font-size: 1em; }
 #panel.form-walkman + #rows .rw .t { font-size: 1.05em; }
 #panel.form-walkman + #rows .rw.cur { background: var(--a1); }
 #panel.form-walkman + #rows .rw .a { font-size: .9em; }

@@ -115,3 +115,17 @@ test('品牌词条：运行中可见文案不再出现旧名（目录路径/旧�
   assert.ok(!readFileSync(join(ROOT, '启动包', 'README-安装说明.md'), 'utf8').includes(OLD_BRAND));
   assert.ok(!readFileSync(join(ROOT, 'dock', 'dock.js'), 'utf8').includes(OLD_BRAND));
 });
+
+test('性能观感（D2B/D4B）：去掉无用的 backdrop blur 与重绘动画，限制粒子画布分辨率，改善小字对比', () => {
+  const c = readFileSync(join(ROOT, 'overlay', 'overlay.css'), 'utf8');
+  const o = readFileSync(join(ROOT, 'overlay', 'overlay.js'), 'utf8');
+  assert.ok(!/backdrop-filter:\s*blur/.test(c));
+  assert.ok(c.includes('@keyframes sweep { 0% { opacity: 1; transform: translateX(-80%); }'));
+  assert.ok(!c.includes('@keyframes glow'));
+  assert.ok(!c.includes('@property --ang'));
+  assert.ok(c.includes('--sub: #6F5061'));
+  assert.ok(c.includes('font-size: .95em; font-weight: 700'));
+  assert.ok(o.includes('Math.min(2, Math.max(1, window.devicePixelRatio || 1))'));
+  assert.ok(o.includes('document.hidden'));
+  assert.ok(o.includes("visibilitychange"));
+});
