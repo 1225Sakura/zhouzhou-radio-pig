@@ -4,11 +4,11 @@
 
 ## 当前结论
 
-**可用版本：v1.0.3**。核心直播链路已实现，进入「真实开播复验 + 验收签收」阶段，不是新功能开发阶段。
+**可用版本：v1.0.4**。核心直播链路已实现，进入「真实开播复验 + 验收签收」阶段，不是新功能开发阶段。
 
 - 仓库：https://github.com/1225Sakura/zhouzhou-radio-pig （Public）
 - 最新 Release：https://github.com/1225Sakura/zhouzhou-radio-pig/releases/latest
-- 最近版本：v1.0.3（2026-12-29）；main 的最新提交见仓库 `git log`。
+- 最近版本：v1.0.4（2026-12-29）；包含新一场真重置、手动结束不自动重开、通过列表不再卡/挪位、忽略上一场、空场与 locked 修复。
 - 自动化：GitHub Actions 的 `CI` 在 push main / PR 时运行测试；`Release` 在 `v*` tag 时构建并发布 Windows zip。**CI 已跑通（54/54）；Release 已用临时 v1.0.4-rc.1 验证后删除。**
 
 ## 已完成
@@ -18,7 +18,7 @@
 - 系统：Node 服务、SSE、DyHub submodule、F1–F7 热键、托盘、启动/停止/一键配置 OBS/诊断/发包。
 - 优化：移除无效 backdrop-filter、重绘动画轻量化、粒子画布 1×、ETag 缓存、小字可读性增强。
 - BrowserHWAccel：已开启；相同压力场景 15s 采样：平均帧渲染 0.753→0.483 ms，OBS CPU 1.45%→0.75%，60fps，新增丢帧 0。
-- 发布流程：根 README、MIT LICENSE、THIRD_PARTY_NOTICES、隐私脱敏；v1.0.0→v1.0.3。
+- 发布流程：根 README、MIT LICENSE、THIRD_PARTY_NOTICES、隐私脱敏；v1.0.0→v1.0.4。
 
 ## 当前验证
 
