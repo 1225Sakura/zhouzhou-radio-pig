@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { shouldAutoStart } from '../../使用/server/lib/autoStart.mjs';
@@ -27,4 +28,16 @@ test('session_start（继续开播）后 locked=false，新的点歌弹幕不被
   const s = fold(events, {}, { songs: [] });
   assert.equal(s.locked, false);
   assert.equal(s.endedAt, null);
+});
+
+test('autoStart：手动结束的持久阻塞在重置新场/忽略后仍生效，新 live startedAt 才放行', () => {
+  assert.equal(shouldAutoStart({ startedAt: null, endedAt: null }, { status: 'live', startedAt: 100 }, { autoStartBlockedAt: 200 }), false);
+  assert.equal(shouldAutoStart({ startedAt: null, endedAt: null }, { status: 'live', startedAt: 250 }, { autoStartBlockedAt: 200 }), true);
+});
+
+test('新一场：结束后下一次点歌/加歌/开始不再靠10分钟阈值继承旧计时（源码约束）', () => {
+  const sv = readFileSync(new URL('../../使用/server/server.mjs', import.meta.url), 'utf8');
+  assert.ok(sv.includes("&& endedAt) { await log.reset(Date.now(), { keepLast: true }); push(); }"));
+  assert.ok(!sv.includes("endedAt && (Date.now() - endedAt) > 10 * 60 * 1000"));
+  assert.ok(sv.includes('autoStartBlockedAt = Date.now()'));
 });

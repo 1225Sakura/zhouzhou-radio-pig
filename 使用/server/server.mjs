@@ -90,7 +90,7 @@ function view() {
 function push() { hub.broadcast('state', view()); }
 
 // 房间 live → 自动开始开播（PROP-12；settings.autoStartOnLive 默认开）
-setInterval(async () => { try { const s = state(); if (s.startedAt && !s.endedAt) return; const d = await probeDyhub(); if (!shouldAutoStart(s, d, settings)) return; const r = applyAction(s, 'startStream', {}, { events: log.get().events }); if (r.ok) { await log.appendAll(r.events); push(); } } catch {} }, 10000);
+setInterval(async () => { try { const s = state(); if (s.startedAt && !s.endedAt) return; const d = await probeDyhub(); if (!shouldAutoStart(s, d, settings)) return; if (s.endedAt) { await log.reset(Date.now(), { keepLast: true }); push(); s = state(); } const r = applyAction(s, 'startStream', {}, { events: log.get().events }); if (r.ok) { await log.appendAll(r.events); push(); } } catch {} }, 10000);
 
 // ---------- 动作 ----------
 async function handleAction(body) {
@@ -103,14 +103,15 @@ async function handleAction(body) {
     await log.restore(); push(); return { ok: true, restored: true };
   }
   if (name === 'dismissRestore') { log.dismissLast?.(); push(); return { ok: true }; }
-  // 结束开播后再开始 / 再按 F1 → 新一场：归档上一场（可恢复）并清零（PROP-15）
-  // 结束后 10 分钟内再开始/操作 → 视为误结束或续接：直接恢复计时；超过 10 分钟 → 新一场（归档清零）（PROP-16）
+  // 已结束后的下一次开播/加歌/通过：一律归档上一场（可恢复）并开全新一场，不再用 10 分钟阈值让人误以为『新一场』还继承旧计时。
+  // 想继续上一场请明确点顶部的「恢复上一场」；按钮写着『开始开播（新一场）』就必须真的清零。
   const endedAt = state().endedAt;
-  if ((name === 'startStream' || name === 'F1' || name === 'addSong' || name === 'addBlindbox' || name === 'approve') && endedAt && (Date.now() - endedAt) > 10 * 60 * 1000) { await log.reset(Date.now(), { keepLast: true }); push(); }
+  if ((name === 'startStream' || name === 'F1' || name === 'addSong' || name === 'addBlindbox' || name === 'approve') && endedAt) { await log.reset(Date.now(), { keepLast: true }); push(); }
   const s = state();
   const r = applyAction(s, name, args, { events: log.get().events, library, draw: (tag, drawn) => blindDraw(library, tag, drawn) });
   if (!r.ok) return r;
   await log.appendAll(r.events);
+  if (name === 'endStream' || name === 'endSession') { settings.autoStartBlockedAt = Date.now(); await saveJson(join(DATA, 'settings.json'), settings); }   // 手动结束：同一场直播不再自动开播（重置/忽略/重启后仍有效）
   hub.broadcast('action', { name, at: Date.now() });   // 控制台按键反馈（PROP-07）
   if (name === 'updateSettings') { settings = { ...settings, ...(args.patch || {}) }; await saveJson(join(DATA, 'settings.json'), settings); }
   push();

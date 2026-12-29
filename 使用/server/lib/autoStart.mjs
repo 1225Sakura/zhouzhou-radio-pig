@@ -11,5 +11,7 @@ export function shouldAutoStart(s, d, settings = {}) {
   if (!d || d.status !== 'live') return false;
   if (s.startedAt && !s.endedAt) return false;
   if (s.endedAt && !(Number(d.startedAt) > Number(s.endedAt))) return false;
+  // 手动结束后把 end 时刻持久化到 settings.autoStartBlockedAt：重置出新场、忽略上一场、或重启服务后，同一场直播仍不能自动开播。
+  if (Number(settings.autoStartBlockedAt) && !(Number(d.startedAt) > Number(settings.autoStartBlockedAt))) return false;
   return true;
 }
