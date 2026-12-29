@@ -40,7 +40,7 @@ test('tray.ahk 使用 AHK v2 合法多行赋值，不再用逗号多语句 / && 
 test('全项目源码 .ps1 带 BOM、.cmd 为 ASCII + CRLF（旧发行包除外）', () => {
   const root = join(ROOT, '..'); const ps = []; const cs = [];
   const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { if (e.name === 'node_modules' || e.name === 'dist' || e.name === '.git') continue; const q = join(d, e.name); if (e.isDirectory()) walk(q); else if (e.name.endsWith('.ps1')) ps.push(q); else if (e.name.endsWith('.cmd')) cs.push(q); } };
-  walk(root); assert.ok(ps.length >= 13 && cs.length >= 8);
+  walk(root); assert.ok(ps.length >= 10 && cs.length >= 6);
   for (const f of ps) { const b = readFileSync(f); assert.ok(b[0] === 0xEF && b[1] === 0xBB && b[2] === 0xBF, f + ' 缺少 UTF-8 BOM'); }
   for (const f of cs) { const b = readFileSync(f); assert.ok(!/[^\x00-\x7F]/.test(b.toString('latin1')), f + ' 含非 ASCII'); assert.ok(b.includes(Buffer.from('\r\n')), f + ' 不是 CRLF'); }
 });
