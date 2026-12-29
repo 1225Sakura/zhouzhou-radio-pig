@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax check core scripts
+        shell: pwsh
+        run: |
+          node --check "使用/overlay/overlay.js"
+          node --check "使用/overlay/editor.js"
+          node --check "使用/dock/dock.js"
+          node --check "使用/server/server.mjs"
+      - name: Run tests
+        working-directory: 开发
+        run: node --test

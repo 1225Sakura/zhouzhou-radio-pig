@@ -1,0 +1,58 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build DyHub runtime
+        working-directory: 使用/tools/dyhub
+        shell: pwsh
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+        run: |
+          npm ci --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { throw "npm ci failed" }
+          npx --no-install tsc -p tsconfig.json
+          if ($LASTEXITCODE -ne 0) { throw "tsc failed" }
+          if (Test-Path dist/ui) { Remove-Item dist/ui -Recurse -Force }
+          Copy-Item src/ui dist/ui -Recurse
+      - name: Run tests
+        working-directory: 开发
+        run: node --test
+      - name: Build sanitized runtime zip
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP "release"
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PWD "使用\启动包\pack.ps1") -OutDir $out
+          if ($LASTEXITCODE -ne 0) { throw "pack.ps1 failed" }
+          $stage = Get-ChildItem -LiteralPath $out -Directory | Select-Object -First 1
+          Copy-Item "LICENSE","THIRD_PARTY_NOTICES.md" -Destination $stage.FullName -Force
+          Copy-Item "README.md" -Destination (Join-Path $stage.FullName "README-GitHub.md") -Force
+          $tag = $env:GITHUB_REF_NAME
+          $zip = Join-Path $out "zhouzhou-radio-$tag.zip"
+          Compress-Archive -Path (Join-Path $stage.FullName "*") -DestinationPath $zip -CompressionLevel Optimal
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  zhouzhou-radio-$tag.zip" | Set-Content -LiteralPath (Join-Path $out "zhouzhou-radio-$tag.sha256") -Encoding ascii
+          Write-Host "Built $zip ($([math]::Round((Get-Item $zip).Length/1MB,1)) MB) sha=$hash"
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            ${{ runner.temp }}/release/zhouzhou-radio-${{ github.ref_name }}.zip
+            ${{ runner.temp }}/release/zhouzhou-radio-${{ github.ref_name }}.sha256

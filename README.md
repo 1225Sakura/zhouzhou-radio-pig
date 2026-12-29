@@ -1,10 +1,14 @@
 # 舟粥电台
 
+[![CI](https://github.com/1225Sakura/zhouzhou-radio-pig/actions/workflows/ci.yml/badge.svg)](https://github.com/1225Sakura/zhouzhou-radio-pig/actions/workflows/ci.yml)
+
+> 当前状态与待办总表：[STATUS.md](STATUS.md)
+
 抖音唱歌直播用的 OBS 叠层 + 歌单控制台。Windows 本机运行：Node 服务、OBS 浏览器源叠层、独立控制台窗口、AutoHotkey 全局热键，以及可选的 DyHub 弹幕源。
 
 **下载**：[Releases 发行包](https://github.com/1225Sakura/zhouzhou-radio-pig/releases/latest)
 
-**当前状态（2026-12-29）**：可直播使用。叠层/编辑器/控制台/热键/DyHub 链路均已跑通；自动单测 43/43 通过；编辑模式交互已逐项核对。最新进展见 [工作日志](开发/00-索引与溯源/04-工作日志.md)，操作见 [运行手册](开发/docs/运行手册.md)。
+**当前状态（2026-12-29）**：可直播使用。叠层/编辑器/控制台/热键/DyHub 链路均已跑通；自动单测 48/48 通过；编辑模式交互已逐项核对。最新进展见 [工作日志](开发/00-索引与溯源/04-工作日志.md)，操作见 [运行手册](开发/docs/运行手册.md)。
 
 ## 能做什么
 

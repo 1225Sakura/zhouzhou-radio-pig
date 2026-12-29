@@ -11,6 +11,7 @@ import { join, extname, normalize, sep } from 'node:path';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { fold, applyAction, deriveTimers } from './lib/reducer.mjs';
+import { recapMarkdown } from './lib/recap.mjs';
 import * as log from './lib/eventLog.mjs';
 import { draw as blindDraw, parseBulk, nextId } from './lib/blindbox.mjs';
 import { createSseHub } from './lib/sse.mjs';
@@ -316,7 +317,7 @@ async function handler(req, res) {
     if (req.method === 'POST' && url === '/settings') { const body = await readBody(req); json(res, 200, await handleSettings(body)); return; }
     if (req.method === 'GET' && url === '/recap') {
       const s = state(); const t = deriveTimers(s);
-      const md = ['# 舟粥电台 · 本场歌单 ' + (log.get()?.sessionId ?? ''), '', '已唱 ' + s.sung.length + ' 首 · 纯唱 ' + Math.round(t.totalMs / 60000) + ' 分钟', '', ...s.sung.map((x, i) => (i + 1) + '. ' + x.title + '（' + Math.round(x.ms / 1000) + 's）')].join('\n');
+      const md = recapMarkdown({ sessionId: log.get()?.sessionId ?? '', state: s, timers: t });
       res.writeHead(200, { 'content-type': 'text/markdown; charset=utf-8' }); res.end(md); return;
     }
     if (await serveStatic(req, res, url)) return;

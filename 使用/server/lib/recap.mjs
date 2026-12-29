@@ -1,7 +1,19 @@
-// 舟粥电台 · 复盘导出（可选）
-// 对应：FR-14 延伸 · — · 任务 T-P3-06
-// 契约：事件契约
-// 状态：骨架（未实现）—— 完成任务时把本行改为「已实现 YYYY-MM-DD」并在 00-索引与溯源/04-工作日志.md 记 LOG
+// 舟粥电台 · 复盘导出（当前场次歌单 Markdown）
+// 对应：FR-14 延伸 · 任务 T-P3-06
+// 状态：已实现 2026-12-29；由 server.mjs 的 GET /recap 调用
 
-// TODO T-P3-06：events → Markdown/CSV 歌单摘要（歌名、开始时间、时长、来源昵称）
-export function recap(events, settings) { throw new Error('TODO T-P3-06'); }
+/**
+ * 由当前状态与计时推导结果生成「本场歌单」Markdown。
+ * 纯函数；不写文件，不访问网络。
+ */
+export function recapMarkdown({ sessionId = '', state = {}, timers = {} } = {}) {
+  const sung = Array.isArray(state.sung) ? state.sung : [];
+  const minutes = Math.round(Number(timers.totalMs || 0) / 60000);
+  return [
+    '# 舟粥电台 · 本场歌单 ' + sessionId,
+    '',
+    '已唱 ' + sung.length + ' 首 · 纯唱 ' + minutes + ' 分钟',
+    '',
+    ...sung.map((x, i) => (i + 1) + '. ' + x.title + '（' + Math.round((x.ms || 0) / 1000) + 's）'),
+  ].join('\n');
+}

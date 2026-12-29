@@ -107,7 +107,8 @@ test('唱片编辑态旋转（含上传图片），日语界面文案已中文�
 const OLD_BRAND = '\u767e\u9996\u8fde\u5531';
 test('品牌词条：运行中可见文案不再出现旧名（目录路径/旧名兼容除外）', () => {
   const sv = readFileSync(join(ROOT, 'server', 'server.mjs'), 'utf8');
-  assert.ok(sv.includes('# 舟粥电台 · 本场歌单'));
+  assert.ok(sv.includes('recapMarkdown'));
+  assert.ok(readFileSync(join(ROOT, 'server', 'lib', 'recap.mjs'), 'utf8').includes('# 舟粥电台 · 本场歌单'));
   assert.ok(sv.includes("console.log('舟粥电台 服务"));
   assert.ok(!sv.includes(OLD_BRAND));
   assert.ok(readFileSync(join(ROOT, 'server', 'bg', 'index.html'), 'utf8').includes('<title>舟粥电台 · 背景'));
