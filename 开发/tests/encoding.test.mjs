@@ -22,7 +22,7 @@ test('项目目录/文件名没有 GBK↔UTF-8 乱码（node_modules 除外）',
 });
 test('房间 live 自动开始开播使用 probeDyhub 的扁平返回值', () => {
   const s = readFileSync(join(ROOT, 'server', 'server.mjs'), 'utf8');
-  assert.match(s, /const d = await probeDyhub\(\); if \(d\.status === 'live'\)/);
+  assert.match(s, /const d = await probeDyhub\(\); if \(!shouldAutoStart\(s, d, settings\)\) return;/);
   assert.ok(!s.includes('d.data.status'));
 });
 test('第一次开播每次强制重置直播间 ID 与抖音登录，再要求重新扫码', () => {

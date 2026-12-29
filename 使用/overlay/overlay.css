@@ -222,7 +222,7 @@ body.edit #panel .hoverbar { display: flex; opacity: .6; }
 #panel .artist { font-weight: 700; }
 /* 队列行：仅「随身听」形态放到卡片外作独立药丸；list/tall/band 仍走原来的卡片内布局 */
 #panel.form-walkman + #rows { position: absolute; z-index: 3; display: flex; flex-direction: column; gap: .5em; margin: 0; padding: 0; list-style: none; left: calc(var(--x, 5) * 1%); top: calc(var(--y, 60) * 1%); width: calc(var(--w, 52) * 1%); font-size: calc(var(--u) * 1.85 * var(--scale, 1)); color: var(--ink); }
-#panel.form-walkman + #rows:empty { display: none; }
+#panel.form-walkman + #rows { min-height: calc((var(--listRows, 5) + 1) * 2.3em + var(--listRows, 5) * .5em); }   /* 预留当前+接下来最多行数的透明空间：通过歌曲时自动贴合 bounds 不再变化，OBS 无需 SetSceneItemTransform → 不卡、不挪位 */
 #panel.form-walkman + #rows .rw { background: rgba(var(--rgb, 250,236,241), calc(var(--glass, .78) * .9)); border: .08em solid rgba(255,255,255,.7); box-shadow: 0 .3em .9em rgba(70,50,70,.12); height: 2.3em; padding: 0 .8em; border-radius: .9em; font-size: 1em; }
 #panel.form-walkman + #rows .rw .t { font-size: 1.05em; }
 #panel.form-walkman + #rows .rw.cur { background: var(--a1); }

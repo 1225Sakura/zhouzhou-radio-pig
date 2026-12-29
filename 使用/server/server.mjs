@@ -17,6 +17,7 @@ import { draw as blindDraw, parseBulk, nextId } from './lib/blindbox.mjs';
 import { createSseHub } from './lib/sse.mjs';
 import { createRouter as createDanmakuRouter } from './lib/danmaku.mjs';
 import { fitOverlaySource, obsReachable, callObs } from './lib/obs.mjs';
+import { shouldAutoStart } from './lib/autoStart.mjs';
 import * as dyhubAdapter from './lib/adapters/dyhubWebhook.mjs';
 import * as userscriptAdapter from './lib/adapters/userscriptIngress.mjs';
 
@@ -33,7 +34,7 @@ let lastDanmakuAt = { userscript: null, dyhub: null };
 let dedupDropped = 0;
 const danmakuRouter = createDanmakuRouter();
 // DyHub 探针：每 5 秒读一次房间状态（供 Dock 指示灯区分「未运行 / 未开播 / 安静 / 正常」）
-let dyhubProbe = { at: 0, data: { reachable: false, status: 'unknown', msgs: 0, step: '' } };
+let dyhubProbe = { at: 0, data: { reachable: false, status: 'unknown', msgs: 0, step: '', startedAt: null } };
 const DYHUB = process.env.DYHUB_URL || 'http://127.0.0.1:8757';
 async function probeDyhub() {
   if (Date.now() - dyhubProbe.at < 5000) return dyhubProbe.data;
@@ -42,8 +43,8 @@ async function probeDyhub() {
     const r = await fetch(DYHUB + '/api/rooms', { signal: AbortSignal.timeout(1500) });
     const j = await r.json();
     const room = (j.rooms || []).find((x) => String(x.roomId) === String(settings.anchor?.roomId || '')) || null;
-    dyhubProbe.data = { reachable: true, status: room ? room.status : 'not-connected', step: room?.progress?.step || '', msgs: room?.stats?.msgCount || 0 };
-  } catch { dyhubProbe.data = { reachable: false, status: 'unknown', msgs: 0, step: '' }; }
+    dyhubProbe.data = { reachable: true, status: room ? room.status : 'not-connected', step: room?.progress?.step || '', msgs: room?.stats?.msgCount || 0, startedAt: room?.startedAt || null };
+  } catch { dyhubProbe.data = { reachable: false, status: 'unknown', msgs: 0, step: '', startedAt: null }; }
   // 自动重连：房间 closed/error 时每 60 秒尝试一次（开播后无需手动重连）——后台执行，不阻塞 /health
   if (dyhubProbe.data.reachable && ['closed', 'error'].includes(dyhubProbe.data.status) && dyhubProbe.data.step !== 'listening' && Date.now() - (probeDyhub.lastReconnect || 0) > 300000 && settings.anchor?.roomId) {
     probeDyhub.lastReconnect = Date.now();
@@ -89,7 +90,7 @@ function view() {
 function push() { hub.broadcast('state', view()); }
 
 // 房间 live → 自动开始开播（PROP-12；settings.autoStartOnLive 默认开）
-setInterval(async () => { try { if (settings.autoStartOnLive === false) return; const s = state(); if (s.startedAt && !s.endedAt) return; const d = await probeDyhub(); if (d.status === 'live') { const r = applyAction(s, 'startStream', {}, { events: log.get().events }); if (r.ok) { await log.appendAll(r.events); push(); } } } catch {} }, 10000);
+setInterval(async () => { try { const s = state(); if (s.startedAt && !s.endedAt) return; const d = await probeDyhub(); if (!shouldAutoStart(s, d, settings)) return; const r = applyAction(s, 'startStream', {}, { events: log.get().events }); if (r.ok) { await log.appendAll(r.events); push(); } } catch {} }, 10000);
 
 // ---------- 动作 ----------
 async function handleAction(body) {

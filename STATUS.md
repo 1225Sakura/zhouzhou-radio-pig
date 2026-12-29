@@ -9,7 +9,7 @@
 - 仓库：https://github.com/1225Sakura/zhouzhou-radio-pig （Public）
 - 最新 Release：https://github.com/1225Sakura/zhouzhou-radio-pig/releases/latest
 - 最近版本：v1.0.3（2026-12-29）；main 的最新提交见仓库 `git log`。
-- 自动化：GitHub Actions 的 `CI` 在 push main / PR 时运行测试；`Release` 在 `v*` tag 时构建并发布 Windows zip。**CI 已跑通（49/49）；Release 已用临时 v1.0.4-rc.1 验证后删除。**
+- 自动化：GitHub Actions 的 `CI` 在 push main / PR 时运行测试；`Release` 在 `v*` tag 时构建并发布 Windows zip。**CI 已跑通（52/52）；Release 已用临时 v1.0.4-rc.1 验证后删除。**
 
 ## 已完成
 
@@ -22,7 +22,7 @@
 
 ## 当前验证
 
-- `cd 开发 && node --test`：**49/49 通过**（本机 Windows）。
+- `cd 开发 && node --test`：**52/52 通过**（本机 Windows）。
 - 编辑模式逐项交互实测通过；release zip 经个人数据扫描。
 - OBS 当前源：`背景 / 雪花特效 / 舟粥电台叠层`（1080×1920）；虚拟摄像头开启；BrowserHWAccel=true。
 - 性能前后证据：`开发/tools/perf-evidence/`（本地保存，不入公开仓）。

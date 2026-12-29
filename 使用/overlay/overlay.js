@@ -130,7 +130,7 @@ function tick() { if (!waveOn || document.hidden) { waveRaf = 0; return; } const
 function syncRowsTheme(p, theme, famFn) {
   const rb = $('rows'); rb.style.setProperty('--x', p.x ?? 5); rb.style.setProperty('--w', p.w ?? 52);
   rb.classList.remove('theme-sakura', 'theme-lavender', 'theme-mint', 'theme-beige', 'theme-custom'); rb.classList.add('theme-' + theme);
-  rb.style.setProperty('--glass', p.bgOpacity ?? 0.78); rb.style.setProperty('--scale', p.scale ?? 1);
+  rb.style.setProperty('--glass', p.bgOpacity ?? 0.78); rb.style.setProperty('--scale', p.scale ?? 1); rb.style.setProperty('--listRows', String(Number(p.listCount || 5)));
   if (theme === 'custom' && p.custom) { const c = p.custom; const hex = (h) => { const m = String(h || '').replace('#', ''); const n = m.length === 3 ? m.split('').map((x) => x + x).join('') : m.padEnd(6, '0'); return [parseInt(n.slice(0, 2), 16), parseInt(n.slice(2, 4), 16), parseInt(n.slice(4, 6), 16)]; }; rb.style.setProperty('--rgb', hex(c.bg || '#faf2f7').join(',')); rb.style.setProperty('--ink', c.ink || '#5E4653'); rb.style.setProperty('--sub', c.sub || '#8A6B7A'); rb.style.setProperty('--a1', c.acc || '#E8B4C4'); } else { for (const k of ['--rgb', '--ink', '--sub', '--a1']) rb.style.removeProperty(k); }
   rb.style.fontFamily = famFn(p.songFont); rb.hidden = p.showList === false;
 }
@@ -138,8 +138,8 @@ function placeRows() {
   const rb = $('rows'), pn = $('panel'), sr = $('stage').getBoundingClientRect();
   if (rb.parentElement !== $('stage')) { rb.style.visibility = ''; rb.style.removeProperty('--y'); rb.style.fontSize = ''; return; }   // list/tall 仍在卡片内
   const pr = pn.getBoundingClientRect();
-  if (!sr.width || rb.hidden || !rb.children.length) { rb.style.visibility = 'hidden'; return; }
-  rb.style.visibility = '';
+  if (!sr.width || rb.hidden) { rb.style.visibility = 'hidden'; return; }
+  rb.style.visibility = '';   // 队列为空也保持可见：CSS min-height 预留列表最大范围，approve 时 bounds 不变，不再触发 OBS transform
   rb.style.setProperty('--y', ((pr.bottom - sr.top) / sr.height * 100 + 0.8).toFixed(2));
   rb.style.fontSize = getComputedStyle(pn).fontSize;
 }

@@ -73,6 +73,7 @@ function apply(s, e) {
     case 'session_start':      // 开始开播（PROP-11）
       if (!s.startedAt) s.startedAt = p.at ?? t;
       s.endedAt = null;
+      s.locked = false;   // 结束后再开播/继续开播：解锁点歌，否则 locked 会永久拦住新弹幕
       break;
     case 'session_end':        // 结束开播：冻结计时
       if (s.startedAt && !s.endedAt) s.endedAt = p.at ?? t;
