@@ -9,7 +9,7 @@
 - 仓库：https://github.com/1225Sakura/zhouzhou-radio-pig （Public）
 - 最新 Release：https://github.com/1225Sakura/zhouzhou-radio-pig/releases/latest
 - 最近版本：v1.0.3（2026-12-29）；main 的最新提交见仓库 `git log`。
-- 自动化：GitHub Actions 的 `CI` 在 push main / PR 时运行测试；`Release` 在 `v*` tag 时构建并发布 Windows zip。
+- 自动化：GitHub Actions 的 `CI` 在 push main / PR 时运行测试；`Release` 在 `v*` tag 时构建并发布 Windows zip。**CI 已跑通（48/48）；Release 已用临时 v1.0.4-rc.1 验证后删除。**
 
 ## 已完成
 
