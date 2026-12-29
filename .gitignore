@@ -1,0 +1,25 @@
+# --- 本机运行数据：绝不提交（含隐私/登录态） ---
+使用/日志/
+使用/hotkeys/window.txt
+使用/server/data/settings.json
+使用/server/data/library.json
+使用/server/data/library.log
+使用/server/data/sessions/
+使用/server/data/frames/*
+!使用/server/data/frames/sakura_white.png
+使用/tools/*.log
+使用/tools/dyhub/data/
+使用/tools/dyhub/node_modules/
+# --- 本地构建/旧发行包 ---
+dist/
+# --- 本地实验工具与下载的第三方素材包（源码与运行时素材已在上方） ---
+开发/tools/
+开发/资产/
+# --- 环境/编辑器本机文件 ---
+.env
+.env.*
+node_modules/
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini

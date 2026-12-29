@@ -1,0 +1,10 @@
+# 运行数据不入库（事件日志 / 曲库 / 设置）
+server/data/sessions/*.jsonl
+server/data/sessions/archive/*.jsonl
+server/data/library.json
+server/data/settings.json
+# 验证证据里的大文件
+03-调研/实机验证/evidence/*.png
+03-调研/实机验证/evidence/*.jpg
+node_modules/
+*.log
