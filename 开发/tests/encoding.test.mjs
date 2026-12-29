@@ -129,3 +129,10 @@ test('性能观感（D2B/D4B）：去掉无用的 backdrop blur 与重绘动画�
   assert.ok(o.includes('document.hidden'));
   assert.ok(o.includes("visibilitychange"));
 });
+
+test('静态资源缓存：HTML/JS/CSS 用 ETag 304 重新验证，字体/图片仍长期 immutable', () => {
+  const sv = readFileSync(join(ROOT, 'server', 'server.mjs'), 'utf8');
+  assert.ok(sv.includes("cache-control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache'"));
+  assert.ok(sv.includes("req.headers['if-none-match']"));
+  assert.ok(sv.includes('res.writeHead(304, headers)'));
+});

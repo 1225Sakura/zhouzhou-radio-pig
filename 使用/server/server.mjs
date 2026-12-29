@@ -4,7 +4,7 @@
 // 状态：已实现 2026-12-27（待 Phase 1 验收 T-P1-08）
 
 import { createServer } from 'node:http';
-import { readFile, writeFile, mkdir, appendFile, readdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, appendFile, readdir, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { join, extname, normalize, sep } from 'node:path';
@@ -261,7 +261,9 @@ async function serveStatic(req, res, url) {
     try {
       const data = await readFile(path);
       const immutable = /\.(ttf|otf|woff2?|png|webp|jpe?g)$/i.test(path);
-      res.writeHead(200, { 'content-type': MIME[extname(path)] || 'application/octet-stream', 'cache-control': immutable ? 'public, max-age=31536000, immutable' : 'no-store', 'access-control-allow-origin': '*' });
+      const headers = { 'content-type': MIME[extname(path)] || 'application/octet-stream', 'cache-control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache', 'access-control-allow-origin': '*' };
+      if (!immutable) { const st = await stat(path); headers.etag = '"' + st.size.toString(16) + '-' + Math.floor(st.mtimeMs).toString(16) + '"'; if ((req.headers['if-none-match'] || '') === headers.etag) { res.writeHead(304, headers); res.end(); return true; } }
+      res.writeHead(200, headers);
       res.end(data);
     } catch { res.writeHead(404); res.end('not found'); }
     return true;
