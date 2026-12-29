@@ -90,7 +90,7 @@ function view() {
 function push() { hub.broadcast('state', view()); }
 
 // 房间 live → 自动开始开播（PROP-12；settings.autoStartOnLive 默认开）
-setInterval(async () => { try { const s = state(); if (s.startedAt && !s.endedAt) return; const d = await probeDyhub(); if (!shouldAutoStart(s, d, settings)) return; if (s.endedAt) { await log.reset(Date.now(), { keepLast: true }); push(); s = state(); } const r = applyAction(s, 'startStream', {}, { events: log.get().events }); if (r.ok) { await log.appendAll(r.events); push(); } } catch {} }, 10000);
+setInterval(async () => { try { let s = state(); if (s.startedAt && !s.endedAt) return; const d = await probeDyhub(); if (!shouldAutoStart(s, d, settings)) return; if (s.endedAt) { await log.reset(Date.now(), { keepLast: true }); push(); s = state(); } const r = applyAction(s, 'startStream', {}, { events: log.get().events }); if (r.ok) { await log.appendAll(r.events); push(); } } catch {} }, 10000);
 
 // ---------- 动作 ----------
 async function handleAction(body) {

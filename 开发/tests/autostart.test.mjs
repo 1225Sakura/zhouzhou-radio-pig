@@ -40,4 +40,7 @@ test('新一场：结束后下一次点歌/加歌/开始不再靠10分钟阈值�
   assert.ok(sv.includes("&& endedAt) { await log.reset(Date.now(), { keepLast: true }); push(); }"));
   assert.ok(!sv.includes("endedAt && (Date.now() - endedAt) > 10 * 60 * 1000"));
   assert.ok(sv.includes('autoStartBlockedAt = Date.now()'));
+  const autoLine = sv.split('\n').find((l) => l.includes('setInterval(async () =>') && l.includes('shouldAutoStart'));
+  assert.ok(autoLine.includes('let s = state()'));   // reset 后要重新取 state：不能对 const 赋值（catch 会静默吞掉）
+  assert.ok(!autoLine.includes('const s = state()'));
 });
