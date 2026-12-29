@@ -136,3 +136,11 @@ test('静态资源缓存：HTML/JS/CSS 用 ETag 304 重新验证，字体/图片
   assert.ok(sv.includes("req.headers['if-none-match']"));
   assert.ok(sv.includes('res.writeHead(304, headers)'));
 });
+
+test('一键配置OBS检查 BrowserHWAccel：开启显示✓，false 给明确设置指引', () => {
+  const c = readFileSync(join(ROOT, '启动包', 'configure-obs.ps1'), 'utf8');
+  assert.ok(c.includes('BrowserHWAccel'));
+  assert.ok(c.includes('浏览器源硬件加速已开启'));
+  assert.ok(c.includes('浏览器源硬件加速未开启'));
+  assert.ok(c.includes('设置 → 高级 → 来源'));
+});
