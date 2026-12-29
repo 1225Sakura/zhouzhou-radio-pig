@@ -13,11 +13,15 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # actions/checkout 的 submodules:recursive 在 Windows+中文子模块路径的 checkout post 步骤会失败；改为手工初始化。
+      - name: Fetch DyHub submodule
+        shell: pwsh
+        run: |
+          git submodule update --init --depth 1
+          if ($LASTEXITCODE -ne 0) { throw "submodule update failed" }
       - name: Build DyHub runtime
         working-directory: 使用/tools/dyhub
         shell: pwsh
