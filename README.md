@@ -2,6 +2,8 @@
 
 抖音唱歌直播用的 OBS 叠层 + 歌单控制台。Windows 本机运行：Node 服务、OBS 浏览器源叠层、独立控制台窗口、AutoHotkey 全局热键，以及可选的 DyHub 弹幕源。
 
+**下载**：[Releases 发行包](https://github.com/1225Sakura/zhouzhou-radio-pig/releases/latest)
+
 **当前状态（2026-12-29）**：可直播使用。叠层/编辑器/控制台/热键/DyHub 链路均已跑通；自动单测 43/43 通过；编辑模式交互已逐项核对。最新进展见 [工作日志](开发/00-索引与溯源/04-工作日志.md)，操作见 [运行手册](开发/docs/运行手册.md)。
 
 ## 能做什么
@@ -48,10 +50,6 @@ cd zhouzhou-radio-pig
     └── 01..05/经验/需求/调研/计划/验收文档
 ```
 
-## 不上传的数据
-
-`使用/server/data/settings.json`、`library.json`、`sessions/`、上传的 `frames/art_*.jpg`、`使用/日志/`、DyHub 的 `data/`（登录态/Cookie/浏览器资料）、`node_modules/`、旧 `dist/` 发行包和 `开发/tools` 实验脚本均不进入仓库；`.gitignore` 已拦截。首次运行会自动生成本机数据。
-
 ## 开发与验证
 
 ```powershell
@@ -59,7 +57,7 @@ cd 开发
 node --test
 ```
 
-公开仓库只包含源码、运行需要的默认素材与开源文档；旧 `dist/` 发行包和本地实验工具留在作者本机。历史需求/调研文档按当时记录保留，当前状态以本 README、运行手册与工作日志为准。
+历史需求/调研文档按当时记录保留，当前状态以本 README、运行手册与工作日志为准。
 
 ## License
 
