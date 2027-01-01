@@ -561,6 +561,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "zhouzhou-runtime"
+version = "0.1.0"
+dependencies = [
+ "getrandom",
+ "serde_json",
+ "tempfile",
+ "zhouzhou-core",
+ "zhouzhou-store",
+]
+
+[[package]]
 name = "zhouzhou-store"
 version = "0.1.0"
 dependencies = [

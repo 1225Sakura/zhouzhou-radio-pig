@@ -34,3 +34,12 @@
 - 新数据目录首次读取写默认设置；缺 hotkeys 时按 defaultHotkeys/{}；空 dyhubSecret 自动生成并持久；已有自定义字段保留。
 - `load_or_init_library`：缺则创建 `{songs:[]}`，已有保留，非法结构报错。
 - 4 个 config 测试；v2 合计 31 个 Rust 测试通过。
+
+## 第 5 轮：AppRuntime 串联（已做）
+
+- 新 `zhouzhou-runtime`：`AppRuntime::open` 读取设置/曲库、恢复或开新场次，折出 State。
+- `action()` 处理 reset/restore/dismissRestore、结束后新一场重置、事件追加、settings_update 持久化、endStream 的 autoStartBlockedAt。
+- `auto_start()`：v1 自动开播规则；同场 live 不重起，新 live 才可。
+- `snapshot(now)` 提供 state/timers/last；盲盒 F3 使用我们自己的 library+blindbox 规则。
+- 5 个 runner 集成测试；v2 合计 37 个 Rust 测试。
+- 发现并修了同一秒 reset 会话 ID 撞文件名会覆盖上一场存档的问题（v2 以 `_2` 后缀避让）。

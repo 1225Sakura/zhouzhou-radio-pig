@@ -917,6 +917,10 @@ pub fn apply_action(
             json!({"itemId": arg_str("itemId"), "toIndex": num_i64(args.get("toIndex")).unwrap_or(0)}),
         )]),
         "endSession" => ActionOutcome::ok(vec![NewEvent::new("session_end", json!({}))]),
+        "updateSettings" => ActionOutcome::ok(vec![NewEvent::new(
+            "settings_update",
+            json!({"patch": args.get("patch").cloned().unwrap_or_else(|| json!({}))}),
+        )]),
         _ => ActionOutcome {
             ok: false,
             events: Vec::new(),

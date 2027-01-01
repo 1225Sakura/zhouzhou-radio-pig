@@ -79,6 +79,25 @@ pub fn new_session_id(now_ms: i64) -> String {
         .format("%Y-%m-%d_%H%M%S")
         .to_string()
 }
+/// 同一秒内 reset/restore 时，v1 的秒级 id 会撞文件名；v2 加后缀避免覆盖存档。
+fn unique_session_id(data_dir: &Path, now_ms: i64) -> String {
+    let base = new_session_id(now_ms);
+    let s = sessions_dir(data_dir);
+    let a = archive_dir(data_dir);
+    let used =
+        |id: &str| s.join(format!("{id}.jsonl")).exists() || a.join(format!("{id}.jsonl")).exists();
+    if !used(&base) {
+        return base;
+    }
+    for i in 2..1000 {
+        let cand = format!("{base}_{i}");
+        if !used(&cand) {
+            return cand;
+        }
+    }
+    format!("{base}_{}", now_ms)
+}
+
 pub fn read_all(path: &Path) -> Vec<Event> {
     fs::read_to_string(path)
         .map(|txt| {
@@ -253,7 +272,7 @@ impl SessionStore {
                 }
             }
         }
-        let session_id = new_session_id(now);
+        let session_id = unique_session_id(data_dir, now);
         let path = sessions.join(format!("{session_id}.jsonl"));
         let first = Event::new(
             1,
@@ -318,7 +337,7 @@ impl SessionStore {
             mark_dismissed(&self.data_dir, &old_id)?;
             self.last = None;
         }
-        let session_id = new_session_id(now);
+        let session_id = unique_session_id(&self.data_dir, now);
         let path = sessions_dir(&self.data_dir).join(format!("{session_id}.jsonl"));
         let first = Event::new(
             1,
@@ -346,7 +365,7 @@ impl SessionStore {
             archive.join(format!("{}.jsonl", self.current.session_id)),
         )
         .ok();
-        let session_id = new_session_id(now);
+        let session_id = unique_session_id(&self.data_dir, now);
         let path = sessions_dir(&self.data_dir).join(format!("{session_id}.jsonl"));
         fs::copy(&last.path, &path).map_err(|e| e.to_string())?;
         let mut events = read_all(&path);
