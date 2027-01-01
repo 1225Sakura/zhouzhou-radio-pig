@@ -1,5 +1,7 @@
 //! 舟粥电台 v2 应用运行时：把我们的 config + session 记录 + core 动作串起来。
 //! 规则来自我们自己的 v1.0.4 server.mjs/handleAction（不是参考产品）。
+pub mod first_run;
+
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use zhouzhou_core::auto_start::should_auto_start;

@@ -59,6 +59,27 @@ cd v2
 cargo run -p zhouzhou-ui -- --data-dir D:\tmp\zhouzhou-v2-data
 ```
 
-不带 `--data-dir` 时使用 `%LOCALAPPDATA%\舟粥电台\data`。首次向导/旧数据迁移入口尚未接入，因此开发测试请始终带临时目录，避免在真实数据根提前生成空数据。
+不带 `--data-dir` 时使用 `%LOCALAPPDATA%\舟粥电台\data`。首次向导已接入（见第 7 轮）；开发测试仍建议带临时目录，避免误操作真实数据根。
 
 截图：[第 6 轮窗口（点击 F1 的提示）](docs/round-06-console.png)
+
+## 第 7 轮：首次向导 + 旧数据迁移入口（已做）
+
+- 新增 `zhouzhou-runtime::first_run`：首次运行判定、旧 v1.0.4 数据探测（`--legacy-data` / `ZHOUZHOU_LEGACY_DATA` / 从 exe 和工作目录向上找 `使用/server/data`）、直播间链接提取 10–16 位房间号。
+- 新增 Slint `WizardWindow`：显示检测结果、可修正旧数据路径、重新检测、编辑直播间链接与名称；提供“迁移旧数据并进入”和“从空白开始”两条路。
+- 启动顺序改为：**先向导，后创建数据**。空白开始才初始化默认设置/曲库；迁移先备份旧数据并校验，再打开运行时，避免预先建空目录导致迁移被拒绝。
+- 完成后写 `setup-v2.json`（mode=fresh/migrated、legacySource）；迁移还写 `migration-v1.json` 和 `backups/pre-migration-<ms>`。
+- 原生实测（合成旧数据，不碰真实数据）：迁移路径 → 备份/清单生成 → 自动切主控制台，旧目录所有文件哈希前后一致；空白路径 → 只生成新数据与 fresh 标记，不生成迁移清单。
+- v2 目前 **47 个 Rust 测试通过**；`cargo fmt`、`cargo clippy --all-targets -- -D warnings` 通过。
+- 运行时房间号来自用户输入/旧设置；后续“设置页修改”与热键仍待做。
+
+### 隔离开发运行首次向导
+
+```
+cd v2
+cargo run -p zhouzhou-ui -- --data-dir D:\tmp\zhouzhou-v2\data --legacy-data D:\tmp\zhouzhou-old\使用\server\data
+```
+
+不带 `--data-dir` 时使用 `%LOCALAPPDATA%\舟粥电台\data` 并自动探测旧数据；确认要迁移真实旧数据时才这样运行。
+
+截图：[首次设置向导](docs/round-07-wizard.png) · [迁移完成后的主控制台](docs/round-07-console-after-migration.png)

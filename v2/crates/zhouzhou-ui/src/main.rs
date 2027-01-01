@@ -1,13 +1,17 @@
 //! 舟粥电台 v2 的 Slint 首屏（我们自己的 UI 文案/字段，不取参考仓库页面）。
-//! 当前仅连 AppRuntime 的现有动作；首次向导/迁移/热键在后续接入。
+//! 首次向导在运行前决定迁移/空白；之后才打开控制台，热键等仍在后续接入。
 use std::cell::RefCell;
+use std::path::PathBuf;
 use std::rc::Rc;
 
 use serde_json::json;
 use slint::ComponentHandle;
 use zhouzhou_core::{derive_timers, hms, mmss, Status};
+use zhouzhou_runtime::first_run;
 use zhouzhou_runtime::AppRuntime;
 use zhouzhou_store::default_data_dir;
+
+mod wizard;
 
 slint::slint! {
     #[edition = "1.19"]
@@ -224,13 +228,21 @@ fn read_data_dir(args: &[String]) -> std::path::PathBuf {
     default_data_dir()
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    let data_dir = read_data_dir(&args);
+fn read_legacy_arg(args: &[String]) -> Option<PathBuf> {
+    if let Some(i) = args.iter().position(|a| a == "--legacy-data") {
+        if let Some(p) = args.get(i + 1) {
+            return Some(PathBuf::from(p));
+        }
+    }
+    std::env::var("ZHOUZHOU_LEGACY_DATA")
+        .ok()
+        .filter(|v| !v.trim().is_empty())
+        .map(PathBuf::from)
+}
+
+fn run_console(runtime: AppRuntime) -> Result<(), Box<dyn std::error::Error>> {
     let now = zhouzhou_store::now_ms() as i64;
-    let runtime = Rc::new(RefCell::new(
-        AppRuntime::open(&data_dir, now).map_err(std::io::Error::other)?,
-    ));
+    let runtime = Rc::new(RefCell::new(runtime));
     let ui = MainWindow::new()?;
     refresh_ui(&ui, &runtime.borrow(), now);
 
@@ -267,6 +279,29 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ui.run()?;
     let _ = timer;
     Ok(())
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let data_dir = read_data_dir(&args);
+    let legacy_arg = read_legacy_arg(&args);
+    let app_root = first_run::app_root_for_data_dir(&data_dir);
+    let exe_dir = std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(PathBuf::from))
+        .unwrap_or_else(|| app_root.clone());
+    let cwd = std::env::current_dir().unwrap_or_else(|_| app_root.clone());
+    let detection = first_run::detect(&app_root, &data_dir, legacy_arg.as_deref(), &exe_dir, &cwd);
+    let runtime = if detection.needs_wizard {
+        match wizard::run_wizard(detection, &app_root, &data_dir)? {
+            Some(rt) => rt,
+            None => return Ok(()),
+        }
+    } else {
+        AppRuntime::open(&data_dir, zhouzhou_store::now_ms() as i64)
+            .map_err(std::io::Error::other)?
+    };
+    run_console(runtime)
 }
 
 #[cfg(test)]

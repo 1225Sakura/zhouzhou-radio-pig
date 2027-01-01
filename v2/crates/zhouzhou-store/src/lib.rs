@@ -120,6 +120,20 @@ impl MigrationPlan {
             app_root,
         }
     }
+
+    /// 显式数据目录（首次向导或隔离测试用）：应用根取数据目录的父目录。
+    pub fn for_data_dir(data_dir: &Path) -> Self {
+        let app_root = data_dir
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or_else(|| Path::new("."))
+            .to_path_buf();
+        Self {
+            backup_root: app_root.join(BACKUPS_DIR),
+            data_dir: data_dir.to_path_buf(),
+            app_root,
+        }
+    }
 }
 
 fn hash_file(path: &Path) -> io::Result<String> {
@@ -214,17 +228,26 @@ pub fn migrate_legacy(
     source: &Path,
     local_appdata: &Path,
 ) -> Result<MigrationManifest, MigrationError> {
+    let plan = MigrationPlan::from_local_appdata(local_appdata);
+    migrate_legacy_with_plan(source, &plan)
+}
+
+/// 与 migrate_legacy 相同的校验/备份/清单流程，但目标由调用方明确指定。
+/// 首次向导在 `%LOCALAPPDATA%\舟粥电台\data` 或 `--data-dir` 之间复用此入口。
+pub fn migrate_legacy_with_plan(
+    source: &Path,
+    plan: &MigrationPlan,
+) -> Result<MigrationManifest, MigrationError> {
     if !source.join("settings.json").is_file() {
         return Err(MigrationError::MissingLegacy(source.join("settings.json")));
     }
-    let plan = MigrationPlan::from_local_appdata(local_appdata);
     if let (Ok(a), Ok(b)) = (source.canonicalize(), plan.data_dir.canonicalize()) {
         if a == b {
             return Err(MigrationError::SourceIsDestination);
         }
     }
     if plan.data_dir.exists() && plan.data_dir.read_dir()?.next().is_some() {
-        return Err(MigrationError::DestinationNotEmpty(plan.data_dir));
+        return Err(MigrationError::DestinationNotEmpty(plan.data_dir.clone()));
     }
     fs::create_dir_all(&plan.backup_root)?;
     let now = now_ms();
