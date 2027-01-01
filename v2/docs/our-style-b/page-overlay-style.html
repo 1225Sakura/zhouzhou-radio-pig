@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>舟粥电台 · 叠层编辑 · 样式 1380</title>
+<style>
+
+
+@font-face{font-family:ZCOOL;src:url(ZCOOLKuaiLe-Regular.ttf)}
+*{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;background:#FFF6EC;color:#5B3B4A;font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;overflow:hidden}
+.ico{display:inline-flex;align-items:center;justify-content:center;flex:none;vertical-align:middle}.ico svg{width:100%;height:100%;display:block}
+.app{width:100vw;height:100vh;display:flex;background:radial-gradient(#ffffff90 1.2px, transparent 1.2px) 0 0/22px 22px,#FFF6EC;overflow:hidden}
+.side{width:236px;flex:none;background:#FFE3D5;padding:22px 14px 14px;display:flex;flex-direction:column;gap:5px;border-right:2px solid #5B3B4A;overflow:hidden}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 14px}.brand-icon{width:52px;height:52px;border-radius:18px;background:#FFFCF7;border:2px solid #5B3B4A;box-shadow:0 4px 0 #5B3B4A;display:flex;align-items:center;justify-content:center;flex:none}.brand-icon img{width:34px;height:34px;image-rendering:pixelated}.brand b{font-family:ZCOOL,sans-serif;font-size:27px;line-height:1;color:#5B3B4A}.brand small{display:block;font-size:11px;color:#B0426B;margin-top:4px;font-weight:600}.side-label{font-size:11px;color:#B18A8E;padding:10px 10px 3px;font-weight:700}.nav{display:flex;align-items:center;gap:9px;min-height:36px;padding:4px 8px;border-radius:18px;font-size:13px;font-weight:600;color:#6C4B54;border:2px solid transparent}.nav-ico{width:27px;height:27px;border-radius:11px;background:#FFF8F0;display:flex;align-items:center;justify-content:center;border:1.5px solid #5B3B4A;flex:none}.nav.active{background:#FFFCF7;border-color:#5B3B4A;box-shadow:0 3px 0 #5B3B4A;color:#5B3B4A}.nav-ico-active{background:#FFB7C9}.nav-label{flex:1}.nav-count{font-family:Consolas;font-size:11px;font-weight:800;background:#FFF3D4;border:1.5px solid #5B3B4A;border-radius:11px;padding:1px 7px}.side-spacer{flex:1;min-height:8px}.mascot-tip{display:flex;gap:8px;align-items:center;background:#FFF6E9;border:2px solid #5B3B4A;border-radius:18px;padding:10px 11px;box-shadow:0 4px 0 #5B3B4A;margin:6px 2px 8px}.mascot-tip img{width:30px;height:30px;image-rendering:pixelated;flex:none}.mascot-tip b{font-family:ZCOOL;font-size:15px;display:block;line-height:1.1}.mascot-tip span{font-size:10px;color:#8A6970;display:block;margin-top:3px}.autostart{border:2px solid #5B3B4A;border-radius:18px;padding:7px 10px;background:#FFFCF7;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;box-shadow:0 3px 0 #5B3B4A}.version{font-size:10px;color:#A48288;text-align:center;padding-top:7px}
+.main{flex:1;min-width:0;padding:0 24px 22px;display:flex;flex-direction:column;overflow:hidden}.topbar{height:78px;flex:none;display:flex;align-items:center;gap:12px}.page-title{font-family:ZCOOL,sans-serif;font-size:34px;line-height:1;position:relative;display:flex;align-items:center;gap:6px}.title-spark{transform:rotate(10deg);opacity:.85}.session{font-size:11px;color:#A17D84;font-weight:600;margin-top:8px}.top-spacer{flex:1}.status-pill{border:2px solid #5B3B4A;background:#FFE6A7;border-radius:22px;padding:6px 14px;font-size:12px;font-weight:800;display:flex;align-items:center;gap:6px;box-shadow:0 3px 0 #5B3B4A;margin-top:7px}
+.content{flex:1;min-height:0;display:flex;gap:18px}.page{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px;min-height:0}.right{width:322px;flex:none;display:flex;flex-direction:column;gap:16px;min-height:0}
+.hero,.queue-card,.recent-card,.pending-card,.link-card,.library-card{background:#FFFCF7;border:2px solid #5B3B4A;box-shadow:0 5px 0 #5B3B4A;border-radius:26px;display:block;overflow:hidden}.hero{flex:none;padding:18px 22px 18px;min-height:238px}.hero-head,.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#B0426B}.timer{font-family:Consolas,monospace;font-size:34px;font-weight:800;line-height:1;color:#C04A78;letter-spacing:1px}.song-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}.song{font-family:ZCOOL,sans-serif;font-size:40px;line-height:1.15;color:#5B3B4A}.mascot-mini{display:flex;align-items:center;gap:7px}.mascot-mini img{width:28px;height:28px;image-rendering:pixelated}.speech{background:#FFF2C9;border:1.5px solid #5B3B4A;border-radius:16px 16px 16px 4px;padding:4px 9px;font-size:11px;font-weight:700;color:#76545D}.speech.big{border-radius:18px 18px 18px 6px;padding:10px 14px;font-size:18px;font-family:ZCOOL,sans-serif;line-height:1.3;font-weight:400;background:#FFF2C9}.speech small{font-family:"Microsoft YaHei UI";font-size:11px;font-weight:400;color:#8A6A70}.hero-meta{font-size:13px;color:#87676F;margin:2px 0 16px;font-weight:500}.hero-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.btn{height:36px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-radius:15px;border:2px solid #5B3B4A;background:#FFFCF7;font-size:12px;font-weight:700;box-shadow:0 3px 0 #5B3B4A;color:#5B3B4A;white-space:nowrap}.btn.primary{background:#C34A77;color:#fff;box-shadow:0 3px 0 #5B3B4A}.btn.primary svg path{fill:#fff}.btn.quiet{background:transparent;box-shadow:none;border-color:transparent;color:#896970;margin-left:auto}.btn.small{height:34px;padding:0 12px;border-radius:14px}.btn.medium{height:38px}.btn kbd{font-family:Consolas;font-size:10px;background:#FFF2C9;color:#8F4B63;border:1px solid #5B3B4A;border-radius:7px;padding:1px 5px;font-weight:800}.btn.primary kbd{background:#A93C62;color:#fff;border-color:#FFD3DF}.card-head{flex:none}.card-title{font-family:ZCOOL,sans-serif;font-size:23px;line-height:1;display:flex;align-items:center;gap:9px}.card-title .count{font-family:Consolas;font-size:12px;background:#FFE8EF;border:1.5px solid #5B3B4A;border-radius:12px;padding:2px 8px;font-weight:700;color:#5B3B4A}.count.pink{background:#FFDCE8}.head-note{font-size:11px;color:#96777D;display:flex;align-items:center;gap:5px;font-weight:600}
+.queue-card{flex:1;min-height:0;display:flex;flex-direction:column;padding:16px 20px 12px}.addrow{display:flex;gap:8px;align-items:center;margin:10px 0 8px}.input{height:38px;border:2px solid #5B3B4A;border-radius:17px;background:#FFF9F2;display:flex;align-items:center;gap:7px;padding:0 12px;font-size:12px;color:#AA858A;flex:none}.input.wide{flex:1;min-width:130px}.input.tag{width:160px}.qrow{min-height:52px;display:flex;align-items:center;gap:12px;border-radius:18px;padding:7px 12px;background:#FFF8F0;border:1.5px solid #E9D4C6;margin-top:6px;flex:none}.qrow.current{background:#FFE4ED;border:2px solid #5B3B4A;box-shadow:0 3px 0 #F2C4CF}.qrow.blind{background:#FFF2CE}.qnum{font-family:Consolas;font-size:12px;font-weight:700;color:#AD8A8F;width:24px;flex:none}.qrow.current .qnum{color:#B0426B}.qtext{display:flex;flex-direction:column;min-width:0;flex:1;gap:2px}.qtext b{font-size:14px;line-height:1.1;color:#5B3B4A}.qtext span{font-size:11px;color:#96777D}.qicons{display:flex;gap:6px;align-items:center}.qicons .ico{width:25px;height:25px;border:1.5px solid #E6CFC0;border-radius:9px;background:#FFFAF4;padding:4px;box-sizing:border-box}.qrow.current .qicons .ico{border-color:#5B3B4A;background:#FFF4F7}.recent-card{height:124px;flex:none;padding:14px 20px}.recent-row{display:flex;align-items:center;gap:12px;padding:10px 4px 0}.recent-time{font-family:Consolas;font-size:12px;color:#AD8A8F}.recent-empty{height:70px;display:flex;align-items:center;gap:9px;font-size:12px;color:#9C7F85;padding:8px 4px}.queue-empty{margin-top:6px;background:#FFF3D8;border:2px dashed #D6B476;border-radius:20px;padding:20px 22px;display:flex;align-items:center;gap:14px}.queue-empty .empty-icon{width:54px;height:54px;border:2px solid #5B3B4A;background:#FFF6E6;border-radius:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #5B3B4A}.queue-empty b{font-family:ZCOOL;font-size:18px;display:block}.queue-empty span{font-size:12px;color:#98777E;display:block;margin-top:3px}.hero-empty{min-height:300px}.empty-stage{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:4px}.empty-mascot{display:flex;align-items:center;gap:12px;margin-bottom:10px}.empty-mascot img{width:46px;height:46px;image-rendering:pixelated}.muted-title{color:#6F5160;font-size:34px;margin-top:4px}.recent-card.flexgrow{flex:1;height:auto}.right .pending-card{flex:none;padding:18px 16px 16px}.pending{border:2px solid #5B3B4A;border-radius:20px;background:#FFF5E9;padding:11px 12px 10px;margin-top:10px;box-shadow:0 3px 0 #C7A297}.pending.first{background:#FFE8F0}.pending-top{display:flex;align-items:center;gap:7px}.nick{font-size:13px;font-weight:800;color:#5B3B4A}.badge{font-size:9px;background:#FFE5A2;border:1.5px solid #5B3B4A;border-radius:10px;padding:1px 6px;font-weight:700}.pending-actions{margin-left:auto;display:flex;gap:6px}.round-btn{width:25px;height:25px;border:1.5px solid #5B3B4A;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#FFFCF7;box-shadow:0 2px 0 #5B3B4A}.round-btn.mint{background:#C8EBDD}.round-btn.rose{background:#FFD4E1}.pending-title{font-size:15px;font-weight:800;margin-top:8px;line-height:1.2}.pending-meta{font-size:10px;color:#94767D;margin-top:3px}.link-card{flex:1;min-height:0;display:flex;flex-direction:column;padding:18px 18px 14px}.link-row{display:flex;align-items:center;gap:9px;padding:10px 2px;border-bottom:1px solid #F0DDD0;font-size:12px;font-weight:600}.link-row b{font-weight:800;margin-left:auto;color:#B0426B}.link-row small{margin-left:auto;color:#AD8A8F}.link-icon{width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#FFF0E1;border:1.5px solid #5B3B4A}.link-tip{margin-top:auto;background:#FFF3D8;border:2px solid #5B3B4A;border-radius:20px;padding:12px 13px;display:flex;gap:9px;align-items:center;box-shadow:0 3px 0 #5B3B4A}.link-tip img{width:32px;height:32px;image-rendering:pixelated;flex:none}.link-tip b{display:block;font-family:ZCOOL;font-size:16px}.link-tip span{display:block;font-size:10px;color:#8F7078;margin-top:2px;line-height:1.4}.single-page{display:flex;flex-direction:column}.library-card{flex:1;min-height:0;padding:20px 24px}.lib-add{display:flex;gap:10px;align-items:center;margin-top:18px}.lib-add .input{height:42px;border-radius:20px}.lib-add .input.wide{flex:1}.lib-hint{font-size:12px;color:#8C6E76;margin:10px 4px 18px;display:flex;align-items:center;gap:6px}.lib-rows{display:flex;flex-direction:column;gap:10px}.lib-row{display:flex;align-items:center;gap:13px;background:#FFF7EF;border:1.5px solid #EBD8CC;border-radius:20px;padding:11px 14px}.lib-cover{width:42px;height:42px;border:2px solid #5B3B4A;border-radius:14px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 #5B3B4A}.lib-cover.pink{background:#FFD2DF}.lib-cover.butter{background:#FFE8A7}.lib-cover.mint{background:#C8EBDD}.tagpill{font-size:10px;background:#FFF1C8;border:1.5px solid #5B3B4A;border-radius:12px;padding:2px 8px;font-weight:700}.library-card .qicons{margin-left:auto}
+@media (max-width:1200px){
+ .side{width:92px;padding:18px 9px 12px;align-items:center}.brand{padding:0 0 12px}.brand>div,.side-label,.nav-label,.nav-count,.mascot-tip,.autostart,.version{display:none}.brand-icon{width:48px;height:48px}.nav{justify-content:center;padding:4px;width:100%}.nav-ico{width:32px;height:32px}.side-spacer{flex:1}.right{width:286px}.main{padding:0 16px 18px}.topbar{height:68px}.page-title{font-size:30px}.hero{padding:15px 17px;min-height:238px}.song{font-size:34px}.timer{font-size:30px}.mascot-mini .speech{display:none}.hero-actions{gap:6px}.btn{padding:0 9px;font-size:11px;height:33px}.btn kbd{font-size:9px}.queue-card{padding:14px 14px 10px}.input.tag{width:128px}.input{font-size:11px}.qrow{padding:7px 9px;min-height:52px}.qicons .ico{width:23px;height:23px}.recent-card{height:124px;padding:13px 16px}.pending-card,.link-card{padding:14px}.card-title{font-size:20px}.link-tip span{font-size:9px}.lib-cover{width:36px;height:36px}.library-card{padding:16px 17px}
+}
+@media (max-width:1200px){.qrow.extra{display:none}}
+
+
+/* ===== overlay style page ===== */
+.status-pill{font-size:11.5px;padding:5px 12px;margin-top:4px}.status-pill.pink{background:#FFD4E1}.status-pill.mint{background:#BDE8D5}
+.main{padding:0 22px 14px}.topbar{height:64px;gap:10px}.page-title{font-size:31px}.session{margin-top:5px}
+.verbar{flex:none;display:flex;align-items:center;gap:10px;margin-bottom:8px;min-height:46px}
+.ver-tabs{display:flex;gap:8px;flex:none}
+.ver-tab{height:46px;display:flex;align-items:center;gap:8px;padding:0 12px;border:2px solid #E6CFC0;border-radius:15px;background:#FFF9F2;position:relative;color:#7B5A63}
+.ver-tab .vk{font-family:ZCOOL,sans-serif;font-size:19px;line-height:1;white-space:nowrap}
+.ver-tab .vs{font-size:10px;color:#96777D;font-weight:700;white-space:nowrap}
+.ver-tab .vtag{font-family:Consolas;font-size:9px;font-weight:800;border:1.5px solid #5B3B4A;border-radius:8px;padding:1px 5px;background:#FFE6A7;white-space:nowrap;color:#5B3B4A}
+.ver-tab.on{border-color:#5B3B4A;background:#FFE4ED;box-shadow:0 3px 0 #5B3B4A;color:#5B3B4A}
+.ver-tab .vtick{width:20px;height:20px;border-radius:50%;background:#BDE8D5;border:1.5px solid #5B3B4A;display:flex;align-items:center;justify-content:center;box-shadow:0 1.5px 0 #5B3B4A;flex:none;color:#5B3B4A}
+.ver-note{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;color:#87684F;background:#FFF3D8;border:1.5px dashed #D5B37F;border-radius:13px;padding:6px 10px;white-space:nowrap}
+.workbar{flex:none;display:flex;align-items:center;gap:9px;min-height:48px;margin-bottom:9px;background:#FFFCF7;border:2px solid #5B3B4A;border-radius:18px;box-shadow:0 3px 0 #5B3B4A;padding:0 9px 0 11px;overflow:hidden}
+.pipe-chip{height:30px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border:2px solid #5B3B4A;border-radius:12px;font-size:11px;font-weight:800;box-shadow:0 2px 0 #5B3B4A;white-space:nowrap;line-height:1;flex:none}
+.pipe-chip.draft{background:#FFD4E1}.pipe-chip .dot{width:7px;height:7px;border-radius:50%;background:#C34A77;border:1px solid #5B3B4A}
+.pipe-tip{font-size:10.5px;font-weight:600;color:#97777E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.work-actions{margin-left:auto;display:flex;align-items:center;gap:7px;flex:none}
+.workbar .btn{height:33px;border-radius:13px;padding:0 11px;font-size:11px;font-weight:800;gap:5px;box-shadow:0 2px 0 #5B3B4A}
+.workbar .btn.ghost{border-color:transparent;background:transparent;box-shadow:none;color:#8D6B73;padding:0 7px}
+.workbar .btn.soft{background:#FFF6EC}
+.content{flex:1;min-height:0;display:grid;grid-template-columns:388px minmax(0,1fr) 316px;gap:12px;overflow:hidden}
+.card{background:#FFFCF7;border:2px solid #5B3B4A;border-radius:24px;box-shadow:0 4px 0 #5B3B4A;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.chip{height:22px;display:inline-flex;align-items:center;gap:4px;padding:0 8px;border:1.5px solid #5B3B4A;border-radius:9px;font-size:9.5px;font-weight:800;white-space:nowrap;line-height:1;background:#FFF3D8;color:#5B3B4A}
+.chip.pink{background:#FFD4E1}.chip.mint{background:#BDE8D5}.chip.plain{background:#FFF9F2;border-color:#E8D2C3;color:#8A6970}
+.chip .dot{width:6px;height:6px;border-radius:50%;background:#C34A77;border:1px solid #5B3B4A}
+/* preview card */
+.ov-card{padding:12px 13px 10px}
+.ovp-head{display:flex;align-items:center;gap:7px;height:28px;flex:none}
+.ovp-title{font-family:ZCOOL,sans-serif;font-size:21px;line-height:1;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.ovp-title .stamp{width:26px;height:26px;border:1.5px solid #5B3B4A;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;flex:none;box-shadow:0 2px 0 #5B3B4A;background:#FFD4E1;color:#5B3B4A}
+.ovp-gap{flex:1}
+.ovp-sub{height:19px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10px;font-weight:700;color:#8C6C74;white-space:nowrap}
+.ovp-sub b{font-family:Consolas;color:#B0426B}
+.stage-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin-top:3px}
+.stage{position:relative;height:100%;max-width:100%;aspect-ratio:9/16;border-radius:16px;overflow:hidden;border:2px solid #5B3B4A;container-type:inline-size;background:radial-gradient(60% 40% at 14% 10%,rgba(255,255,255,.6),transparent 70%),radial-gradient(52% 38% at 90% 84%,rgba(199,181,227,.6),transparent 70%),radial-gradient(40% 30% at 86% 8%,rgba(242,211,194,.55),transparent 72%),linear-gradient(160deg,#E9E3F3 0%,#F7E8ED 46%,#E4EEF2 100%);box-shadow:0 3px 0 #5B3B4A}
+.stage::before{content:'';position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.38) 1px,transparent 1.2px) 0 0/12px 12px;opacity:.65;pointer-events:none}
+.petal{position:absolute;z-index:1;border-radius:72% 28% 70% 30%;background:rgba(255,183,210,.8);filter:drop-shadow(0 2px 2px rgba(150,80,110,.14));pointer-events:none}
+.stage-tag{position:absolute;right:8px;bottom:6px;z-index:5;font-size:8.5px;font-weight:700;color:rgba(110,85,99,.58);letter-spacing:.05em}
+/* old overlay v6 look (light glass walkman, no Style B inside) */
+.ov{position:absolute;left:12%;top:6%;width:76%;z-index:2;display:flex;flex-direction:column;gap:0;color:#6E5563;font-family:"Microsoft YaHei","Microsoft YaHei UI",sans-serif}
+.ov-panel{position:relative;box-sizing:border-box;font-size:calc(1cqw * 2.35);border-radius:2em;padding:.86em 1.05em .82em;background:rgba(250,236,241,.62);border:.1em solid rgba(255,255,255,.8);box-shadow:0 .85em 2.2em rgba(70,50,70,.2),inset 0 .07em 0 rgba(255,255,255,.95),inset 0 -.2em .55em rgba(255,255,255,.35);overflow:hidden}
+.ov-panel::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(165deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 32%)}
+.ov-ribbon{position:absolute;left:0;top:0;width:4.25em;height:4.25em;z-index:4;background:linear-gradient(135deg,#EDB7C8 0%,#E3A4B9 55%,#D291AA 100%);clip-path:polygon(0 0,100% 0,0 100%)}
+.ov-ribbon b{position:absolute;left:33%;top:33%;transform:translate(-50%,-50%) rotate(-45deg);font-family:Consolas,monospace;font-size:.66em;font-weight:800;letter-spacing:.12em;color:#fff;line-height:1;white-space:nowrap;text-shadow:0 1px 2px rgba(140,70,95,.35)}
+.ov-twinkle{position:absolute;left:1.1em;top:4.35em;z-index:4;font-size:1.05em;line-height:1;font-style:normal;color:#ff5f9f;text-shadow:0 0 .12em #fff,0 0 .26em #fff,0 0 .7em rgba(232,180,196,.95)}
+.ov-status{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:.4em;padding:0 .28em .55em;padding-left:2.65em;font-size:.8em;font-weight:700;color:#6F5061;line-height:1.1}
+.ov-status .st{flex:1;text-align:center;letter-spacing:.08em;white-space:nowrap}
+.ov-status .tm{font-family:Consolas,monospace;font-weight:800}
+.ov-status .qi{display:inline-flex;align-items:center;gap:.2em;white-space:nowrap}
+.ov-status .qi .ico{width:1.08em;height:1.08em}
+.ov-art{position:relative;aspect-ratio:1/1;border-radius:1.25em;overflow:hidden;background:linear-gradient(145deg,#E8B4C4 0%,#C7B5E3 62%,#F2D3C2 100%);box-shadow:inset 0 0 0 .08em rgba(255,255,255,.65),0 .3em 1em rgba(70,50,70,.13)}
+.ov-art::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 80% at 20% 0%,rgba(255,255,255,.6),rgba(255,255,255,0) 55%)}
+.ov-disc{position:absolute;inset:9%;border-radius:50%;background:conic-gradient(from 20deg,#E8B4C4,#F2D3C2,#C7B5E3,#fff 58%,#E8B4C4);box-shadow:0 .7em 1.8em rgba(70,50,70,.26),0 0 0 .1em rgba(255,255,255,.75)}
+.ov-grooves{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,0) 0 .24em,rgba(255,255,255,.11) .24em .32em)}
+.ov-hole{position:absolute;left:50%;top:50%;width:24%;height:24%;transform:translate(-50%,-50%);border-radius:50%;background:rgba(250,236,241,.92);box-shadow:inset 0 0 0 .36em rgba(255,255,255,.85),0 0 0 .22em rgba(255,255,255,.35),0 .15em .55em rgba(70,50,70,.2)}
+.ov-hole::after{content:'';position:absolute;left:50%;top:50%;width:24%;height:24%;transform:translate(-50%,-50%);border-radius:50%;background:#C7B5E3}
+.ov-shine{position:absolute;inset:0;border-radius:1.25em;background:linear-gradient(135deg,rgba(255,255,255,.42) 0%,rgba(255,255,255,0) 38%,rgba(255,255,255,0) 64%,rgba(255,255,255,.18) 100%)}
+.ov-no{position:absolute;left:.8em;top:.8em;z-index:2;padding:.2em .68em;border-radius:999px;background:rgba(255,255,255,.66);font-family:Consolas,monospace;font-size:.76em;font-weight:800;color:#6E5563}
+.ov-meta{position:relative;z-index:2;text-align:center;padding:0 1.35em;margin-top:.8em}
+.ov-title{font-size:1.7em;font-weight:900;line-height:1.26;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-artist{margin-top:.08em;font-size:.88em;font-weight:700;color:#6F5061;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-starline{position:absolute;right:0;top:50%;transform:translateY(-50%);width:1.3em;height:1.3em;color:#6F5061;opacity:.68}
+.ov-progress{margin:.9em .1em .72em}
+.ov-track{position:relative;height:.3em;border-radius:.3em;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 .06em rgba(0,0,0,.03)}
+.ov-fill{position:absolute;left:0;top:0;bottom:0;width:39%;border-radius:.3em;background:linear-gradient(90deg,#E8B4C4,#C7B5E3)}
+.ov-knob{position:absolute;top:50%;left:39%;width:1em;height:1em;margin:-.5em 0 0 -.5em;border-radius:50%;background:#fff;box-shadow:0 .08em .34em rgba(70,50,70,.3),0 0 0 .2em rgba(255,255,255,.45)}
+.ov-times{display:flex;justify-content:space-between;margin-top:.48em;font-family:Consolas,monospace;font-size:.84em;font-weight:800;color:#6F5061}
+.ov-controls{display:flex;justify-content:space-between;align-items:center;margin:.62em .3em .22em;position:relative;z-index:2}
+.ov-ctl{width:2.85em;height:2.85em;border-radius:50%;display:flex;align-items:center;justify-content:center;border:.1em solid rgba(255,255,255,.9);background:rgba(255,255,255,.36);color:#6E5563}
+.ov-ctl .ico{width:1.22em;height:1.22em;opacity:.85}
+.ov-ctl.play{width:4em;height:4em;background:rgba(255,255,255,.78);box-shadow:0 .22em .85em rgba(70,50,70,.16),inset 0 0 0 .1em #fff}
+.ov-ctl.play .ico{width:1.6em;height:1.6em;opacity:.9}
+.ov-ctl.ghost{width:2.2em;height:2.2em;border:0;background:transparent}
+.ov-nav{display:flex;justify-content:center;align-items:center;gap:2.6em;margin:.45em 0 .1em;opacity:.55}
+.ov-nav i{display:block;width:.7em;height:.7em;background:#6F5061}
+.ov-nav i.tri{width:0;height:0;background:none;border-left:.68em solid #6F5061;border-top:.4em solid transparent;border-bottom:.4em solid transparent}
+.ov-nav i.cir{border-radius:50%}.ov-nav i.sq{border-radius:.12em}
+.ov-brand{margin-top:.42em;text-align:center;font-size:.84em;font-weight:800;letter-spacing:.34em;padding-left:.34em;color:#6F5061}
+.ov-rows{display:flex;flex-direction:column;gap:.4em;margin-top:.78em;font-size:calc(1cqw * 2.35)}
+.ov-row{display:flex;align-items:center;gap:.55em;height:2.3em;padding:0 .8em;border-radius:.9em;background:rgba(250,236,241,.56);border:.1em solid rgba(255,255,255,.7);box-shadow:0 .28em .8em rgba(70,50,70,.1);font-size:1em;font-weight:800;color:#6E5563;white-space:nowrap}
+.ov-row .n{font-family:Consolas,monospace;font-size:.8em;font-weight:700;color:#6F5061;opacity:.82;width:1.1em;text-align:right;flex:none}
+.ov-row .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:1.05em}
+.ov-row .a{font-size:.8em;font-weight:700;color:#6F5061;opacity:.9;flex:none}
+/* preview footer */
+.ovp-foot{flex:none;margin-top:6px}
+.url-row{display:flex;align-items:center;gap:6px;height:32px}
+.url-box{flex:1;min-width:0;height:32px;border:2px solid #5B3B4A;border-radius:12px;background:#FFF8F0;display:flex;align-items:center;gap:6px;padding:0 8px;font-family:Consolas,monospace;font-size:10.5px;font-weight:700;color:#6B4A55;white-space:nowrap;overflow:hidden}
+.url-box .ico{color:#B0426B}
+.url-box span.u{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn.copy{height:32px;border-radius:12px;padding:0 10px;font-size:10.5px;box-shadow:0 2px 0 #5B3B4A;gap:5px;flex:none;font-weight:800}
+.ovp-note{margin-top:5px;display:flex;align-items:flex-start;gap:5px;font-size:9.8px;line-height:1.4;font-weight:600;color:#94757C}
+.ovp-note .ico{margin-top:1px}
+/* style cards */
+.style-card{padding:11px 12px 10px}
+.sc-head{display:flex;align-items:center;gap:6px;height:26px;flex:none;margin-bottom:5px}
+.sc-title{font-family:ZCOOL,sans-serif;font-size:20px;line-height:1;white-space:nowrap}
+.sc-head .chip{margin-left:auto}
+.scroll-zone{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px;scrollbar-width:thin;scrollbar-color:#E4C9BC transparent}
+.scroll-zone::-webkit-scrollbar{width:5px}.scroll-zone::-webkit-scrollbar-thumb{background:#E4C9BC;border-radius:4px}
+.sub-label{display:flex;align-items:center;gap:5px;font-size:11.3px;font-weight:800;color:#6C4B54;line-height:1.2;margin-bottom:4px;white-space:nowrap}
+.sub-label::before{content:'';width:8px;height:8px;border-radius:3px;background:#FFB4C9;border:1.5px solid #5B3B4A;flex:none}
+.sub-label .hint{margin-left:auto;font-size:9.3px;font-weight:600;color:#A3868C;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.forms{display:flex;gap:6px}
+.form-tile{flex:1;height:56px;border-radius:13px;background:#FFF9F2;border:2px solid #E8D2C3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative;font-size:10.5px;font-weight:800;color:#6C4B54;line-height:1}
+.form-tile.on{background:#FFE4ED;border-color:#5B3B4A;box-shadow:0 2px 0 #5B3B4A}
+.form-tile .tick{position:absolute;right:-5px;top:-6px;width:17px;height:17px;border-radius:50%;background:#BDE8D5;border:1.5px solid #5B3B4A;display:flex;align-items:center;justify-content:center;box-shadow:0 1.5px 0 #5B3B4A;z-index:2;color:#5B3B4A}
+.fmini{height:25px;display:flex;align-items:center;justify-content:center}
+.fm{position:relative;background:rgba(250,236,241,.92);border:1.5px solid #fff;box-shadow:0 2px 3px rgba(70,50,70,.16),0 0 0 1px rgba(222,178,194,.6);border-radius:7px;display:flex;align-items:center;justify-content:center;gap:3px}
+.fm i{display:block;background:#DDB1C2;border-radius:2px}
+.fm-walkman{width:42px;height:27px;padding:0 4px}
+.fm-walkman i.d{width:13px;height:13px;border-radius:50%;background:conic-gradient(from 20deg,#E8B4C4,#F2D3C2,#C7B5E3,#fff,#E8B4C4)}
+.fm-walkman i.l{width:13px;height:3px;background:#C7B5E3}
+.fm-list{width:34px;height:27px;flex-direction:column;gap:2.5px;align-items:flex-start;padding:0 5px}
+.fm-list i{height:2.5px;width:22px;background:#D5A6BB}.fm-list i:first-child{width:10px;background:#C7B5E3}
+.fm-band{width:46px;height:19px;padding:0 5px;border-radius:8px}
+.fm-band i.d{width:10px;height:10px;border-radius:50%;background:conic-gradient(from 20deg,#E8B4C4,#F2D3C2,#C7B5E3,#fff,#E8B4C4)}
+.fm-band i.l{width:13px;height:2.5px;background:#C7B5E3}
+.fm-band i.l2{width:7px;height:2.5px;background:#DDB1C2}
+.fm-tall{width:22px;height:30px;flex-direction:column;gap:2.5px;padding:3px 4px;align-items:flex-start}
+.fm-tall i{width:13px;height:2.5px;background:#D5A6BB}.fm-tall i:first-child{width:8px;height:8px;border-radius:50%;background:conic-gradient(from 20deg,#E8B4C4,#F2D3C2,#C7B5E3,#fff,#E8B4C4)}.fm-tall i:last-child{width:9px}
+.swatches{display:flex;gap:6px}
+.swatchx{flex:1;height:40px;border-radius:12px;background:#FFF9F2;border:2px solid #E8D2C3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:800;color:#6C4B54;line-height:1;position:relative;min-width:0}
+.swatchx i{width:36px;height:12px;border-radius:6px;background:var(--c);border:1.5px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(91,59,74,.28)}
+.swatchx.on{background:#FFE4ED;border-color:#5B3B4A;box-shadow:0 2px 0 #5B3B4A}
+.swatchx .tick{position:absolute;right:-5px;top:-6px;width:16px;height:16px;border-radius:50%;background:#BDE8D5;border:1.5px solid #5B3B4A;display:flex;align-items:center;justify-content:center;box-shadow:0 1.5px 0 #5B3B4A;color:#5B3B4A}
+.hex-row{display:flex;gap:6px;margin-top:6px}
+.hex{flex:1;min-width:0;height:28px;border:1.5px solid #E2C8B9;border-radius:9px;background:#FFF9F3;display:flex;align-items:center;gap:4px;padding:0 6px;font-size:9.3px;font-weight:700;color:#8A6970;white-space:nowrap}
+.hex i{width:9px;height:9px;border-radius:50%;background:var(--c);border:1.5px solid #5B3B4A;flex:none}
+.hex b{font-family:Consolas,monospace;font-size:9.8px;font-weight:700;color:#5B3B4A}
+.duo{display:flex;gap:7px;align-items:stretch}
+.sub-block{flex:1;min-width:0;background:#FFF8F1;border:2px solid #F0DCCE;border-radius:14px;padding:6px 8px}
+.slider-row{display:flex;align-items:center;gap:6px;height:22px}
+.slider-row .lab{font-size:9.6px;font-weight:700;color:#6C4B54;white-space:nowrap}
+.slider{flex:1;min-width:24px;height:12px;position:relative}
+.slider::before{content:'';position:absolute;left:0;right:0;top:50%;height:7px;margin-top:-3.5px;border-radius:5px;background:#FFF1E6;border:1.5px solid #E5CEC0}
+.slider i{position:absolute;left:0;top:50%;height:7px;margin-top:-3.5px;border-radius:5px;background:linear-gradient(90deg,#FFB0C6,#C34A77);max-width:100%}
+.slider b{position:absolute;top:50%;width:13px;height:13px;margin-top:-6.5px;margin-left:-6px;border-radius:50%;background:#FFFCF7;border:2px solid #5B3B4A;box-shadow:0 1.5px 0 rgba(91,59,74,.7)}
+.slider-row .val{width:27px;flex:none;text-align:right;font-family:Consolas,monospace;font-size:10px;font-weight:800;color:#5B3B4A}
+.mini-note{font-size:9px;line-height:1.34;color:#94757C;font-weight:600;margin-top:3px}
+.tag{font-size:9.4px;font-weight:800;color:#7B5A63;white-space:nowrap;flex:none}
+.field{height:22px;display:inline-flex;align-items:center;padding:0 6px;border:1.5px solid #E2C8B9;border-radius:8px;background:#FFFCF7;font-family:Consolas,monospace;font-size:10px;font-weight:700;color:#5B3B4A;white-space:nowrap}
+.seg-row{display:flex;align-items:center;gap:4px;height:23px;margin-top:3px}
+.seg{height:22px;min-width:24px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px;border-radius:8px;border:1.5px solid #E2C8B9;background:#FFFCF7;font-size:9.6px;font-weight:800;color:#87666E;white-space:nowrap;line-height:1}
+.seg.on{background:#FFE4ED;border-color:#5B3B4A;color:#5B3B4A;box-shadow:0 1.5px 0 #5B3B4A}
+.seg-row .field{margin-left:auto}
+.subnote{font-size:9px;line-height:1.32;color:#8C6C74;font-weight:600;margin-top:3px}
+.toggles{display:grid;grid-template-columns:repeat(3,1fr);gap:5px 5px}
+.toggle{height:24px;display:flex;align-items:center;gap:5px;padding:0 6px;border-radius:9px;background:#FFF9F2;border:1.5px solid #E8D2C3;font-size:9.8px;font-weight:800;color:#8A6970;white-space:nowrap;line-height:1;overflow:hidden}
+.toggle::before{content:'';width:18px;height:11px;border-radius:7px;background:radial-gradient(circle at 5px 50%,#fff 0 3px,transparent 3.4px),#E4CFC2;border:1.5px solid #CBB3A5;flex:none}
+.toggle.on{background:#FFE8EF;border-color:#E6B9C9;color:#5B3B4A}
+.toggle.on::before{background:radial-gradient(circle at 12px 50%,#fff 0 3px,transparent 3.4px),#C34A77;border-color:#5B3B4A}
+.artmode-row{display:flex;align-items:center;gap:5px;height:24px;margin-top:5px}
+.artmode-row .hint2{margin-left:auto;font-size:9.2px;font-weight:600;color:#A3868C;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip2{height:21px;display:inline-flex;align-items:center;gap:4px;padding:0 6px;border:1.5px solid #E2C8B9;border-radius:8px;background:#FFFCF7;font-size:9.5px;font-weight:800;color:#87666E;white-space:nowrap;line-height:1}
+.chip2.on{background:#FFE4ED;border-color:#5B3B4A;color:#5B3B4A;box-shadow:0 1.5px 0 #5B3B4A}
+.chip2.add{background:#FFF3D8;border-color:#D5B37F;color:#7E5F55}
+.field-line{display:flex;align-items:center;gap:3px;height:24px;margin-top:4px}
+.field-line .field{padding:0 4px;margin-right:0}
+.st-card{padding:10px 11px 9px}
+.sticker-row .chips{flex-wrap:nowrap}
+/* lyrics card */
+.ly-card{padding:11px 11px 10px}
+.ly-body{display:flex;gap:9px;margin-top:1px;flex:none}
+.ly-stage{position:relative;width:168px;height:298px;flex:none;border-radius:15px;overflow:hidden;border:2px solid #5B3B4A;box-shadow:0 3px 0 #5B3B4A;background:radial-gradient(70% 45% at 16% 8%,#2b4478,transparent 70%),radial-gradient(62% 46% at 90% 92%,#4d2c5c,transparent 72%),linear-gradient(160deg,#131c30 0%,#0b101b 100%);color:#fff;padding:9px 9px 7px;display:flex;flex-direction:column}
+.ly-stage .bd{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(8,12,22,.35),transparent 34%,transparent 62%,rgba(8,12,22,.55));pointer-events:none}
+.ls-head{position:relative;z-index:1;display:flex;align-items:center;gap:6px}
+.ls-cover{width:30px;height:30px;border-radius:9px;flex:none;background:radial-gradient(circle at 28% 22%,rgba(255,255,255,.45),transparent 52%),linear-gradient(145deg,#8ec5ff,#f3a8d8);display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.28)}
+.ls-meta{flex:1;min-width:0}
+.ls-eyebrow{font-size:6px;font-weight:700;letter-spacing:.16em;color:#8ec5ff;line-height:1.3}
+.ls-title{font-size:12px;font-weight:800;line-height:1.2;margin-top:1px;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.ls-artist{font-size:7.5px;color:rgba(232,240,255,.72);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ls-status{flex:none;align-self:flex-start;font-size:6px;font-weight:700;border:1px solid #8ec5ff;border-radius:8px;padding:1px 5px;background:rgba(255,255,255,.16);color:#fff;white-space:nowrap}
+.ls-progress{position:relative;z-index:1;margin-top:6px}
+.ls-track{height:3px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}
+.ls-fill{width:39%;height:100%;border-radius:3px;background:linear-gradient(90deg,#8ec5ff,#f3a8d8)}
+.ls-time{display:flex;justify-content:space-between;margin-top:2px;font-family:Consolas,monospace;font-size:6px;color:rgba(232,240,255,.62)}
+.ls-panel{position:relative;z-index:1;flex:1;margin-top:7px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(10,17,31,.34);padding:10px 5px;display:flex;flex-direction:column;justify-content:center;gap:8px;text-align:center;overflow:hidden}
+.ls-line{font-size:9.6px;font-weight:600;color:#fff;opacity:.34;line-height:1.3;white-space:nowrap}
+.ls-line.near{opacity:.78;font-size:10px}
+.ls-line.active{font-size:13px;font-weight:800;letter-spacing:.02em;text-shadow:0 2px 12px rgba(0,0,0,.4);opacity:1;white-space:nowrap}
+.ls-line.active .w1{color:#fff}.ls-line.active .w2{color:#9bd4ff}.ls-line.active .w3{color:rgba(232,240,255,.46)}
+.ls-trans{font-size:6.5px;color:rgba(232,240,255,.56);font-weight:500;line-height:1.3;margin-top:-5px}
+.ls-foot{position:relative;z-index:1;display:flex;justify-content:space-between;gap:4px;margin-top:5px;font-size:5.8px;font-weight:600;color:rgba(232,240,255,.5);white-space:nowrap}
+.ly-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.ly-k{font-size:9px;font-weight:800;color:#B0426B;letter-spacing:.04em}
+.ly-name{font-family:ZCOOL,sans-serif;font-size:22px;line-height:1.05;color:#5B3B4A}
+.ly-desc{font-size:10px;line-height:1.5;font-weight:600;color:#7B5A63}
+.ly-tags{display:flex;flex-wrap:wrap;gap:4px}
+.ly-tags span{font-size:8.8px;font-weight:800;color:#5B3B4A;background:#FFF3D8;border:1.5px solid #E0C08F;border-radius:7px;padding:1px 5px;white-space:nowrap}
+.ly-note{margin-top:auto;font-size:9px;line-height:1.45;font-weight:600;color:#94757C;background:#FFF8F1;border:1.5px dashed #E0C8B8;border-radius:10px;padding:5px 7px}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px;flex:none}
+.pbtn{height:46px;display:flex;align-items:center;gap:6px;padding:0 6px;border:2px solid #E8D2C3;border-radius:12px;background:#FFF9F2;min-width:0}
+.pbtn.on{background:#FFE4ED;border-color:#5B3B4A;box-shadow:0 2px 0 #5B3B4A}
+.pswatch{width:27px;height:27px;border-radius:8px;flex:none;overflow:hidden;position:relative;border:1.5px solid #5B3B4A;background:#0d1320}
+.pbtn .pn{font-size:10.6px;font-weight:800;color:#5B3B4A;line-height:1.2;white-space:nowrap}
+.pbtn .ph{font-size:8.2px;font-weight:600;color:#94757C;line-height:1.3;white-space:nowrap;margin-top:1px}
+.pbtn .ptxt{min-width:0;flex:1}
+.ps-amll{background:radial-gradient(60% 50% at 20% 15%,#2c4a86,transparent 70%),radial-gradient(50% 50% at 85% 85%,#7a3f79,transparent 72%),#0d1320}
+.ps-amll::after{content:'';position:absolute;left:4px;right:4px;top:11px;height:2.5px;border-radius:2px;background:linear-gradient(90deg,#fff 0 45%,#9bd4ff 45% 72%,rgba(255,255,255,.28) 72%)}
+.ps-clean{background:linear-gradient(to bottom,rgba(20,26,40,0) 0%,rgba(4,6,10,.85) 100%)}
+.ps-clean::after{content:'';position:absolute;left:4px;right:4px;top:11px;height:2.5px;border-radius:2px;background:#fff;box-shadow:0 5px 0 rgba(255,255,255,.32)}
+.ps-ktv{background:radial-gradient(60% 50% at 50% 50%,#12324a,transparent 80%),#080c18}
+.ps-ktv::after{content:'';position:absolute;left:4px;right:4px;top:11px;height:2.5px;border-radius:2px;background:linear-gradient(90deg,#fff 0 40%,#39e6ff 40% 100%);box-shadow:0 0 6px rgba(57,230,255,.9),0 5px 0 rgba(255,95,210,.4)}
+.ps-neon{background:radial-gradient(60% 60% at 20% 20%,rgba(255,122,217,.7),transparent 72%),radial-gradient(60% 60% at 82% 82%,rgba(122,167,255,.7),transparent 72%),#0c0d22}
+.ps-neon::after{content:'';position:absolute;inset:6px 4px;border-radius:5px;background:rgba(18,18,44,.78);border:1px solid rgba(255,255,255,.3);box-shadow:0 0 6px rgba(255,122,217,.55)}
+.ly-url{margin-top:auto;padding-top:8px;flex:none}
+.ly-url .url-box{height:36px;font-size:9.2px;line-height:1.35;white-space:normal;align-items:center;padding:2px 8px}
+.ly-url .btn.copy{height:36px}
+.ly-url .u{display:block;word-break:break-all;overflow:hidden}
+.ly-scope{margin-top:9px;background:#FFF8F1;border:2px solid #F0DCCE;border-radius:13px;padding:8px 9px;display:flex;flex-direction:column;gap:5px;flex:none}
+.ly-scope-row{display:flex;align-items:flex-start;gap:6px;font-size:9.4px;line-height:1.45;font-weight:600;color:#7B5A63}
+.ly-scope-row b{color:#5B3B4A;font-weight:800;white-space:nowrap}
+.ly-scope-row .dotk{width:8px;height:8px;border-radius:50%;background:#FFB4C9;border:1.5px solid #5B3B4A;flex:none;margin-top:3px}
+.ly-scope-row .dotk.mint{background:#BDE8D5}
+.ly-foot-note{margin-top:6px;font-size:9px;line-height:1.42;font-weight:600;color:#94757C;flex:none}
+.ly-foot-note b{color:#B0426B;font-weight:800}
+/* responsive */
+@media (max-width:1200px){
+.main{padding:0 16px 16px;overflow-y:auto;height:100vh;display:block}
+.topbar{height:62px}.page-title{font-size:28px}
+.verbar{flex-wrap:wrap;margin-bottom:8px}.ver-tab{height:42px;padding:0 10px}.ver-tab .vk{font-size:17px}.ver-tab .vs{font-size:9.5px}
+.ver-note{margin-left:0}
+.workbar{min-height:46px}.pipe-tip{display:none}
+.content{display:flex;flex-direction:column;gap:12px;overflow:visible;min-height:0}
+.ov-card{flex:none;height:auto}.ovp-foot{flex:none}
+.stage-wrap{flex:none;height:450px}
+.stage{height:450px;width:auto}
+.old-card,.ly-card{flex:none;height:auto;overflow:visible}.scroll-zone{overflow:visible}
+.ly-stage{height:280px;width:158px}
+}
+@media (max-width:1000px){.ver-note{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+     <div class="brand"><span class="brand-icon"><img src="app-icon-64.png"></span><div><b>舟粥电台</b><small>奶油色直播台</small></div></div>
+     <div class="side-label">主播台</div>
+     <div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M10 2h4v2h-4zM8 4h2v10H8zm2 10h4v2h-4zm4-10h2v10h-2zM4 10h2v6H4zm2 6h2v2H6zm2 2h8v2H8zm8-2h2v2h-2zm2-6h2v6h-2zm-7 10h2v2h-2z"/></svg></span></span><span class="nav-label">总览</span></div>
+     <div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M4 2h16v2H4zm2 5h2v2H6zm4 0h8v2h-8zm-4 4h2v2H6zm4 0h8v2h-8zm-4 4h2v2H6zm4 0h8v2h-8zm-6 5h16v2H4zM2 4h2v16H2zm18 0h2v16h-2z"/></svg></span></span><span class="nav-label">点歌队列</span><span class="nav-count">4</span></div>
+     <div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M5 20h3v2H3v-6h2zm16 2h-5v-2h3v-4h2zm-11-2H8v-2h2zm6 0h-2v-2h2zm-2-2h-4v-2h4zm-7-2H5v-3h2zm12 0h-2v-3h2zM5 13H3v-2h2zm16 0h-2v-2h2zM9 9H3v2H1V7h8zm14 2h-2V9h-6V7h8zM11 7H9V3h2zm4 0h-2V3h2zm-2-4h-2V1h2z"/></svg></span></span><span class="nav-label">弹幕事件</span></div>
+     <div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M8 5h8v2H8zm0 14h8v2H8zM6 7h2v2H6zm0 10h2v2H6zM16 7h2v2h-2zm0 10h2v2h-2zM4 9h2v8H4zm14 0h2v8h-2zM4 2h2v2H4zm0 17h2v2H4zm14 0h2v2h-2zm0-17h2v2h-2zM2 4h2v2H2zm18 0h2v2h-2zm-9 5h2v4h-2zm2 4h2v2h-2z"/></svg></span></span><span class="nav-label">直播管理</span></div>
+     <div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M5 20h3v2H3v-6h2zm16 2h-5v-2h3v-4h2zm-11-2H8v-2h2zm6 0h-2v-2h2zm-2-2h-4v-2h4zm-7-2H5v-3h2zm12 0h-2v-3h2zM5 13H3v-2h2zm16 0h-2v-2h2zM9 9H3v2H1V7h8zm14 2h-2V9h-6V7h8zM11 7H9V3h2zm4 0h-2V3h2zm-2-4h-2V1h2z"/></svg></span></span><span class="nav-label">点歌统计</span></div>
+     <div class="side-label">配置</div>
+     <div class="nav active"><span class="nav-ico nav-ico-active"><span class="ico" style="width:17px;height:17px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="#5B3B4A"><path d="M4 2h16v2H4zm0 18h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zm-4 8h2v2h-2zm-2 2h2v2h-2zm4 0h2v2h-2zm-8 0h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2z"/><path d="M20 16h2v2h-2zM8 16h2v2H8zm-2 2h2v2H6zM8 6h2v2H8zM6 8h2v2H6zm2 2h2v2H8zm2-2h2v2h-2z"/></g></svg></span></span><span class="nav-label">叠层编辑</span></div>
+     <div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M4 6h7v2H4zm0 10h7v2H4zM2 8h2v8H2zm18-2h-7v2h7zm0 10h-7v2h7zm2-8h-2v8h2zM7 11h10v2H7z"/></svg></span></span><span class="nav-label">直播设置</span></div>
+     <div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M10 18H8v-2h2zm-2-2H6v-2h2zm4-2v2h-2v-2zm-6 0H4v-2h2zm8 0h-2v-2h2zm2-2h-2v-2h2zm2-2h-2V8h2zm2-2h-2V6h2z"/></svg></span></span><span class="nav-label">点歌规则</span></div>
+     <div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M16 2h4v2h-4zm2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2H8zm-2 2h2v2H6zm-2 2h2v2H4zm-2-2h2v4H2zm2-2h2v2H4zm2-2h2v2H6zm2-2h2v2H8zm2-2h2v2h-2zm2-2h2v2h-2zm2-2h2v2h-2zm0 2h2v2h-2zm2-2h2v2h-2zm0 8h2v2h-2zm0 8h2v2h-2zm-4-4h2v2h-2zm8 0h2v2h-2zm-6-2h2v2h-2zm4 0h2v2h-2zm0 4h2v2h-2zm-4 0h2v2h-2zM4 2h2v2H4zM2 4h2v2H2zm2 2h2v2H4zm2-2h2v2H6zm14 6h2v2h-2zM8 20h2v2H8z"/></svg></span></span><span class="nav-label">快捷键</span></div>
+     <div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M4 12h4v2H4zm-2 2h2v4H2zm2 4h4v2H4zM8 6h2v12H8zm10 0h2v12h-2zm-6 8h2v4h-2zm2-2h4v2h-4zm0 6h4v2h-4zM10 4h8v2h-8z"/></svg></span></span><span class="nav-label">本地曲库</span><span class="nav-count">8</span></div>
+     <div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M13 22h-2v-2h2zm-2-2H9v-2h2zm4 0h-2v-2h2zm-6-2H7v-2h2zm8 0h-2v-2h2zM7 16H5v-2h2zm12 0h-2v-2h2zM5 14H3v-2h2zm16 0h-2v-2h2zM3 12H1V6h2zm20 0h-2V6h2zM13 8h-2V6h2zM5 6H3V4h2zm6 0H9V4h2zm4 0h-2V4h2zm6 0h-2V4h2zM9 4H5V2h4zm10 0h-4V2h4z"/></svg></span></span><span class="nav-label">关于与更新</span></div>
+     <div class="side-spacer"></div>
+     <div class="mascot-tip"><img src="app-icon-64.png"><div><b>今日也要闪闪发光</b><span>一首一首，慢慢唱。</span></div></div>
+     <div class="version">v0.1.5 · 未签名</div>
+   </aside>
+<main class="main">
+<div class="topbar">
+  <div class="page-title">叠层编辑<span class="title-spark" style="color:#C34A77"><span class="ico" style="width:19px;height:19px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M5 20h3v2H3v-6h2zm16 2h-5v-2h3v-4h2zm-11-2H8v-2h2zm6 0h-2v-2h2zm-2-2h-4v-2h4zm-7-2H5v-3h2zm12 0h-2v-3h2zM5 13H3v-2h2zm16 0h-2v-2h2zM9 9H3v2H1V7h8zm14 2h-2V9h-6V7h8zM11 7H9V3h2zm4 0h-2V3h2zm-2-4h-2V1h2z"/></svg></span></span></div>
+  <span class="session">场次 · 2027-01-02 01:48</span>
+  <span class="top-spacer"></span>
+  <span class="status-pill pink"><span class="ico" style="width:14px;height:14px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M10 2h4v2h-4zM8 4h2v10H8zm2 10h4v2h-4zm4-10h2v10h-2zM4 10h2v6H4zm2 6h2v2H6zm2 2h8v2H8zm8-2h2v2h-2zm2-6h2v6h-2zm-7 10h2v2h-2z"/></svg></span> 演唱中</span>
+  <span class="status-pill mint"><span class="ico" style="width:14px;height:14px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M10 18H8v-2h2zm-2-2H6v-2h2zm4-2v2h-2v-2zm-6 0H4v-2h2zm8 0h-2v-2h2zm2-2h-2v-2h2zm2-2h-2V8h2zm2-2h-2V6h2z"/></svg></span> 叠层可见</span>
+</div>
+<div class="verbar">
+  <div class="ver-tabs">
+    <div class="ver-tab on"><span class="vk">旧版叠层</span><span class="vs">/overlay · 原有视觉不变</span><span class="vtick"><span class="ico" style="width:12px;height:12px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M10 18H8v-2h2zm-2-2H6v-2h2zm4-2v2h-2v-2zm-6 0H4v-2h2zm8 0h-2v-2h2zm2-2h-2v-2h2zm2-2h-2V8h2zm2-2h-2V6h2z"/></svg></span></span></div>
+    <div class="ver-tab"><span class="vk">歌词版</span><span class="vs">/lyrics-overlay · 独立歌词源</span><span class="vtag">4 套预设 · v0.1.5</span></div>
+  </div>
+  <div class="ver-note"><span class="ico" style="width:14px;height:14px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><path d="M4 2h16v2H4zm0 18h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zm-4 8h2v2h-2zm-2 2h2v2h-2zm4 0h2v2h-2zm-8 0h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2z"/><path d="M20 16h2v2h-2zM8 16h2v2H8zm-2 2h2v2H6zM8 6h2v2H8zM6 8h2v2H6zm2 2h2v2H8zm2-2h2v2h-2z"/></g></svg></span> 两种输出可同时使用；本页同时展示两套样式面板</div>
+</div>
+<div class="workbar">
+  <span class="pipe-chip draft"><span class="dot"></span>有未保存的更改</span>
+  <span class="pipe-tip">草稿只影响左侧预览；保存后才推送给已连接的 OBS 浏览器源</span>
+  <div class="work-actions">
+    <span class="btn ghost"><span class="ico" style="width:14px;height:14px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M18 20h-6v-2h6zm2-2h-2v-8h2zm-10-4H8v-2H6v-2H4V8h2V6h2V4h2v4h8v2h-8z"/></svg></span>撤回更改</span>
+    <span class="btn soft"><span class="ico" style="width:14px;height:14px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><path d="M4 2h16v2H4zm0 18h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zm-4 8h2v2h-2zm-2 2h2v2h-2zm4 0h2v2h-2zm-8 0h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2z"/><path d="M20 16h2v2h-2zM8 16h2v2H8zm-2 2h2v2H6zM8 6h2v2H8zM6 8h2v2H6zm2 2h2v2H8zm2-2h2v2h-2z"/></g></svg></span>浏览器预览</span>
+    <span class="btn primary"><span class="ico" style="width:14px;height:14px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M10 18H8v-2h2zm-2-2H6v-2h2zm4-2v2h-2v-2zm-6 0H4v-2h2zm8 0h-2v-2h2zm2-2h-2v-2h2zm2-2h-2V8h2zm2-2h-2V6h2z"/></svg></span>保存叠层</span>
+  </div>
+</div>
+<div class="content">
+  <section class="card ov-card">
+    <div class="ovp-head">
+      <div class="ovp-title"><span class="stamp"><span class="ico" style="width:14px;height:14px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M15 11h-2V9h2zm0 4h-2v-2h2zm-2 2h-2v-2h2zm0-8h-2V7h2zm-2-2H9V5h2zM9 21H7V3h2zm6-8h2v-2h-2zm-6 4h2v2H9z"/></svg></span></span>实时预览</div>
+      <span class="chip pink"><span class="dot"></span>旧版草稿</span>
+      <span class="ovp-gap"></span>
+      <span class="chip plain">OBS 9:16</span>
+    </div>
+    <div class="ovp-sub"><span>当前直播状态 · 演唱中 <b>01:34</b></span><span>预览 = 草稿 + 实时状态</span></div>
+    <div class="stage-wrap">
+      <div class="stage">
+<span class="petal" style="left:4%;top:7%;width:11px;height:7px;transform:rotate(28deg);opacity:.8"></span>
+<span class="petal" style="left:91%;top:5%;width:9px;height:6px;transform:rotate(-32deg);opacity:.7"></span>
+<span class="petal" style="left:93%;top:33%;width:10px;height:6px;transform:rotate(64deg);opacity:.75"></span>
+<span class="petal" style="left:2%;top:38%;width:8px;height:5px;transform:rotate(-18deg);opacity:.65"></span>
+<span class="petal" style="left:90%;top:66%;width:11px;height:7px;transform:rotate(40deg);opacity:.7"></span>
+<span class="petal" style="left:4%;top:72%;width:9px;height:6px;transform:rotate(-50deg);opacity:.72"></span>
+<span class="petal" style="left:87%;bottom:7%;width:8px;height:5px;transform:rotate(12deg);opacity:.6"></span>
+<span class="petal" style="left:8%;bottom:5%;width:7px;height:5px;transform:rotate(70deg);opacity:.55"></span>
+        <div class="ov">
+          <div class="ov-panel">
+            <span class="ov-ribbon"><b>LIVE</b></span>
+            <i class="ov-twinkle">✦</i>
+            <div class="ov-status"><span class="tm">01:34</span><span class="st">演唱中</span><span class="qi"><span class="ico" style="width:10px;height:10px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 2h16v2H4zm2 5h2v2H6zm4 0h8v2h-8zm-4 4h2v2H6zm4 0h8v2h-8zm-4 4h2v2H6zm4 0h8v2h-8zm-6 5h16v2H4zM2 4h2v16H2zm18 0h2v16h-2z"/></svg></span> 4</span></div>
+            <div class="ov-art">
+              <div class="ov-disc"><span class="ov-grooves"></span><span class="ov-hole"></span></div>
+              <span class="ov-shine"></span><span class="ov-no">No.1</span>
+            </div>
+            <div class="ov-meta"><div class="ov-title">青花瓷</div><div class="ov-artist">周杰伦 · 点歌 · 小舟</div><span class="ov-starline"><span class="ico" style="width:12px;height:12px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M5 20h3v2H3v-6h2zm16 2h-5v-2h3v-4h2zm-11-2H8v-2h2zm6 0h-2v-2h2zm-2-2h-4v-2h4zm-7-2H5v-3h2zm12 0h-2v-3h2zM5 13H3v-2h2zm16 0h-2v-2h2zM9 9H3v2H1V7h8zm14 2h-2V9h-6V7h8zM11 7H9V3h2zm4 0h-2V3h2zm-2-4h-2V1h2z"/></svg></span></span></div>
+            <div class="ov-progress"><div class="ov-track"><span class="ov-fill"></span><span class="ov-knob"></span></div><div class="ov-times"><span>01:34</span><span>04:00</span></div></div>
+            <div class="ov-controls">
+              <span class="ov-ctl ghost"><span class="ico" style="width:14px;height:14px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M18 20h-6v-2h6zm2-2h-2v-8h2zm-10-4H8v-2H6v-2H4V8h2V6h2V4h2v4h8v2h-8z"/></svg></span></span>
+              <span class="ov-ctl"><span class="ico" style="width:14px;height:14px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><path d="M4 11v2h16v-2zm12 2v2h2v-2zm-2 2v2h2v-2zm-2 2v2h2v-2zm4-6V9h2v2z"/><path d="M14 15V7h2v8zm-2 2V5h2v12z"/></g></svg></span></span>
+              <span class="ov-ctl play"><span class="ico" style="width:21px;height:21px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M15 11h-2V9h2zm0 4h-2v-2h2zm-2 2h-2v-2h2zm0-8h-2V7h2zm-2-2H9V5h2zM9 21H7V3h2zm6-8h2v-2h-2zm-6 4h2v2H9z"/></svg></span></span>
+              <span class="ov-ctl"><span class="ico" style="width:14px;height:14px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><path d="M4 11v2h16v-2zm12 2v2h2v-2zm-2 2v2h2v-2zm-2 2v2h2v-2zm4-6V9h2v2z"/><path d="M14 15V7h2v8zm-2 2V5h2v12z"/></g></svg></span></span>
+              <span class="ov-ctl ghost"><span class="ico" style="width:14px;height:14px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><path d="M4 4h16v2H4zm0 14h16v2H4zM2 6h2v12H2zm18 0h2v12h-2zM8 9h2v6H8z"/><path d="M6 11h6v2H6zm8-2h2v2h-2zm2 4h2v2h-2z"/></g></svg></span></span>
+            </div>
+            <div class="ov-nav"><i class="tri"></i><i class="cir"></i><i class="sq"></i></div>
+            <div class="ov-brand">舟粥电台</div>
+          </div>
+          <div class="ov-rows">
+<div class="ov-row"><span class="n">1</span><span class="t">夜曲</span><span class="a">周杰伦</span></div>
+<div class="ov-row"><span class="n">2</span><span class="t">晴天</span><span class="a">周杰伦</span></div>
+<div class="ov-row"><span class="n">3</span><span class="t">稻香</span><span class="a">周杰伦</span></div>
+<div class="ov-row"><span class="n">4</span><span class="t">七里香</span><span class="a">周杰伦</span></div>
+          </div>
+        </div>
+        <span class="stage-tag">示例画面 · 透明输出</span>
+      </div>
+    </div>
+    <div class="ovp-foot">
+      <div class="url-row"><div class="url-box"><span class="ico" style="width:13px;height:13px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 6h7v2H4zm0 10h7v2H4zM2 8h2v8H2zm18-2h-7v2h7zm0 10h-7v2h7zm2-8h-2v8h2zM7 11h10v2H7z"/></svg></span><span class="u">http://127.0.0.1:8787/overlay</span></div><span class="btn copy"><span class="ico" style="width:12px;height:12px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 6h7v2H4zm0 10h7v2H4zM2 8h2v8H2zm18-2h-7v2h7zm0 10h-7v2h7zm2-8h-2v8h2zM7 11h10v2H7z"/></svg></span>复制</span></div>
+      <div class="ovp-note"><span class="ico" style="width:12px;height:12px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><path d="M4 14h2v6H4zm6 0h2v6h-2zm-4-2h4v2H6zm0 8h4v2H6zm-4-4h2v2H2zm20-8h-4V6h4z"/><path d="M10 16h12v2H10zm4-8H2V6h12zm6-4v2h-2V4zm0 6V8h-2v2zm-6-8h4v2h-4zm0 10h4v-2h-4zm-2-8h2v2h-2zm0 6h2V8h-2z"/></g></svg></span> OBS 源建议 1080×1920；位置与大小在 OBS 调整。旧版保留 v6 浅色玻璃随身听质感，不套 Style B 外观。</div>
+    </div>
+  </section>
+  <section class="card style-card old-card">
+    <div class="sc-head"><div class="sc-title">旧版样式</div><span class="chip pink">walkman · 随身听</span></div>
+    <div class="scroll-zone">
+      <div>
+        <div class="sub-label">样式预设<span class="hint">四形态 · 旧版玻璃质感</span></div>
+        <div class="forms">
+          <div class="form-tile on"><span class="fmini"><span class="fm fm-walkman"><i class="d"></i><i class="l"></i></span></span>随身听<span class="tick"><span class="ico" style="width:11px;height:11px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M10 18H8v-2h2zm-2-2H6v-2h2zm4-2v2h-2v-2zm-6 0H4v-2h2zm8 0h-2v-2h2zm2-2h-2v-2h2zm2-2h-2V8h2zm2-2h-2V6h2z"/></svg></span></span></div>
+          <div class="form-tile"><span class="fmini"><span class="fm fm-list"><i></i><i></i><i></i><i></i></span></span>歌单</div>
+          <div class="form-tile"><span class="fmini"><span class="fm fm-band"><i class="d"></i><i class="l"></i><i class="l2"></i></span></span>横带</div>
+          <div class="form-tile"><span class="fmini"><span class="fm fm-tall"><i></i><i></i><i></i><i></i></span></span>竖长</div>
+        </div>
+      </div>
+      <div>
+        <div class="sub-label">主题配色<span class="hint">自定义显示主色 / 文字 / 底色</span></div>
+        <div class="swatches">
+          <div class="swatchx" style="--c:#E8B4C4"><i></i>樱花</div>
+          <div class="swatchx" style="--c:#C4B5E8"><i></i>薰衣草</div>
+          <div class="swatchx" style="--c:#A9D6CB"><i></i>薄荷</div>
+          <div class="swatchx" style="--c:#D9BFA8"><i></i>米色</div>
+          <div class="swatchx on" style="--c:#E8B4C4"><i></i>自定义<span class="tick"><span class="ico" style="width:10px;height:10px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M10 18H8v-2h2zm-2-2H6v-2h2zm4-2v2h-2v-2zm-6 0H4v-2h2zm8 0h-2v-2h2zm2-2h-2v-2h2zm2-2h-2V8h2zm2-2h-2V6h2z"/></svg></span></span></div>
+        </div>
+        <div class="hex-row"><span class="hex"><i style="--c:#E8B4C4"></i>主色 <b>#E8B4C4</b></span><span class="hex"><i style="--c:#6E5563"></i>文字 <b>#6E5563</b></span><span class="hex"><i style="--c:#FAECF1"></i>底色 <b>#FAECF1</b></span></div>
+      </div>
+      <div class="duo">
+        <div class="sub-block">
+          <div class="sub-label">面板</div>
+          <div class="slider-row"><span class="lab">背景不透明度</span><div class="slider"><i style="width:62%"></i><b style="left:62%"></b></div><span class="val">62%</span></div>
+          <div class="mini-note">0–100。字体使用默认：歌名 微软雅黑、计时 Consolas。</div>
+        </div>
+        <div class="sub-block">
+          <div class="sub-label">队列与时长</div>
+          <div class="seg-row"><span class="tag">队列行数</span><span class="seg">3</span><span class="seg">4</span><span class="seg on">5</span></div>
+          <div class="seg-row"><span class="tag">每首时长</span><span class="field">240 s</span></div>
+          <div class="subnote">OBS 实际显示 3–5 行；超出后固定前两首，其余滚动。已唱最多 12 行。</div>
+        </div>
+      </div>
+      <div>
+        <div class="sub-label">显示内容<span class="hint">关闭即不在叠层中渲染</span></div>
+        <div class="toggles">
+          <span class="toggle on">唱片 / 波形</span><span class="toggle on">歌手 / 点歌人</span><span class="toggle on">接下来</span>
+          <span class="toggle on">待唱队列</span><span class="toggle">已唱历史</span><span class="toggle on">品牌小字</span>
+          <span class="toggle on" style="grid-column:span 3">OBS 交互窗口悬停时显示控制条</span>
+        </div>
+        <div class="artmode-row"><span class="tag">唱片画面</span><span class="seg on">唱片</span><span class="seg">波形</span><span class="seg">选择图片…</span><span class="hint2">未选择图片</span></div>
+      </div>
+      <div class="duo">
+        <div class="sub-block">
+          <div class="sub-label">面板装饰</div>
+          <div class="chips"><span class="chip2 on">角落丝带</span><span class="chip2 on">闪烁星星</span><span class="chip2">票券切口</span><span class="chip2">流光环</span></div>
+          <div class="field-line"><span class="tag">丝带文字</span><span class="field">LIVE</span></div>
+          <div class="subnote">丝带开启后，状态栏与时钟自动避让。</div>
+        </div>
+        <div class="sub-block">
+          <div class="sub-label">全屏氛围</div>
+          <div class="chips"><span class="chip2 on">开启</span><span class="chip2 on">樱花</span><span class="chip2">雪花</span><span class="chip2">爱心</span><span class="chip2">星星</span></div>
+          <div class="field-line"><span class="tag">数量</span><span class="field">24</span><span class="tag">速度</span><span class="field">1.0×</span><span class="tag">帧率</span><span class="field">30</span></div>
+          <div class="subnote">15–60 FPS；30 / 60 FPS 为快捷值。</div>
+        </div>
+      </div>
+      <div class="sticker-row">
+        <div class="sub-label">插画贴纸<span class="hint">添加 / 移除即可，位置与大小在 OBS 调</span></div>
+        <div class="chips"><span class="chip2 add">＋ 爱心</span><span class="chip2 add">＋ 星星</span><span class="chip2 add">＋ 音符</span><span class="chip2 add">＋ 皇冠</span><span class="hint2" style="margin-left:auto;font-size:9.2px;color:#A3868C;align-self:center">当前 0 个</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="card style-card ly-card">
+    <div class="sc-head"><div class="sc-title">歌词版样式</div><span class="chip mint">独立 /lyrics-overlay</span></div>
+    <div class="ly-body">
+      <div class="ly-stage">
+        <span class="bd"></span>
+        <div class="ls-head">
+          <div class="ls-cover">♪</div>
+          <div class="ls-meta"><div class="ls-eyebrow">NOW SINGING</div><div class="ls-title">青花瓷</div><div class="ls-artist">周杰伦</div></div>
+          <span class="ls-status">演唱中</span>
+        </div>
+        <div class="ls-progress"><div class="ls-track"><div class="ls-fill"></div></div><div class="ls-time"><span>01:34</span><span>03:58</span></div></div>
+        <div class="ls-panel">
+          <div class="ls-line">天青色等烟雨</div>
+          <div class="ls-line active"><span class="w1">而我</span><span class="w2">在等</span><span class="w3">你</span></div>
+          <div class="ls-trans">And I am waiting for you</div>
+          <div class="ls-line near">炊烟袅袅升起</div>
+          <div class="ls-line">隔江千万里</div>
+        </div>
+        <div class="ls-foot"><span>仅预览 · 虚构示例歌词</span><span>preset</span></div>
+      </div>
+      <div class="ly-info">
+        <div class="ly-k">当前预设 · 默认</div>
+        <div class="ly-name">AMLL 聚焦</div>
+        <div class="ly-desc">当前行居中聚焦，逐词扫过高亮，保留翻译 / 音译与封面渐变背景。</div>
+        <div class="ly-tags"><span>逐词高亮</span><span>翻译 / 音译</span><span>封面渐变</span></div>
+        <div class="ly-note">初始 preset 为 amll_like。实际歌词由当前歌曲提供，这里只展示样式；歌词查询、导入与同名候选请到「歌词与歌曲信息」页。</div>
+      </div>
+    </div>
+    <div class="presets">
+      <div class="pbtn on"><span class="pswatch ps-amll"></span><div class="ptxt"><div class="pn">AMLL 聚焦</div><div class="ph">居中聚焦 · 逐词高亮</div></div></div>
+      <div class="pbtn"><span class="pswatch ps-clean"></span><div class="ptxt"><div class="pn">OBS 透明歌词</div><div class="ph">顶部透明 · 长句缩放</div></div></div>
+      <div class="pbtn"><span class="pswatch ps-ktv"></span><div class="ptxt"><div class="pn">KTV 扫光</div><div class="ph">进度扫光 · accent 换色</div></div></div>
+      <div class="pbtn"><span class="pswatch ps-neon"></span><div class="ptxt"><div class="pn">柔光霓虹</div><div class="ph">玻璃卡片 · 双色光晕</div></div></div>
+    </div>
+    <div class="ly-scope">
+      <div class="ly-scope-row"><span class="dotk"></span><span><b>两个输出并存：</b>旧版 /overlay 保持原有视觉；歌词版是独立浏览器源，互不改写布局。</span></div>
+      <div class="ly-scope-row"><span class="dotk mint"></span><span><b>歌词内容不在本页：</b>查询、导入、同名候选与来源授权在「歌词与歌曲信息」页处理；这里只选预设、看预览、复制地址。</span></div>
+    </div>
+    <div class="ly-url">
+      <div class="url-row"><div class="url-box"><span class="ico" style="width:12px;height:12px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 6h7v2H4zm0 10h7v2H4zM2 8h2v8H2zm18-2h-7v2h7zm0 10h-7v2h7zm2-8h-2v8h2zM7 11h10v2H7z"/></svg></span><span class="u">http://127.0.0.1:8787/lyrics-overlay?preset=amll_like</span></div><span class="btn copy"><span class="ico" style="width:11px;height:11px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 6h7v2H4zm0 10h7v2H4zM2 8h2v8H2zm18-2h-7v2h7zm0 10h-7v2h7zm2-8h-2v8h2zM7 11h10v2H7z"/></svg></span>复制地址</span></div>
+    </div>
+    <div class="ly-foot-note">歌词版在 OBS 中<b>默认透明</b>；普通浏览器加 <b>?preview=1</b> 只显示深色预览背景。旧版 /overlay 不变，两个浏览器源可同时使用。</div>
+  </section>
+</div>
+</main>
+</div>
+</body>
+</html>

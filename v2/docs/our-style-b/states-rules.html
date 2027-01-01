@@ -1,0 +1,192 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>舟粥电台 · 点歌规则</title>
+<style>@font-face{font-family:ZCOOL;src:url(ZCOOLKuaiLe-Regular.ttf)}
+*{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;background:#FFF6EC;color:#5B3B4A;font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;overflow:hidden}
+.ico{display:inline-flex;align-items:center;justify-content:center;flex:none;vertical-align:middle}.ico svg{width:100%;height:100%;display:block}
+.app{width:100vw;height:100vh;display:flex;background:radial-gradient(#ffffff90 1.2px, transparent 1.2px) 0 0/22px 22px,#FFF6EC;overflow:hidden}
+.side{width:236px;flex:none;background:#FFE3D5;padding:22px 14px 14px;display:flex;flex-direction:column;gap:5px;border-right:2px solid #5B3B4A;overflow:hidden}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 14px}.brand-icon{width:52px;height:52px;border-radius:18px;background:#FFFCF7;border:2px solid #5B3B4A;box-shadow:0 4px 0 #5B3B4A;display:flex;align-items:center;justify-content:center;flex:none}.brand-icon img{width:34px;height:34px;image-rendering:pixelated}.brand b{font-family:ZCOOL,sans-serif;font-size:27px;line-height:1;color:#5B3B4A}.brand small{display:block;font-size:11px;color:#B0426B;margin-top:4px;font-weight:600}
+.side-label{font-size:11px;color:#B18A8E;padding:10px 10px 3px;font-weight:700}.nav{display:flex;align-items:center;gap:9px;min-height:36px;padding:4px 8px;border-radius:18px;font-size:13px;font-weight:600;color:#6C4B54;border:2px solid transparent}.nav-ico{width:27px;height:27px;border-radius:11px;background:#FFF8F0;display:flex;align-items:center;justify-content:center;border:1.5px solid #5B3B4A;flex:none}.nav.active{background:#FFFCF7;border-color:#5B3B4A;box-shadow:0 3px 0 #5B3B4A;color:#5B3B4A}.nav-ico-active{background:#FFB7C9}.nav-label{flex:1}.nav-count{font-family:Consolas;font-size:11px;font-weight:800;background:#FFF3D4;border:1.5px solid #5B3B4A;border-radius:11px;padding:1px 7px}.side-spacer{flex:1;min-height:8px}
+.mascot-tip{display:flex;gap:8px;align-items:center;background:#FFF6E9;border:2px solid #5B3B4A;border-radius:18px;padding:10px 11px;box-shadow:0 4px 0 #5B3B4A;margin:6px 2px 8px}.mascot-tip img{width:30px;height:30px;image-rendering:pixelated;flex:none}.mascot-tip b{font-family:ZCOOL;font-size:15px;display:block;line-height:1.1}.mascot-tip span{font-size:10px;color:#8A6970;display:block;margin-top:3px}.autostart{border:2px solid #5B3B4A;border-radius:18px;padding:7px 10px;background:#FFFCF7;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;box-shadow:0 3px 0 #5B3B4A}.version{font-size:10px;color:#A48288;text-align:center;padding-top:7px}
+.main{flex:1;min-width:0;padding:0 24px 22px;display:flex;flex-direction:column;overflow:hidden}.topbar{height:78px;flex:none;display:flex;align-items:center;gap:12px}.page-title{font-family:ZCOOL,sans-serif;font-size:34px;line-height:1;position:relative;display:flex;align-items:center;gap:6px}.title-spark{transform:rotate(10deg);opacity:.85}.session{font-size:11px;color:#A17D84;font-weight:600;margin-top:8px;white-space:nowrap}.top-spacer{flex:1}.status-pill{border:2px solid #5B3B4A;background:#FFE6A7;border-radius:22px;padding:6px 14px;font-size:12px;font-weight:800;display:flex;align-items:center;gap:6px;box-shadow:0 3px 0 #5B3B4A;margin-top:7px;white-space:nowrap}
+.content{flex:1;min-height:0;display:flex;gap:18px}.card{background:#FFFCF7;border:2px solid #5B3B4A;box-shadow:0 5px 0 #5B3B4A;border-radius:26px;overflow:hidden}.btn{height:38px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;border-radius:15px;border:2px solid #5B3B4A;background:#FFFCF7;font-size:12.5px;font-weight:800;box-shadow:0 3px 0 #5B3B4A;color:#5B3B4A;white-space:nowrap;line-height:1;flex:none}.btn.primary{background:#C34A77;color:#FFFCF7}.btn.butter{background:#FFE6A7}.btn.cream{background:#FFF2D6}.btn.small{height:34px;font-size:12px;border-radius:14px;padding:0 12px;box-shadow:0 2px 0 #5B3B4A}
+.chip-ico{width:30px;height:30px;border-radius:11px;border:2px solid #5B3B4A;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 2px 0 #5B3B4A;background:#FFE8A7}.chip-ico.pink{background:#FFD2DF}.chip-ico.mint{background:#C8EBDD}.chip-ico.lilac{background:#E6D9FF}.mono{font-family:Consolas,monospace}
+.workspace{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:14px}
+.filter-card{flex:none;padding:14px 18px 12px;border-radius:24px;box-shadow:0 4px 0 #5B3B4A}.search-row{display:flex;align-items:center;gap:9px;height:40px}.search{flex:1;min-width:0;height:40px;border:2px solid #5B3B4A;border-radius:16px;background:#FFF9F2;display:flex;align-items:center;gap:8px;padding:0 9px 0 7px}.search-ico{width:28px;height:28px;border-radius:10px;background:#FFE6A7;border:1.5px solid #5B3B4A;display:flex;align-items:center;justify-content:center;flex:none}.search-q{flex:1;min-width:0;font-size:13px;color:#B08E93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}.search-q.has{color:#5B3B4A;font-weight:700}.search-scope{font-size:10.5px;color:#8F7078;font-weight:600;white-space:nowrap;flex:none}.search-x{width:24px;height:24px;border-radius:9px;border:1.5px solid #E3CABC;background:#FFFCF7;display:flex;align-items:center;justify-content:center;flex:none}
+.chip-row{display:flex;align-items:center;gap:6px;height:30px;margin-top:10px}.filter-label{font-size:11px;font-weight:800;color:#96777D;white-space:nowrap;margin-right:2px}.chip{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:12px;border:1.5px solid #DCC4B4;background:#FFF9F2;font-size:11.5px;font-weight:700;color:#7B5A63;white-space:nowrap;line-height:1;flex:none}.chip .n{font-family:Consolas;font-size:11px;font-weight:800;background:#FFE8EF;border:1px solid #5B3B4A;border-radius:8px;padding:0 5px;color:#5B3B4A;line-height:1.35}.chip.on{background:#FFE4ED;border-color:#5B3B4A;color:#9E355D;box-shadow:0 2px 0 #E7AFBF}.chip.on .n{background:#FFFCF7}.chip.none{border-style:dashed;color:#8C747A}.chip.pool{background:#FFF1C8;border-color:#DDBB68;color:#74532F}.chip-sep{width:1.5px;height:20px;background:#E7D1C4;border-radius:2px;margin:0 2px;flex:none}.chip-note{margin-left:auto;font-size:10.5px;color:#96777D;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.list-card{flex:1;min-height:0;display:flex;flex-direction:column;padding:13px 18px 12px}.list-head{flex:none;height:30px;display:flex;align-items:center;justify-content:space-between;gap:10px}.sec-title{font-family:ZCOOL,sans-serif;font-size:22px;line-height:1;display:flex;align-items:center;gap:9px;white-space:nowrap}.head-stats{display:flex;align-items:center;gap:7px;flex:none}.stat-pill{display:inline-flex;align-items:center;gap:4px;height:27px;padding:0 10px;border-radius:11px;border:1.5px solid #5B3B4A;background:#FFF3D4;font-size:11px;font-weight:800;color:#7B5A63;white-space:nowrap;line-height:1}.stat-pill b{font-family:Consolas;font-size:13.5px;font-weight:800;color:#5B3B4A}.stat-pill.result{background:#DDF3E9}.stat-pill.result.zero{background:#FFE4ED}
+.thead{flex:none;height:34px;margin-top:8px;padding:0 12px;border-radius:12px;background:#FFF0E2;border:1.5px solid #E7CEBD;display:grid;grid-template-columns:272px 142px minmax(0,1fr) 62px 76px 216px;column-gap:10px;align-items:center;font-size:11px;font-weight:800;color:#8B6570;white-space:nowrap}.th-c{text-align:center}
+.tbody{flex:none;display:flex;flex-direction:column;gap:6px;margin-top:6px}.trow{height:56px;padding:0 12px;border-radius:16px;background:#FFF8F0;border:1.5px solid #EBD6C8;display:grid;grid-template-columns:272px 142px minmax(0,1fr) 62px 76px 216px;column-gap:10px;align-items:center}
+.song-cell{display:flex;align-items:center;gap:9px;min-width:0}.song-sticker{width:32px;height:32px;border-radius:11px;border:1.5px solid #5B3B4A;box-shadow:0 2px 0 #5B3B4A;display:flex;align-items:center;justify-content:center;flex:none}.song-sticker.pink{background:#FFD2DF}.song-sticker.butter{background:#FFE8A7}.song-sticker.mint{background:#C8EBDD}.song-sticker.lilac{background:#E6D9FF}.song-info{min-width:0;display:flex;flex-direction:column;gap:2px}.song-info b{font-size:14px;font-weight:800;line-height:1.2;color:#5B3B4A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.alias{font-size:10.5px;line-height:1.25;color:#8E6E76;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.alias em{font-style:normal;color:#AC8A90;font-weight:600;margin-right:3px}
+.artist{font-size:12.5px;font-weight:700;color:#6C4B54;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.artist.none{color:#B09397;font-weight:600}.tags{display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;overflow:hidden}.tg{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:9px;background:#FFF1E4;border:1px solid #E8CDBB;font-size:10.5px;font-weight:700;color:#8A5B69;flex:none;line-height:1;white-space:nowrap}.tg.pink{background:#FFE7EF;border-color:#E8B7C8;color:#963D5F}.tg.mint{background:#E1F4EB;border-color:#B5DCCB;color:#48705F}.tg.butter{background:#FFF3CE;border-color:#E6CD8E;color:#855B2E}.tg.lilac{background:#EFE8FF;border-color:#C9B9E8;color:#6B568F}.tg.none{background:#FBF2EA;border:1.5px dashed #C9B0A6;color:#9B8388;padding:0 9px}.tsep{color:#C2A3A7;font-weight:700;font-size:11px;flex:none;margin:0 -1px}
+.dur{justify-self:center;font-family:Consolas;font-size:13px;font-weight:700;color:#6C4B54;white-space:nowrap}.dur.none{color:#B09397;font-weight:600}.sung{justify-self:center;font-family:Consolas;font-size:14px;font-weight:800;color:#5B3B4A;white-space:nowrap}.sung.zero{color:#BCA0A5;font-weight:700}
+.ops{display:flex;align-items:center;gap:5px;justify-content:flex-start}.op{height:28px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 8px;border-radius:11px;border:1.5px solid #5B3B4A;background:#FFFCF7;font-size:11px;font-weight:800;color:#5B3B4A;box-shadow:0 2px 0 #5B3B4A;white-space:nowrap;line-height:1;flex:none}.op.queue{background:#C34A77;color:#FFFCF7}.op.del{background:#FFE4E8;color:#9C3F55}
+.helper{flex:none;height:46px;margin-top:auto;background:#FFF3D8;border:2px dashed #D6B476;border-radius:16px;padding:0 12px;display:flex;align-items:center;gap:9px}.helper img{width:26px;height:26px;image-rendering:pixelated;flex:none}.helper b{font-family:ZCOOL;font-size:16px;font-weight:400;white-space:nowrap;line-height:1}.helper .htxt{font-size:11px;color:#7F5F68;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}.helper .hright{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#8F6A72;font-weight:700;white-space:nowrap;flex:none}
+.empty-panel{height:490px;margin-top:6px;border:2px dashed #D6B476;border-radius:18px;background:#FFF7E8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;padding:16px 24px}.empty-art{position:relative;width:150px;height:66px;display:flex;align-items:center;justify-content:center;margin-bottom:2px}.empty-badge{width:62px;height:62px;border-radius:22px;border:2px solid #5B3B4A;background:#FFFCF7;box-shadow:0 4px 0 #5B3B4A;display:flex;align-items:center;justify-content:center}.empty-badge img{width:40px;height:40px;image-rendering:pixelated}.e-star{position:absolute}.e-star.l{left:14px;top:2px}.e-star.r{right:10px;top:14px}.empty-title{font-family:ZCOOL;font-size:28px;line-height:1.05;color:#5B3B4A}.empty-desc{font-size:12.5px;line-height:1.55;color:#82626B;font-weight:600}.empty-desc b{color:#A83F67;font-weight:800}.empty-pills{display:flex;align-items:center;gap:6px;margin-top:1px}.ep{display:inline-flex;align-items:center;gap:4px;height:27px;padding:0 10px;border-radius:11px;border:1.5px solid #5B3B4A;background:#FFF3D4;font-size:11px;font-weight:800;color:#7B5A63;white-space:nowrap}.ep b{color:#5B3B4A}.ep.rose{background:#FFE4ED}.ep.mint{background:#DDF3E9}.empty-actions{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:5px}.empty-tip{font-size:10.5px;color:#A3868C;font-weight:600}
+/* v0.1.5 library additions */
+.song-info{flex:1;min-width:0}
+.name-line{display:flex;align-items:center;gap:5px;min-width:0}
+.name-line b{flex:1;min-width:0}
+.copy-act{display:inline-flex;align-items:center;gap:2px;height:20px;padding:0 5px;border-radius:8px;border:1px solid #E8CDBB;background:#FFF9F2;font-size:9px;font-weight:700;color:#9B7880;flex:none;line-height:1;white-space:nowrap}
+.mini-flag{display:inline-flex;align-items:center;height:18px;padding:0 5px;border-radius:7px;border:1px solid #5B3B4A;background:#FFE8A7;font-size:8.5px;font-weight:800;color:#5B3B4A;white-space:nowrap;line-height:1;flex:none}
+.mini-flag.candidate{background:#C8EBDD}
+.mini-flag.legacy{background:#FFD9E5}
+.who{display:flex;align-items:center;gap:5px;min-width:0}
+.who .artist{min-width:0;flex:0 1 auto}
+.stat-pill.limit{background:#FFE8EF}
+.helper .htxt{white-space:nowrap}
+.tag-cell{display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;overflow:hidden}
+.list-card .list-head{gap:8px}
+/* state board additions */
+body{overflow:hidden}
+.content{flex:1;min-height:0;display:flex;gap:16px}
+.board{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:9px}
+.board-strip{flex:none;height:36px;display:flex;align-items:center;gap:7px;min-width:0}
+.board-title{font-family:ZCOOL;font-size:19px;line-height:1;white-space:nowrap;color:#5B3B4A}
+.b-chip{display:inline-flex;align-items:center;gap:4px;height:23px;padding:0 8px;border-radius:10px;border:1.5px solid #5B3B4A;background:#FFF3D4;font-size:9.5px;font-weight:800;color:#7B5A63;white-space:nowrap;line-height:1;flex:none}
+.b-chip.rose{background:#FFE4ED}.b-chip.mint{background:#DDF3E9}.b-chip.butter{background:#FFE8A7}.b-chip.lilac{background:#E6D9FF}.b-chip.plain{background:#FFF9F2;border-style:dashed;font-weight:700}
+.board-strip .strip-note{margin-left:auto;font-size:10px;font-weight:600;color:#96777D;white-space:nowrap}
+.b-card{background:#FFFCF7;border:2px solid #5B3B4A;box-shadow:0 4px 0 #5B3B4A;border-radius:20px;padding:10px 12px;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.b-head{flex:none;display:flex;align-items:center;gap:6px;height:23px;min-width:0}
+.b-head .b-title{font-family:ZCOOL;font-size:15px;line-height:1;white-space:nowrap}
+.b-id{font-family:Consolas;font-size:9px;font-weight:800;background:#FFF0CC;border:1px solid #5B3B4A;border-radius:7px;padding:1px 5px;line-height:1.2;flex:none}
+.b-head .tm{margin-left:auto;font-size:8.5px;font-weight:800;border:1px solid #5B3B4A;border-radius:8px;padding:1px 6px;background:#FFF0CC;white-space:nowrap;line-height:1.3;flex:none}
+.b-head .tm.mint{background:#C8EBDD}.b-head .tm.rose{background:#FFD9E5}.b-head .tm.butter{background:#FFE8A7}.b-head .tm.lilac{background:#E6D9FF}.b-head .tm.plain{background:#FFF9F2;border-style:dashed;font-weight:700}
+.state-grid{flex:1.44;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:9px;min-height:0}
+.bottom-row{flex:1;display:grid;grid-template-columns:1.05fr 1.05fr 0.9fr;gap:9px;min-height:0}
+.tile{background:#FFF7EF;border:1.5px solid #EBD6C8;border-radius:15px;padding:8px 9px;display:flex;flex-direction:column;gap:5px;min-width:0;min-height:0;overflow:hidden}
+.tile-head{display:flex;align-items:center;gap:5px;height:20px;flex:none;min-width:0}
+.tile-head b{font-size:11.5px;font-weight:800;white-space:nowrap;min-width:0}
+.tile-head .tm{margin-left:auto;font-size:8px;font-weight:800;border:1px solid #5B3B4A;border-radius:7px;padding:1px 5px;background:#FFF0CC;white-space:nowrap;line-height:1.3;flex:none}
+.tile-head .tm.mint{background:#C8EBDD}.tile-head .tm.rose{background:#FFD9E5}.tile-head .tm.butter{background:#FFE8A7}.tile-head .tm.lilac{background:#E6D9FF}.tile-head .tm.plain{background:#FFF9F2;border-style:dashed;font-weight:700}
+.tile-in{display:flex;align-items:center;gap:5px;height:29px;border:1.5px solid #5B3B4A;border-radius:11px;background:#FFF9F2;padding:0 6px;flex:none;min-width:0}
+.in-tag{font-size:8px;font-weight:800;background:#FFE8A7;border:1px solid #5B3B4A;border-radius:6px;padding:1px 4px;flex:none;line-height:1.2;white-space:nowrap}
+.in-text{font-size:10.8px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.in-text.placeholder{color:#A3868C;font-weight:600}
+.in-flag{font-family:Consolas;font-size:8.5px;font-weight:800;color:#A33558;background:#FFE1E4;border:1px solid #D58FA1;border-radius:6px;padding:1px 4px;flex:none;line-height:1.2;white-space:nowrap}
+.tile-out{background:#FFE8EF;border:1.5px solid #5B3B4A;border-radius:11px;padding:5px 8px;box-shadow:0 2px 0 #F2C4CF;flex:none;min-width:0}
+.tile-out b{display:block;font-size:11px;line-height:1.3;color:#5B3B4A}
+.tile-out span{display:block;font-size:9.2px;line-height:1.4;color:#7B5A63;margin-top:1px}
+.tile-out.butter{background:#FFF2CE;border-color:#5B3B4A;box-shadow:0 2px 0 #E3C588}
+.tile-out.mint{background:#DFF3EA;box-shadow:0 2px 0 #B5DCCB}
+.tile-out.muted{background:#FFF9F2;border:1.5px dashed #CFB7A9;box-shadow:none}
+.tile-out.muted b{color:#7C6269;font-weight:700}
+.tile-steps{display:flex;flex-wrap:wrap;gap:3px;flex:none}
+.mstep{display:inline-flex;align-items:center;gap:3px;height:19px;padding:0 5px;border-radius:7px;border:1px solid #DCC4B4;background:#FFFCF7;font-size:8.5px;font-weight:700;color:#7B5A63;white-space:nowrap;line-height:1}
+.mstep.ok{border-color:#5B3B4A;background:#DFF3EA}.mstep.warn{border-color:#5B3B4A;background:#FFF2CE}.mstep.wait{border-color:#5B3B4A;background:#FFF6E3}
+.tile-note{font-size:9.2px;line-height:1.45;color:#8C6E76;margin-top:auto}
+.tile-note b{color:#5B3B4A}
+.s-card .b-head{height:24px}
+.s-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;margin-top:5px}
+.toast{display:flex;align-items:center;gap:7px;border:1.5px solid #5B3B4A;border-radius:11px;padding:6px 9px;font-size:10.5px;font-weight:800;box-shadow:0 2px 0 #5B3B4A;flex:none;line-height:1.35}
+.toast.ok{background:#DDF3E9}.toast.err{background:#FFE1E4;color:#8E2F4C;box-shadow:0 2px 0 #DBA3AE}.toast.info{background:#FFF2CE;box-shadow:0 2px 0 #D9BFB4}
+.kv{display:flex;gap:6px;font-size:9.8px;line-height:1.5;color:#8C6E76}
+.kv b{color:#5B3B4A;flex:none}
+.snote{font-size:9.6px;line-height:1.5;color:#8C6E76;margin-top:auto}
+.snote b{color:#5B3B4A}
+.err-line{display:flex;gap:6px;align-items:flex-start;background:#FFE9E7;border:1.5px solid #C96A7B;border-radius:10px;padding:5px 8px;font-size:10px;line-height:1.4;color:#8E2F4C;font-weight:700;flex:none}
+.err-list{display:flex;flex-direction:column;gap:2px;font-size:9.4px;line-height:1.45;color:#8C6E76}
+.err-list b{color:#8E2F4C;font-weight:700}
+.wire{background:#FFF7EF;border:1.5px dashed #D6B476;border-radius:12px;padding:7px;display:flex;flex-direction:column;gap:5px;flex:none}
+.wire-row{display:flex;gap:5px;align-items:center}
+.wire-box{height:18px;border:1.5px solid #5B3B4A;border-radius:6px;background:#FFFCF7;flex:1;display:flex;align-items:center;padding:0 5px;font-size:8.5px;font-weight:700;color:#7B5A63;white-space:nowrap;overflow:hidden}
+.wire-box.pink{background:#FFE4ED}.wire-box.mint{background:#DDF3E9}.wire-box.butter{background:#FFF2CE}
+.wire-wide{height:40px;border:1.5px solid #5B3B4A;border-radius:8px;background:#FFE8EF;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#7B4E63;white-space:nowrap}
+.linky{display:inline-flex;align-items:center;gap:4px;font-family:Consolas;font-size:9px;font-weight:800;color:#9E355D;background:#FFE4ED;border:1px solid #D9A4B6;border-radius:7px;padding:1px 5px;white-space:nowrap}
+.mini-field{display:flex;align-items:center;gap:6px;background:#FFF9F2;border:1.5px solid #C96A7B;border-radius:10px;padding:4px 7px;flex:none}
+.mini-field .mf-label{font-size:9.5px;font-weight:800;color:#7B5A63;white-space:nowrap}
+.mini-field .mf-val{flex:1;font-family:Consolas;font-size:11px;font-weight:800;color:#A33558;text-align:right;white-space:nowrap}
+.mini-field.ok{border-color:#5B3B4A;background:#FFFCF7}
+.mini-field.ok .mf-val{color:#5B3B4A}
+.ftag{display:inline-flex;align-items:center;gap:3px;height:19px;padding:0 6px;border-radius:7px;border:1px solid #5B3B4A;font-size:8.5px;font-weight:800;white-space:nowrap;line-height:1;flex:none}
+.ftag.mint{background:#C8EBDD}.ftag.butter{background:#FFE8A7}.ftag.rose{background:#FFD9E5}.ftag.plain{background:#FFF9F2;border-style:dashed;font-weight:700}
+.tiny{font-size:9.2px;line-height:1.45;color:#8C6E76}
+.tiny b{color:#5B3B4A}
+.state-note{font-size:9.6px;line-height:1.45;color:#8C6E76}
+.state-note b{color:#5B3B4A}</style></head><body><div class="app">
+<aside class="side"><div class="brand"><span class="brand-icon"><img src="app-icon-64.png"></span><div><b>舟粥电台</b><small>奶油色直播台</small></div></div><div class="side-label">主播台</div><div class="nav"><span class="nav-ico"><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M10 2h4v2h-4zM8 4h2v10H8zm2 10h4v2h-4zm4-10h2v10h-2zM4 10h2v6H4zm2 6h2v2H6zm2 2h8v2H8zm8-2h2v2h-2zm2-6h2v6h-2zm-7 10h2v2h-2z"/></svg></span></span><span class="nav-label">总览</span></div><div class="nav"><span class="nav-ico"><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M4 2h16v2H4zm2 5h2v2H6zm4 0h8v2h-8zm-4 4h2v2H6zm4 0h8v2h-8zm-4 4h2v2H6zm4 0h8v2h-8zm-6 5h16v2H4zM2 4h2v16H2zm18 0h2v16h-2z"/></svg></span></span><span class="nav-label">点歌队列</span><span class="nav-count">4</span></div><div class="nav"><span class="nav-ico"><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M5 20h3v2H3v-6h2zm16 2h-5v-2h3v-4h2zm-11-2H8v-2h2zm6 0h-2v-2h2zm-2-2h-4v-2h4zm-7-2H5v-3h2zm12 0h-2v-3h2zM5 13H3v-2h2zm16 0h-2v-2h2zM9 9H3v2H1V7h8zm14 2h-2V9h-6V7h8zM11 7H9V3h2zm4 0h-2V3h2zm-2-4h-2V1h2z"/></svg></span></span><span class="nav-label">弹幕事件</span></div><div class="nav"><span class="nav-ico"><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M8 5h8v2H8zm0 14h8v2H8zM6 7h2v2H6zm0 10h2v2H6zM16 7h2v2h-2zm0 10h2v2h-2zM4 9h2v8H4zm14 0h2v8h-2zM4 2h2v2H4zm0 17h2v2H4zm14 0h2v2h-2zm0-17h2v2h-2zM2 4h2v2H2zm18 0h2v2h-2zm-9 5h2v4h-2zm2 4h2v2h-2z"/></svg></span></span><span class="nav-label">直播管理</span></div><div class="nav"><span class="nav-ico"><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M5 20h3v2H3v-6h2zm16 2h-5v-2h3v-4h2zm-11-2H8v-2h2zm6 0h-2v-2h2zm-2-2h-4v-2h4zm-7-2H5v-3h2zm12 0h-2v-3h2zM5 13H3v-2h2zm16 0h-2v-2h2zM9 9H3v2H1V7h8zm14 2h-2V9h-6V7h8zM11 7H9V3h2zm4 0h-2V3h2zm-2-4h-2V1h2z"/></svg></span></span><span class="nav-label">点歌统计</span></div><div class="side-label">配置</div><div class="nav"><span class="nav-ico"><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="#5B3B4A"><path d="M4 2h16v2H4zm0 18h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zm-4 8h2v2h-2zm-2 2h2v2h-2zm4 0h2v2h-2zm-8 0h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2z"/><path d="M20 16h2v2h-2zM8 16h2v2H8zm-2 2h2v2H6zM8 6h2v2H8zM6 8h2v2H6zm2 2h2v2H8zm2-2h2v2h-2z"/></g></svg></span></span><span class="nav-label">叠层编辑</span></div><div class="nav"><span class="nav-ico"><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M4 6h7v2H4zm0 10h7v2H4zM2 8h2v8H2zm18-2h-7v2h7zm0 10h-7v2h7zm2-8h-2v8h2zM7 11h10v2H7z"/></svg></span></span><span class="nav-label">直播设置</span></div><div class="nav active"><span class="nav-ico nav-ico-active"><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M10 18H8v-2h2zm-2-2H6v-2h2zm4-2v2h-2v-2zm-6 0H4v-2h2zm8 0h-2v-2h2zm2-2h-2v-2h2zm2-2h-2V8h2zm2-2h-2V6h2z"/></svg></span></span><span class="nav-label">点歌规则</span></div><div class="nav"><span class="nav-ico"><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M16 2h4v2h-4zm2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2H8zm-2 2h2v2H6zm-2 2h2v2H4zm-2-2h2v4H2zm2-2h2v2H4zm2-2h2v2H6zm2-2h2v2H8zm2-2h2v2h-2zm2-2h2v2h-2zm2-2h2v2h-2zm0 2h2v2h-2zm2-2h2v2h-2zm0 8h2v2h-2zm0 8h2v2h-2zm-4-4h2v2h-2zm8 0h2v2h-2zm-6-2h2v2h-2zm4 0h2v2h-2zm0 4h2v2h-2zm-4 0h2v2h-2zM4 2h2v2H4zM2 4h2v2H2zm2 2h2v2H4zm2-2h2v2H6zm14 6h2v2h-2zM8 20h2v2H8z"/></svg></span></span><span class="nav-label">快捷键</span></div><div class="nav"><span class="nav-ico"><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M4 12h4v2H4zm-2 2h2v4H2zm2 4h4v2H4zM8 6h2v12H8zm10 0h2v12h-2zm-6 8h2v4h-2zm2-2h4v2h-4zm0 6h4v2h-4zM10 4h8v2h-8z"/></svg></span></span><span class="nav-label">本地曲库</span><span class="nav-count">8</span></div><div class="nav"><span class="nav-ico"><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M13 22h-2v-2h2zm-2-2H9v-2h2zm4 0h-2v-2h2zm-6-2H7v-2h2zm8 0h-2v-2h2zM7 16H5v-2h2zm12 0h-2v-2h2zM5 14H3v-2h2zm16 0h-2v-2h2zM3 12H1V6h2zm20 0h-2V6h2zM13 8h-2V6h2zM5 6H3V4h2zm6 0H9V4h2zm4 0h-2V4h2zm6 0h-2V4h2zM9 4H5V2h4zm10 0h-4V2h4z"/></svg></span></span><span class="nav-label">关于与更新</span></div><div class="side-spacer"></div><div class="mascot-tip"><img src="app-icon-64.png"><div><b>今日也要闪闪发光</b><span>一首一首，慢慢唱。</span></div></div><div class="version">v0.1.5 · 未签名</div></aside>
+<main class="main"><div class="topbar"><div class="page-title">点歌规则<span class="title-spark"><span class="ico" style="width:20px;height:20px;color:#FF9DBB"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 24 24"><path fill="currentColor" d="M5 20h3v2H3v-6h2zm16 2h-5v-2h3v-4h2zm-11-2H8v-2h2zm6 0h-2v-2h2zm-2-2h-4v-2h4zm-7-2H5v-3h2zm12 0h-2v-3h2zM5 13H3v-2h2zm16 0h-2v-2h2zM9 9H3v2H1V7h8zm14 2h-2V9h-6V7h8zM11 7H9V3h2zm4 0h-2V3h2zm-2-4h-2V1h2z"/></svg></span></span></div><span class="session">A2 状态板 · 试输入 / 自动保存 / 窄窗</span><span class="top-spacer"></span><span class="status-pill">状态板 · 1380×880</span></div>
+<div class="content"><div class="board">
+  <div class="board-strip"><div class="board-title">试输入与自动保存 · 状态覆盖</div><span class="b-chip mint">A2 静态稿</span><span class="b-chip butter">预览 ≠ 入队</span><span class="b-chip plain">规则字段未新增</span><span class="strip-note">合成示例 · 不连接真实后端 · v0.1.5 口径</span></div>
+  <div class="state-grid">
+<div class="tile">
+  <div class="tile-head"><span class="b-id">S1</span><b>未输入</b><span class="tm plain">等待</span></div>
+  <div class="tile-in"><span class="in-tag">试输入</span><span class="in-text placeholder" title="">（空）</span></div>
+  <div class="tile-out muted"><b>等待输入提示</b><span>不显示上一条结果，也不显示「命中 / 通过」。</span></div>
+  <div class="tile-note">试输入框为空时，预览区只保留等待输入的提示。</div>
+</div>
+<div class="tile">
+  <div class="tile-head"><span class="b-id">S2</span><b>普通弹幕</b><span class="tm plain">不识别</span></div>
+  <div class="tile-in"><span class="in-tag">试输入</span><span class="in-text" title="今天也想听歌">今天也想听歌</span></div>
+  <div class="tile-out muted"><b>普通弹幕</b><span>不进入队列、不生成点歌请求，只留在弹幕事件。</span></div>
+  <div class="tile-note">空点歌「点歌」、疑问句「点歌怎么排」、空盲盒标签同样按普通弹幕处理。</div>
+</div>
+<div class="tile">
+  <div class="tile-head"><span class="b-id">S3</span><b>点歌 · 新说法</b><span class="tm butter">通过 → 待人工</span></div>
+  <div class="tile-in"><span class="in-tag">试输入</span><span class="in-text" title="点一首《晴天》">点一首《晴天》</span></div>
+  <div class="tile-steps"><span class="mstep ok">接收开关 ✓</span><span class="mstep ok">每人 1/3 ✓</span><span class="mstep warn">重复 · 标记</span><span class="mstep ok">队列 5/8 ✓</span><span class="mstep wait">Lv.3 < 5 → 待人工</span></div>
+  <div class="tile-out butter"><b>→ 进入「待处理」· 带「重复」标记</b><span>Lv.3 未达 5 级，F6 通过 / F7 拒绝。</span></div>
+  <div class="tile-note">「点一首 / 排一首 / 来一首 / 求一首 / 我想听 / 帮我点一首」等长短说法都可识别；旧句「排队 晴天」保持兼容。</div>
+</div>
+<div class="tile">
+  <div class="tile-head"><span class="b-id">S4</span><b>盲盒</b><span class="tm lilac">盲盒</span></div>
+  <div class="tile-in"><span class="in-tag">试输入</span><span class="in-text" title="求一首 甜歌盲盒">求一首 甜歌盲盒</span></div>
+  <div class="tile-out butter"><b>盲盒 · 标签「甜歌」</b><span>揭晓前队列只显示盲盒名；揭晓后才显示实际歌名。</span></div>
+  <div class="tile-note">标签最多 40 字；「点歌 盲盒」这种空标签不识别。盲盒不参与重复点歌判断。</div>
+</div>
+<div class="tile">
+  <div class="tile-head"><span class="b-id">S5</span><b>挂起自己的歌曲</b><span class="tm rose">挂起</span></div>
+  <div class="tile-in"><span class="in-tag">试输入</span><span class="in-text" title="暂离（或：帮我挂起一下）">暂离（或：帮我挂起一下）</span></div>
+  <div class="tile-out mint"><b>挂起自己的歌曲</b><span>只作用于本人已排队的歌曲；队列条目转入「已挂起」。</span></div>
+  <div class="tile-note">可用「暂离 / 暂缓 / 挂起 / 暂时离开 / 暂时挂起 / 暂停排队 / 暂不排队」；无可挂起歌曲或昵称为空时忽略。挂起正在唱的歌会先结算本首计时。</div>
+</div>
+<div class="tile">
+  <div class="tile-head"><span class="b-id">S6</span><b>恢复到队尾</b><span class="tm mint">恢复</span></div>
+  <div class="tile-in"><span class="in-tag">试输入</span><span class="in-text" title="回来">回来</span></div>
+  <div class="tile-out mint"><b>恢复到队尾</b><span>只作用于本人已挂起的歌曲；成功后排到队尾。</span></div>
+  <div class="tile-note">可用「回来 / 恢复挂起 / 取消挂起 / 恢复排队 / 取消暂离 / 恢复暂缓 / 不挂了 / 继续排队」；不受停止点歌与 3 秒重复点歌去重影响。</div>
+</div>
+<div class="tile">
+  <div class="tile-head"><span class="b-id">S7</span><b>超 20 字 · 弹幕截断</b><span class="tm rose">23 → 20</span></div>
+  <div class="tile-in"><span class="in-tag">试输入</span><span class="in-text" title="点歌 奶油色的晚风轻轻吹过我的窗前带来你的消息和温柔">点歌 奶油色的晚风轻轻吹过我的窗前带来你的消息和温柔</span><span class="in-flag">23 字</span></div>
+  <div class="tile-out butter"><b>截断为 20 字入队</b><span>《奶油色的晚风轻轻吹过我的窗前带来你的消息》</span></div>
+  <div class="tile-note">弹幕点歌不因超长拒绝，只取前 20 字；盲盒标签仍限 40 字。手动加歌 / 改名 / 导入 >20 字才禁用保存。</div>
+</div>
+<div class="tile">
+  <div class="tile-head"><span class="b-id">S8</span><b>停止点歌时的预览</b><span class="tm plain">仅预览</span></div>
+  <div class="tile-in"><span class="in-tag">试输入</span><span class="in-text" title="点一首《晴天》">点一首《晴天》</span></div>
+  <div class="tile-out muted"><b>只预览解析 · 不假装入队</b><span>真实接收会在第一步被拒：主播已停止点歌。</span></div>
+  <div class="tile-note">接收开关 / 队列锁定 / 房间匹配最先判定；停止点歌时页面仍可预演，但不显示「已加入队尾」。</div>
+</div>
+  </div>
+  <div class="bottom-row">
+<div class="b-card s-card">
+  <div class="b-head"><span class="b-id">S9</span><span class="b-title">自动保存 · 成功</span><span class="tm mint">规则已保存</span></div>
+  <div class="s-body">
+    <div class="toast ok"><span class="ico" style="width:13px;height:13px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 24 24"><path fill="currentColor" d="M10 18H8v-2h2zm-2-2H6v-2h2zm4-2v2h-2v-2zm-6 0H4v-2h2zm8 0h-2v-2h2zm2-2h-2v-2h2zm2-2h-2V8h2zm2-2h-2V6h2z"/></svg></span>点歌规则已保存</div>
+    <div class="kv"><b>当前规则</b><span>自动通过开启 · 等级 ≥ 5 · 仅粉丝团 · 队列上限 8 · 每位观众 3 · 撤销 2 步 · 重复 = 标记重复</span></div>
+    <div class="kv"><b>保存方式</b><span>改动经防抖后自动保存；成功后顶部状态变为「规则已保存」，切页不丢提交。</span></div>
+    <div class="snote"><b>字段未新增：</b>v0.1.5 未增加队列或审核规则字段，本页只沿用既有 7 项规则。回执固定为「点歌规则已保存」。</div>
+  </div>
+</div>
+<div class="b-card s-card">
+  <div class="b-head"><span class="b-id">S10</span><span class="b-title">自动保存 · 失败</span><span class="tm rose">保留输入</span></div>
+  <div class="s-body">
+    <div class="err-line"><span class="ico" style="width:13px;height:13px;color:#8E2F4C"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 24 24"><path fill="currentColor" d="M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z"/></svg></span><span>保存失败：队列上限必须在 0 到 100000 之间</span></div>
+    <div class="mini-field"><span class="mf-label">队列上限</span><span class="mf-val">100001</span><span class="ftag rose">待修正</span></div>
+    <div class="err-list"><span>· <b>每位观众的上限必须是非负整数</b>（输入字母 / 负数时）</span><span>· <b>可连续撤销次数必须在 1 到 50 之间</b></span><span>· <b>请选择重复点歌的处理方式</b>（重复策略为空时）</span></div>
+    <div class="snote">失败时<b>保留当前输入与焦点</b>，不显示旧的「规则已保存」，也不把旧值当新值；修正后重试。成功回执仍为「点歌规则已保存」。</div>
+  </div>
+</div>
+<div class="b-card s-card">
+  <div class="b-head"><span class="b-id">S11</span><span class="b-title">窄窗 980×610</span><a class="linky" href="narrow-rules.html">narrow-rules.png</a></div>
+  <div class="s-body">
+    <div class="wire"><div class="wire-row"><span class="wire-box pink">自动通过 ✓</span><span class="wire-box">仅粉丝团 ○</span><span class="wire-box butter">等级 − 5 +</span></div><div class="wire-row"><span class="wire-box">队列上限 − 8 +</span><span class="wire-box">每位观众 − 3 +</span><span class="wire-box">撤销 − 2 +</span></div><div class="wire-row"><span class="wire-box">重复 [允许][标记][拒绝]</span></div><div class="wire-wide">试输入 → 命中步骤 → 结果（纵向堆叠）</div></div>
+    <div class="kv"><b>堆叠</b><span>开关 / 数字输入 / 重复策略收紧为两行，预览卡整体放到下方。</span></div>
+    <div class="kv"><b>换行</b><span>长规则说明与「预览 ≠ 入队」提示自动换行，关键按钮不截断。</span></div>
+    <div class="snote">内容超出视口时在 <b>主内容区纵向滚动</b>；侧栏收起为图标栏，版本号移到顶栏。</div>
+  </div>
+</div>
+  </div>
+</div></div>
+</main></div></body></html>

@@ -1,0 +1,76 @@
+<!doctype html><html><head><meta charset="utf-8"><title>舟粥电台 · 更新状态机 · v0.1.5</title><style>
+@font-face{font-family:ZCOOL;src:url(ZCOOLKuaiLe-Regular.ttf)}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#FFF6EC;color:#5B3B4A;font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;overflow:hidden}
+.ico{display:inline-flex;align-items:center;justify-content:center;flex:none;vertical-align:middle}.ico svg{width:100%;height:100%;display:block}
+.board{width:100vw;height:100vh;padding:18px 24px 16px;background:radial-gradient(#ffffff90 1.2px,transparent 1.2px) 0 0/22px 22px,#FFF6EC;display:flex;flex-direction:column;gap:10px}
+.hd{height:50px;flex:none;display:flex;align-items:center;gap:12px}
+.hd h1{margin:0;font-family:ZCOOL;font-size:32px;font-weight:400;line-height:1;white-space:nowrap}
+.hd .sub{font-size:11.5px;color:#9A7880;font-weight:600;margin-top:6px;white-space:nowrap}
+.spacer{flex:1}
+.pill{height:32px;display:inline-flex;align-items:center;padding:0 14px;border:2px solid #5B3B4A;border-radius:17px;background:#FFE6A7;font-weight:800;font-size:11.5px;box-shadow:0 3px 0 #5B3B4A;white-space:nowrap}
+.flow{flex:none;background:#FFFCF7;border:2px solid #5B3B4A;border-radius:22px;box-shadow:0 4px 0 #5B3B4A;padding:8px 14px;display:flex;flex-direction:column;gap:6px}
+.flow-top{display:flex;align-items:center;gap:8px;font-size:10px;color:#8C6E76;white-space:nowrap}
+.flow-top b{font-size:11px;color:#5B3B4A;font-family:ZCOOL;font-weight:400;letter-spacing:.5px}
+.chain{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.fn{display:inline-flex;align-items:center;gap:4px;border:1.5px solid #5B3B4A;border-radius:11px;padding:3px 9px;font-size:10px;font-weight:700;background:#FFF7EF;line-height:1.25}
+.fn .mono{font-family:Consolas;font-size:10px;font-weight:800}
+.fn blue{background:#E6D9FF}.fn butter{background:#FFE8A7}.fn mint{background:#C8EBDD}.fn pink{background:#FFD9E5}.fn muted{background:#F3E3D6;color:#7B5A63}
+.fa{font-family:Consolas;font-weight:800;color:#B0426B;font-size:11px;flex:none}
+.branch{font-size:9.5px;line-height:1.45;color:#8C6E76;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.branch b{color:#9E355D}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:11px}
+.sc{min-width:0;min-height:0;background:#FFFCF7;border:2px solid #5B3B4A;border-radius:21px;box-shadow:0 4px 0 #5B3B4A;padding:9px 12px 9px;display:flex;flex-direction:column;overflow:hidden}
+.sc.err{background:#FFF7F8;border-color:#9E355D;box-shadow:0 4px 0 #9E355D}
+.sc-top{display:flex;align-items:center;gap:7px;flex:none;min-width:0}
+.sc-name{font-family:ZCOOL;font-size:17px;line-height:1.1;white-space:nowrap}
+.sc-phase{font-family:Consolas;font-size:10px;font-weight:800;background:#FFF2E3;border:1.5px solid #5B3B4A;border-radius:8px;padding:1px 6px;color:#5B3B4A;white-space:nowrap}
+.sc-chip{margin-left:auto;font-size:9.5px;font-weight:800;border:1.5px solid #5B3B4A;border-radius:10px;padding:2px 7px;background:#FFE8A7;white-space:nowrap;line-height:1.2}
+.sc-chip.mint{background:#C8EBDD}.sc-chip.lilac{background:#E6D9FF}.sc-chip.rose{background:#FFE1DC;color:#9E355D}.sc-chip.plain{background:#FFF7EF;color:#7B5A63}
+.sc-mock{margin-top:6px;background:#FFF7EF;border:1.5px solid #EBD8CC;border-radius:14px;padding:6px 8px 6px;display:flex;flex-direction:column;gap:5px;flex:none}
+.sc-btnrow{display:flex;align-items:center;gap:6px}
+.sc-btn{height:29px;padding:0 11px;border-radius:12px;border:2px solid #5B3B4A;background:#FFFCF7;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:5px;box-shadow:0 2px 0 #5B3B4A;color:#5B3B4A;white-space:nowrap;line-height:1}
+.sc-btn.primary{background:#C34A77;color:#fff}
+.sc-btn.disabled{background:#E9DAD0;color:#91767E;border-color:#8F6E78;box-shadow:0 2px 0 #C9B2B8}
+.sc-btn.primary.disabled{background:#D9A8BA;color:#FFF8FA;border-color:#9D6079;box-shadow:0 2px 0 #C9A2B2}
+.sc-rel{margin-left:auto;font-size:9.5px;color:#896970;font-weight:600;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.sc-msg{font-size:11px;line-height:1.35;font-weight:700;color:#5B3B4A}
+.sc-msg .mono{font-family:Consolas}
+.sc-msg.small{font-size:10px;font-weight:600;color:#7B5A63}
+.sc-msg.danger{color:#9E355D}
+.bar{height:7px;border:1.5px solid #5B3B4A;border-radius:6px;background:#FFFCF7;overflow:hidden;flex:none}
+.bar i{display:block;height:100%;background:#C34A77;border-radius:0 4px 4px 0}
+.barlabel{display:flex;justify-content:space-between;font-family:Consolas;font-size:9px;font-weight:800;color:#8C6E76;line-height:1}
+.sc-note{margin-top:auto;font-size:9.3px;line-height:1.42;color:#8C6E76;padding-top:5px}
+.sc-note b{color:#6C4B54}
+.errlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px}
+.errlist li{font-size:9.2px;line-height:1.45;color:#7A3E55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:10px;position:relative}
+.errlist li:before{content:"";position:absolute;left:1px;top:5px;width:5px;height:5px;border-radius:2px;background:#C34A77;border:1px solid #5B3B4A}
+.rb{display:flex;flex-direction:column;gap:4px}
+.rbrow{display:flex;gap:6px;align-items:flex-start}
+.rbtag{flex:none;height:18px;display:inline-flex;align-items:center;border:1.5px solid #5B3B4A;border-radius:8px;padding:0 6px;font-size:9px;font-weight:800;white-space:nowrap;line-height:1}
+.rbtag.ok{background:#C8EBDD}.rbtag.bad{background:#FFE1DC;color:#9E355D}
+.rbtext{font-size:9.3px;line-height:1.35;color:#7A3E55;min-width:0;overflow-wrap:anywhere}
+.blank{background:#FFF7EF;border:1.5px dashed #D9B9A7;border-radius:14px;padding:8px 9px;font-size:9.5px;line-height:1.5;color:#8C6E76;flex:none}
+.foot{flex:none;font-size:9.3px;color:#96777D;line-height:1.35;display:flex;gap:14px;align-items:center;white-space:nowrap;overflow:hidden}
+.foot b{color:#7B5A63}
+.foot .sp{flex:1}
+</style></head><body><div class="board">
+<header class="hd"><div><h1>更新状态机 · 关于与更新</h1><div class="sub">Style B · 参考 v0.1.5 真实阶段与文案 · 静态示意，不触发真实下载；启动即自动检查</div></div><div class="spacer"></div><div class="pill">状态板 · v0.1.5 · 1380 × 880</div></header>
+<section class="flow"><div class="flow-top"><b>正常路径</b><span>主按钮文案：检查更新 / 下载 vX / 下载中 N% / 重启并更新 / 正在安装… / 重新检查；</span><span>检查 / 下载 / 安装进行中禁用，ready 且直播中禁用</span></div><div class="chain"><span class="fn mint">启动 / 手动检查</span><span class="fa">→</span><span class="fn blue">checking</span><span class="fa">→</span><span class="fn">latest / available</span><span class="fa">→</span><span class="fn butter">downloading<span class="mono"> 0–99%</span></span><span class="fa">→</span><span class="fn">校验 / 解压<span class="mono"> 100%</span></span><span class="fa">→</span><span class="fn mint">ready</span><span class="fa">→</span><span class="fn pink">结束直播后 · 重启并更新</span><span class="fa">→</span><span class="fn blue">installing</span><span class="fa">→</span><span class="fn muted">新进程等待旧进程退出后启动</span></div><div class="branch"><b>分支</b>　无更新 → latest（「暂无更高版本」）　·　任意检查 / 下载 / 校验 / 安装失败 → error +「重新检查」　·　ready 且直播中 → 仅禁用按钮并提示结束直播　·　ready 保存设置失败 → 停留 ready　·　安装失败 → 回滚成功（已恢复原版本）/ 回滚异常（备份位于 .zhouzhou-backup-*）</div></section>
+<div class="grid">
+<article class="sc"><div class="sc-top"><span class="sc-name">待检查</span><span class="sc-phase">idle</span><span class="sc-chip plain">瞬态</span></div><div class="sc-mock"><div class="sc-btnrow"><span class="sc-btn primary">检查更新</span><span class="sc-rel"><span class="ico" style="width:11px;height:11px;color:#896970"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 6h7v2H4zm0 10h7v2H4zM2 8h2v8H2zm18-2h-7v2h7zm0 10h-7v2h7zm2-8h-2v8h2zM7 11h10v2H7z"/></svg></span>发行说明</span></div><div class="sc-msg">从 GitHub Releases 检查 Windows x64 稳定版</div></div><div class="sc-note">bind 时先置 idle 并立即触发 check-update，普通用户通常只看到 checking。<b>启动自动检查</b>；手动重查入口在 latest / error 的主按钮上。</div></article>
+<article class="sc"><div class="sc-top"><span class="sc-name">检查中</span><span class="sc-phase">checking</span><span class="sc-chip lilac">加载中</span></div><div class="sc-mock"><div class="sc-btnrow"><span class="sc-btn disabled">正在检查…</span></div><div class="sc-msg">正在检查更新…</div></div><div class="sc-note">读取 GitHub Releases 最新正式版：超时 15 秒；草稿、预发布、非官方标签或非官方链接直接判错。<b>checking 阶段按钮禁用，不可重入。</b></div></article>
+<article class="sc"><div class="sc-top"><span class="sc-name">已是最新</span><span class="sc-phase">latest</span><span class="sc-chip mint">无更新</span></div><div class="sc-mock"><div class="sc-btnrow"><span class="sc-btn primary">检查更新</span></div><div class="sc-msg">暂无更高版本</div><div class="sc-msg small">当前 <span class="mono">v0.1.5</span> 已是最新正式稳定版</div></div><div class="sc-note">只有远端正式版高于当前版本才进入 available。主按钮变回「检查更新」，可再次手动检查。</div></article>
+<article class="sc"><div class="sc-top"><span class="sc-name">发现新版本</span><span class="sc-phase">available</span><span class="sc-chip butter">可更新</span></div><div class="sc-mock"><div class="sc-btnrow"><span class="sc-btn primary">下载 v0.1.6</span><span class="sc-rel"><span class="ico" style="width:11px;height:11px;color:#896970"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 6h7v2H4zm0 10h7v2H4zM2 8h2v8H2zm18-2h-7v2h7zm0 10h-7v2h7zm2-8h-2v8h2zM7 11h10v2H7z"/></svg></span>发行说明</span></div><div class="sc-msg">发现新版本 · <span class="mono">v0.1.6</span></div><div class="sc-msg small">唯一 Windows x64 ZIP · 附件已上传 · 有 SHA-256 摘要或 .sha256 侧车</div></div><div class="sc-note">设置 update-version 后才显示版本号。<b>不会自动下载</b>；主按钮由「检查更新」变成「下载 vX」。「发行说明」所有阶段可点，打开失败只显示错误 feedback。</div></article>
+<article class="sc"><div class="sc-top"><span class="sc-name">下载中</span><span class="sc-phase">downloading</span><span class="sc-chip butter">42%</span></div><div class="sc-mock"><div class="sc-btnrow"><span class="sc-btn disabled">下载中 42%</span></div><div class="bar"><i style="width:42%"></i></div><div class="sc-msg">正在下载更新…</div></div><div class="sc-note">进度 = 已接收字节 / 发布大小（下载阶段上限 99%）。只跟随 GitHub 官方 release CDN 的 HTTPS 重定向；旧进度不会回退。</div></article>
+<article class="sc"><div class="sc-top"><span class="sc-name">校验并解压</span><span class="sc-phase">downloading</span><span class="sc-chip lilac">100%</span></div><div class="sc-mock"><div class="sc-btnrow"><span class="sc-btn disabled">下载中 100%</span></div><div class="bar"><i style="width:100%"></i></div><div class="sc-msg">正在校验并解压更新…</div></div><div class="sc-note">字节收齐并写入成功才 progress(100)。随后预检 ZIP 路径、清单、主程序 PE x64、字体清单与逐文件 SHA-256；失败回到 error。</div></article>
+<article class="sc"><div class="sc-top"><span class="sc-name">已备好</span><span class="sc-phase">ready</span><span class="sc-chip mint">非直播 · 可用</span></div><div class="sc-mock"><div class="sc-btnrow"><span class="sc-btn primary">重启并更新</span><span class="sc-rel"><span class="ico" style="width:11px;height:11px;color:#896970"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 6h7v2H4zm0 10h7v2H4zM2 8h2v8H2zm18-2h-7v2h7zm0 10h-7v2h7zm2-8h-2v8h2zM7 11h10v2H7z"/></svg></span>发行说明</span></div><div class="sc-msg">v0.1.6 已通过校验，等待安装</div></div><div class="sc-note">点击后先保存设置再进入 installing，<b>不自动重启</b>。安装仅替换主程序与字体；成功则旧进程退出，新进程等待父 PID 后启动。</div></article>
+<article class="sc"><div class="sc-top"><span class="sc-name">直播中阻止</span><span class="sc-phase">ready</span><span class="sc-chip rose">按钮禁用</span></div><div class="sc-mock"><div class="sc-btnrow"><span class="sc-btn disabled">重启并更新</span></div><div class="sc-msg">更新已备好，请在结束直播后重启安装。</div></div><div class="sc-note"><b>只禁用按钮并显示等待结束直播的提示</b>，不新增更新确认弹窗；结束直播确认独立保留。结束直播后按钮恢复可用。</div></article>
+<article class="sc"><div class="sc-top"><span class="sc-name">设置保存失败</span><span class="sc-phase">ready</span><span class="sc-chip rose">停留 ready</span></div><div class="sc-mock"><div class="sc-btnrow"><span class="sc-btn primary">重启并更新</span></div><div class="sc-msg">设置保存失败，请修正后再重启更新</div></div><div class="sc-note">live_dirty / rules_dirty / keys_dirty 仍有未保存项时阻止安装并停留 ready；已备好的更新仍在，修正设置后可重试。</div></article>
+<article class="sc"><div class="sc-top"><span class="sc-name">安装中</span><span class="sc-phase">installing</span><span class="sc-chip lilac">不可重入</span></div><div class="sc-mock"><div class="sc-btnrow"><span class="sc-btn disabled">正在安装…</span></div><div class="sc-msg">正在安装并启动新版本…</div></div><div class="sc-note">.zhouzhou-update.lock → 备份旧 exe / 字体清单 / 字体到 .zhouzhou-backup-* → 替换 → 以父 PID 启动新进程 → 旧进程退出。成功不弹 toast。</div></article>
+<article class="sc err"><div class="sc-top"><span class="sc-name">更新失败</span><span class="sc-phase">error</span><span class="sc-chip rose">可恢复</span></div><div class="sc-mock"><div class="sc-btnrow"><span class="sc-btn primary">重新检查</span><span class="sc-rel"><span class="ico" style="width:11px;height:11px;color:#896970"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 6h7v2H4zm0 10h7v2H4zM2 8h2v8H2zm18-2h-7v2h7zm0 10h-7v2h7zm2-8h-2v8h2zM7 11h10v2H7z"/></svg></span>发行说明</span></div><ul class="errlist"><li>连接 GitHub 超时，请稍后重试</li><li>GitHub 限制了访问，请稍后重试</li><li>未找到对应的 GitHub 发布版本或附件</li><li>更新包 SHA-256 校验失败，请重新检查更新</li><li>更新包预检失败：更新清单与目标版本或平台不匹配</li><li>无法创建更新临时目录：<系统错误></li></ul></div><div class="sc-note"><b>检查 / 下载 / 校验 / 安装的任何失败</b>都会把进度重置为 0、进入 error 并显示具体原因；旧版本与数据保留。主按钮变为「重新检查」。</div></article>
+<article class="sc err"><div class="sc-top"><span class="sc-name">回滚分支</span><span class="sc-phase">error</span><span class="sc-chip rose">安装失败后</span></div><div class="sc-mock"><div class="sc-btnrow"><span class="sc-btn primary">重新检查</span></div><div class="rb"><div class="rbrow"><span class="rbtag ok">回滚成功</span><div class="rbtext">安装失败，已恢复原版本：<原因></div></div><div class="rbrow"><span class="rbtag bad">回滚异常</span><div class="rbtext">安装失败：<原因>，回滚异常：<原因>。备份位于 <安装目录>\.zhouzhou-backup-*</div></div></div></div><div class="sc-note">当前程序仍是 <b>v0.1.5</b>。回滚成功会还原旧文件并清理备份；回滚异常时 .zhouzhou-backup-* 保留，请按提示路径手动恢复，不要提前删除。</div></article>
+</div>
+<div class="foot"><span><b>口径</b>　v2 crates/app/src/update.rs · update/github.rs · update/install.rs · desktop-ui/src/ui.rs（tab 8）</span><span class="sp"></span><span><b>备注</b>　disabled 仅 --editor-preview 预览构建（普通用户不出现）· 切页不丢当前阶段 · 重启应用重新检查 · 自动更新没有额外确认框</span></div>
+</div></body></html>

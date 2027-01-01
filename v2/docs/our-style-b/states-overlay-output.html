@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>舟粥电台 · 叠层输出状态板 1380</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#f2f0ed;color:#262424;font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;overflow:hidden}
+.ico{display:inline-flex;align-items:center;justify-content:center;flex:none;vertical-align:middle}.ico svg{width:100%;height:100%;display:block}
+.board{width:100vw;height:100vh;padding:16px 22px 14px;display:flex;flex-direction:column;gap:10px;background:radial-gradient(#dad4ce .8px,transparent .9px) 0 0/20px 20px,#f2f0ed}
+.bhead{display:flex;align-items:center;gap:12px;flex:none;height:52px}
+.bhead .mark{width:36px;height:36px;border-radius:10px;background:#2f2c2a;color:#fff;display:flex;align-items:center;justify-content:center;font-family:Consolas,monospace;font-size:15px;font-weight:700;flex:none}
+.bhead h1{margin:0;font-size:23px;line-height:1.1;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.bhead .sub{font-size:11.5px;color:#6f6964;margin-top:4px;line-height:1.3;white-space:nowrap}
+.bhead .grow{flex:1}
+.tag{height:25px;display:inline-flex;align-items:center;gap:5px;padding:0 10px;border-radius:999px;border:1px solid #c9c4be;background:#fbfaf8;font-size:11px;font-weight:700;color:#514c48;white-space:nowrap}
+.tag.dark{background:#2f2c2a;border-color:#2f2c2a;color:#fff}
+.tag.warn{background:#fff3d6;border-color:#dcc48d;color:#7a5a18}
+.sec{background:#fffdfb;border:1px solid #d8d3cd;border-radius:15px;box-shadow:0 2px 10px rgba(40,30,20,.05);padding:10px 12px 11px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.sec-head{display:flex;align-items:center;gap:8px;flex:none;min-width:0}
+.sec-num{width:25px;height:23px;border-radius:7px;background:#2f2c2a;color:#fff;font-family:Consolas,monospace;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.sec-title{font-size:15.5px;font-weight:700;white-space:nowrap}
+.sec-sub{font-size:11px;color:#7b7570;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sec-meta{margin-left:auto;font-size:10.6px;color:#77716c;white-space:nowrap;flex:none}
+/* row 1 feedback */
+.fbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;flex:none}
+.fbt{border:1px solid #dbd6d0;border-radius:13px;background:#fbfaf8;padding:9px 10px 9px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.fb-stage{height:144px;border-radius:10px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;border:1px solid #d9d3cc;background:radial-gradient(60% 45% at 12% 8%,rgba(255,255,255,.65),transparent 70%),radial-gradient(50% 45% at 92% 88%,rgba(199,181,227,.62),transparent 72%),linear-gradient(160deg,#EDE5F4 0%,#F8E9EE 48%,#E7EFF2 100%)}
+.fb-stage::before{content:'';position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.4) 1px,transparent 1.2px) 0 0/12px 12px;opacity:.7}
+.fb-stage .sample{position:absolute;right:8px;bottom:6px;font-size:9px;font-weight:600;color:rgba(85,70,80,.62);letter-spacing:.02em}
+.fb-card{position:relative;z-index:1;overflow:hidden;min-width:248px;max-width:310px;padding:.46em .78em .54em;border-radius:1.12em;border:.065em solid rgba(255,255,255,.92);background:linear-gradient(120deg,rgba(255,255,255,.22),transparent 65%),rgba(250,236,241,.98);box-shadow:0 .24em .72em rgba(55,34,57,.2),inset 0 .08em .22em rgba(255,255,255,.5);color:#6E5563;font-size:15px;font-weight:700;line-height:1.28;--result-color:#287961;--result-tint:#d6f5e9}
+.fb-card.failed{--result-color:#a13b55;--result-tint:#ffe1e7}
+.fb-card.pending{--result-color:#805820;--result-tint:#ffedc8}
+.fb-head{display:flex;align-items:center;gap:.38em;white-space:nowrap}
+.fb-ico{flex:none;width:1.5em;height:1.5em;border-radius:50%;background:var(--result-tint);color:var(--result-color);display:inline-flex;align-items:center;justify-content:center}
+.fb-ico .ico{width:.95em;height:.95em}
+.fb-status{font-weight:900;font-size:1.02em}
+.fb-pos{flex:none;padding:.07em .6em;font-variant-numeric:tabular-nums;font-weight:900;border-radius:1em;background:var(--result-tint);color:var(--result-color);font-size:.92em}
+.fb-nick{flex:1;font-size:.88em;text-align:right;opacity:.88;overflow:hidden;text-overflow:ellipsis}
+.fb-detail{margin-top:.13em;display:flex;align-items:baseline;gap:.42em;white-space:nowrap;overflow:hidden}
+.fb-title{font-size:1.08em;font-weight:900;overflow:hidden;text-overflow:ellipsis}
+.fb-reason{font-size:.92em;overflow:hidden;text-overflow:ellipsis}
+.fb-time{position:absolute;left:0;bottom:0;width:100%;height:.14em;background:linear-gradient(90deg,#E8B4C4,#C7B5E3)}
+.fb-cap{display:flex;align-items:flex-start;gap:7px;font-size:10.6px;line-height:1.45;color:#5f5955}
+.fb-cap .bd{flex:none;height:19px;display:inline-flex;align-items:center;padding:0 7px;border-radius:999px;font-size:9.6px;font-weight:800;white-space:nowrap;background:#dff3e9;color:#287961}
+.fb-cap .bd.pending{background:#ffedc8;color:#805820}.fb-cap .bd.failed{background:#ffe1e7;color:#a13b55}
+.fb-cap b{color:#2f2c2a;font-weight:700}
+/* row 2 */
+.row2{flex:1;min-height:0;display:grid;grid-template-columns:1.45fr 1fr;gap:11px}
+.qq{display:grid;grid-template-columns:1fr 16px 1fr;gap:6px;flex:1;min-height:0}
+.qq-arrow{display:flex;align-items:center;justify-content:center;color:#8a6a70;font-family:Consolas,monospace;font-size:18px;font-weight:700}
+.qf{border-radius:12px;border:1px solid #d7d2cb;background:radial-gradient(70% 50% at 15% 8%,rgba(255,255,255,.55),transparent 70%),linear-gradient(160deg,#F2E7F2 0%,#E9E7F6 55%,#F8ECDE 100%);padding:9px 10px 8px;display:flex;flex-direction:column;gap:5px;min-height:0;overflow:hidden}
+.qf-lab{display:flex;align-items:center;gap:6px;font-size:10.6px;font-weight:700;color:#6E5563;margin-bottom:1px;white-space:nowrap}
+.qf-lab .pill{font-family:Consolas,monospace;font-size:9.4px;font-weight:700;background:rgba(255,255,255,.7);border-radius:999px;padding:1px 7px;color:#6F5061}
+.qf-lab .pill.hot{background:#E8B4C4;color:#fff}
+.q-row{display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;border-radius:11px;font-size:12px;font-weight:800;color:#6E5563;background:rgba(250,236,241,.62);border:1px solid rgba(255,255,255,.82);box-shadow:0 2px 6px rgba(70,50,70,.1);white-space:nowrap;flex:none}
+.q-row .n{font-family:Consolas,monospace;font-size:11px;font-weight:700;color:#6F5061;opacity:.82;width:14px;text-align:right;flex:none}
+.q-row .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.q-row .a{font-size:11px;font-weight:700;color:#6F5061;flex:none}
+.q-row .fix{font-size:9px;font-weight:800;color:#fff;background:#E3A4B9;border-radius:6px;padding:1px 5px;flex:none}
+.q-window{display:flex;flex-direction:column;gap:5px;padding:9px 0 2px;margin-top:3px;position:relative;border-top:1px dashed rgba(110,85,99,.32);border-bottom:1px dashed rgba(110,85,99,.32);border-radius:8px;background:linear-gradient(transparent,rgba(255,255,255,.16) 18%,rgba(255,255,255,.16) 82%,transparent)}
+.q-window::before{content:'滚动窗口 · slots = 上限 − 2 = 3 行';position:absolute;top:-8px;left:8px;background:#FBF7F8;border-radius:6px;padding:0 6px;font-family:Consolas,monospace;font-size:8.6px;font-weight:700;color:#8a6a70;line-height:15px;white-space:nowrap}
+.q-win-rows{display:flex;flex-direction:column;gap:5px}
+.qf-foot{font-size:10px;line-height:1.45;color:#6F5061;margin-top:auto;padding-top:4px}
+.qf-foot b{font-weight:800;color:#5E4453}
+.qq-notes{display:flex;flex-wrap:wrap;gap:5px 6px;flex:none}
+.qq-notes .n{height:21px;display:inline-flex;align-items:center;padding:0 8px;border-radius:999px;background:#f6f1ec;border:1px solid #e0d7ce;font-family:Consolas,monospace;font-size:9.8px;font-weight:700;color:#6a5a52;white-space:nowrap}
+.qq-cap{font-size:10.5px;line-height:1.48;color:#5f5955;flex:none}
+.qq-cap b{color:#2f2c2a;font-weight:700}
+/* hidden / edit / reduced motion */
+.oms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1;min-height:0}
+.omt{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.om-stage{flex:1;min-height:118px;border-radius:11px;border:1px solid #d6d1ca;overflow:hidden;position:relative;background:radial-gradient(60% 46% at 14% 10%,rgba(255,255,255,.6),transparent 70%),linear-gradient(160deg,#EFE8F3,#F7E9EC 55%,#E6EEF0)}
+.om-stage .lab{position:absolute;left:7px;top:6px;z-index:2;font-family:Consolas,monospace;font-size:8.8px;font-weight:700;background:rgba(255,255,255,.8);border-radius:6px;padding:1px 6px;color:#6F5061;white-space:nowrap}
+.om-tag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-size:10.4px;font-weight:700;color:#514c48;white-space:nowrap}
+.om-tag small{font-family:Consolas,monospace;font-size:8.6px;font-weight:700;color:#8a6a70}
+.om-ghost{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:66%;opacity:.13;filter:blur(.3px);border-radius:18px;background:rgba(250,236,241,.9);border:2px solid #fff;padding:10px 12px;text-align:center;color:#6E5563;font-weight:900}
+.om-edit{background:#2b2b33;border-color:#1c1c22}
+.om-edit .stagebox{position:absolute;inset:14px 10px 16px;border:1.5px dashed rgba(255,255,255,.5);border-radius:6px;background:linear-gradient(135deg,rgba(255,182,220,.14),rgba(178,196,255,.14))}
+.om-edit .cap{position:absolute;left:14px;top:2px;right:6px;font-size:7.4px;line-height:1.2;color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.om-edit .mini{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:62%;border-radius:12px;background:rgba(250,236,241,.72);border:1.5px solid rgba(255,255,255,.8);padding:7px 9px;color:#6E5563;text-align:center;font-size:10px;font-weight:900;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.om-edit .mini small{display:block;font-size:7.4px;font-weight:700;color:#6F5061;margin-top:1px}
+.om-reduce{background:radial-gradient(60% 46% at 14% 10%,rgba(255,255,255,.6),transparent 70%),linear-gradient(160deg,#F1E9F1,#FBEFF0 60%,#EEF2F1)}
+.om-reduce .rstack{position:absolute;left:9px;right:9px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:5px}
+.om-reduce .rrow{position:static;height:28px;border-radius:10px;background:rgba(250,236,241,.8);border:1px solid rgba(255,255,255,.85);box-shadow:0 2px 5px rgba(70,50,70,.1);display:flex;align-items:center;gap:6px;padding:0 8px;font-size:10px;font-weight:800;color:#6E5563;white-space:nowrap}
+.om-reduce .rrow i{font-style:normal;font-family:Consolas,monospace;font-size:8.4px;color:#6F5061}
+.om-reduce .rrow .fix{font-size:7.6px;font-weight:800;color:#fff;background:#E3A4B9;border-radius:5px;padding:0 4px;margin-left:auto}
+.om-reduce .jump{position:static;height:24px;border:1px dashed rgba(110,85,99,.45);border-radius:9px;display:flex;align-items:center;justify-content:center;gap:5px;font-family:Consolas,monospace;font-size:8.8px;font-weight:700;color:#6F5061;background:rgba(255,255,255,.4)}
+.om-cap{font-size:10.3px;line-height:1.45;color:#5f5955;flex:none}
+.om-cap b{display:block;font-size:11.3px;color:#262424;font-weight:700;margin-bottom:1px}
+.om-cap code{font-family:Consolas,monospace;font-size:9.6px;background:#f2ede8;border-radius:4px;padding:0 3px}
+/* footer */
+.bnote{flex:none;display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:12px;background:#fffdfb;border:1px solid #d8d3cd;border-radius:14px;padding:8px 13px 9px}
+.bnote b{display:block;font-size:10.8px;color:#2f2c2a;font-weight:700;margin-bottom:1px}
+.bnote p{margin:0;font-size:10px;line-height:1.5;color:#6b6560}
+.om-ghost small{display:block;font-size:9px;font-weight:700;margin-top:2px}
+.nowstrip{display:flex;align-items:center;gap:7px;height:31px;padding:0 10px;border-radius:10px;background:rgba(250,236,241,.62);border:1px solid rgba(255,255,255,.92);box-shadow:0 2px 6px rgba(70,50,70,.08);font-size:11px;font-weight:600;color:#6E5563;white-space:nowrap;flex:none;overflow:hidden}
+.nowstrip b{font-size:12px;font-weight:900;color:#5E4453}.nowstrip .np-k{font-size:9.4px;font-weight:800;color:#fff;background:#C385A0;border-radius:6px;padding:1px 6px}.nowstrip .np-time{font-family:Consolas,monospace;font-size:10px;color:#6F5061}.nowstrip .np-note{margin-left:auto;font-size:9.6px;color:#8a6a70;overflow:hidden;text-overflow:ellipsis;min-width:0}
+</style>
+</head>
+<body>
+<div class="board">
+<div class="bhead">
+  <div class="mark">叠</div>
+  <div><h1>舟粥电台 · 叠层输出状态板</h1><div class="sub">旧版 /overlay 适配器（v0.1.5）· OBS 点歌反馈卡 / 超限滚动队列 / 隐藏·编辑·减少动效 —— 非 Style B 壳，输出仍是旧版透明叠层</div></div>
+  <div class="grow"></div>
+  <span class="tag warn">静态状态示意 · 不连接 OBS / 后端</span>
+  <span class="tag">参考 v0.1.5</span>
+  <span class="tag dark">v0.1.5 · 未签名</span>
+</div>
+<section class="sec">
+  <div class="sec-head"><span class="sec-num">01</span><span class="sec-title">OBS 点歌反馈卡</span><span class="sec-sub">#request-feedback 在旧版 /overlay 内，跟随当前叠层布局（形态 / 主题 / 自定义色 / 位置）</span><span class="sec-meta">每条 3 秒 · 待播最多 3 条 · 超过 12 秒过期丢弃 · 同一 requestId 原位替换</span></div>
+  <div class="fbs">
+    <div class="fbt">
+      <div class="fb-stage">
+        <div class="fb-card"><div class="fb-head"><span class="fb-ico"><span class="ico" style="width:15px;height:15px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M10 18H8v-2h2zm-2-2H6v-2h2zm4-2v2h-2v-2zm-6 0H4v-2h2zm8 0h-2v-2h2zm2-2h-2v-2h2zm2-2h-2V8h2zm2-2h-2V6h2z"/></svg></span></span><span class="fb-status">点歌成功</span><span class="fb-nick">小舟</span><span class="fb-pos">第 3 位</span></div><div class="fb-detail"><span class="fb-title">《青花瓷》</span><span class="fb-reason"></span></div><i class="fb-time" style="width:64%"></i></div>
+        <span class="sample">示例画面 · 樱花主题 / 自定义色 #E8B4C4</span>
+      </div>
+      <div class="fb-cap"><span class="bd">成功</span><span><b>点歌成功</b> → 显示 <b>第 N 位</b>（N 为待唱排位，不包含正在演唱 / 暂停中的当前曲）；同一 requestId 的最终结果替换等待消息。</span></div>
+    </div>
+    <div class="fbt">
+      <div class="fb-stage">
+        <div class="fb-card pending"><div class="fb-head"><span class="fb-ico"><span class="ico" style="width:15px;height:15px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5h8v2H8zm0 14h8v2H8zM6 7h2v2H6zm0 10h2v2H6zM16 7h2v2h-2zm0 10h2v2h-2zM4 9h2v8H4zm14 0h2v8h-2zM4 2h2v2H4zm0 17h2v2H4zm14 0h2v2h-2zm0-17h2v2h-2zM2 4h2v2H2zm18 0h2v2h-2zm-9 5h2v4h-2zm2 4h2v2h-2z"/></svg></span></span><span class="fb-status">等待确认</span><span class="fb-nick">阿橘</span></div><div class="fb-detail"><span class="fb-title">《夜曲》</span><span class="fb-reason">队列已满，等待审核</span></div><i class="fb-time" style="width:40%"></i></div>
+        <span class="sample">示例画面 · 同一主题与布局</span>
+      </div>
+      <div class="fb-cap"><span class="bd pending">待审</span><span><b>等待确认</b> · 原因「等待主播审核」或「队列已满，等待审核」；只显示原因，不伪造排位。</span></div>
+    </div>
+    <div class="fbt">
+      <div class="fb-stage">
+        <div class="fb-card failed"><div class="fb-head"><span class="fb-ico"><span class="ico" style="width:15px;height:15px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M7 19H5v-2h2zm12 0h-2v-2h2zM9 15v2H7v-2zm8 2h-2v-2h2zm-6-2H9v-2h2zm4 0h-2v-2h2zm-2-2h-2v-2h2zm-2-2H9V9h2zm4 0h-2V9h2zM9 9H7V7h2zm8 0h-2V7h2zM7 7H5V5h2zm12 0h-2V5h2z"/></svg></span></span><span class="fb-status">点歌失败</span><span class="fb-nick">糖糖</span></div><div class="fb-detail"><span class="fb-title">《晴天》</span><span class="fb-reason">这首歌已有人点过</span></div><i class="fb-time" style="width:22%"></i></div>
+        <span class="sample">示例画面 · band 形态时缩小为单行</span>
+      </div>
+      <div class="fb-cap"><span class="bd failed">失败</span><span><b>点歌失败</b> · 原因透传：主播已停止点歌 / 请勿重复点歌 / 已达个人点歌上限 / 这首歌已有人点过 / 点歌未通过审核。</span></div>
+    </div>
+  </div>
+</section>
+<div class="row2">
+  <section class="sec">
+    <div class="sec-head"><span class="sec-num">02</span><span class="sec-title">超限滚动队列 · 固定前两首</span><span class="sec-sub">待唱 6 首 · listCount 5 · 固定 2 首 + 窗口 3 行</span><span class="sec-meta">ROW_STEP 3600 ms · ROW_MOVE 620 ms · ROW_HOLD 2980 ms</span></div>
+    <div class="nowstrip"><span class="np-k">当前曲</span><b>青花瓷</b><span>周杰伦</span><span class="np-time">01:34 / 04:00（barSec 预估）</span><span class="np-note">队列行在 9:16 舞台中位于面板下方；以下两帧只看队列窗口</span></div>
+    <div class="qq">
+      <div class="qf">
+        <div class="qf-lab">停留窗口<span class="pill">0 – 2980 ms</span><span class="pill" style="margin-left:auto">偏移 0</span></div>
+<div class="q-row"><span class="n">1</span><span class="t">夜曲</span><span class="a">周杰伦</span><span class="fix">固定</span></div>
+<div class="q-row"><span class="n">2</span><span class="t">晴天</span><span class="a">周杰伦</span><span class="fix">固定</span></div>
+        <div class="q-window"><div class="q-win-rows">
+<div class="q-row"><span class="n">3</span><span class="t">稻香</span><span class="a">周杰伦</span></div>
+<div class="q-row"><span class="n">4</span><span class="t">七里香</span><span class="a">周杰伦</span></div>
+<div class="q-row"><span class="n">5</span><span class="t">告白气球</span><span class="a">周杰伦</span></div>
+        </div></div>
+        <div class="qf-foot">前两首固定，不参与位移动画；窗口首行淡出、末尾新行淡入。</div>
+      </div>
+      <div class="qq-arrow">→</div>
+      <div class="qf">
+        <div class="qf-lab">过场后 · 下一屏<span class="pill hot">620 ms 过场</span><span class="pill" style="margin-left:auto">偏移 1</span></div>
+<div class="q-row"><span class="n">1</span><span class="t">夜曲</span><span class="a">周杰伦</span><span class="fix">固定</span></div>
+<div class="q-row"><span class="n">2</span><span class="t">晴天</span><span class="a">周杰伦</span><span class="fix">固定</span></div>
+        <div class="q-window"><div class="q-win-rows">
+<div class="q-row"><span class="n">4</span><span class="t">七里香</span><span class="a">周杰伦</span></div>
+<div class="q-row"><span class="n">5</span><span class="t">告白气球</span><span class="a">周杰伦</span></div>
+<div class="q-row"><span class="n">6</span><span class="t">园游会</span><span class="a">周杰伦</span></div>
+        </div></div>
+        <div class="qf-foot">6 首待唱 → overflow = 6 − 5 = 1；窗口在 3-4-5 ↔ 4-5-6 间往返，然后倒序回滚。</div>
+      </div>
+    </div>
+    <div class="qq-notes"><span class="n">上限 3 / 4 / 5 → 窗口 1 / 2 / 3 行</span><span class="n">band 横带形态不显示队列行</span><span class="n">隐藏 / 编辑 / 页面不可见：不跑动画</span><span class="n">新增 / 移除行后窗口重建</span></div>
+    <div class="qq-cap"><b>规则：</b>队列条数超过显示上限才进入滚动；当前两首外还有待唱时，窗口按 3600ms 一步逐行往返。默认上限 5 行，第 6 首起才滚动；行数由布局 listCount 限制为 3–5（读值夹取）。</div>
+  </section>
+  <section class="sec">
+    <div class="sec-head"><span class="sec-num">03</span><span class="sec-title">隐藏 / 编辑 / 减少动效</span><span class="sec-meta">输出层行为</span></div>
+    <div class="oms">
+      <div class="omt">
+        <div class="om-stage"><span class="lab">隐藏 · state.hidden</span><div class="om-ghost">青花瓷<small>舟粥电台 · LIVE</small></div><div class="om-tag">叠层已隐藏<small>#stage opacity: 0</small></div></div>
+        <div class="om-cap"><b>隐藏</b>整个舞台透明；反馈卡不显示，队列滚动与动效停止；SSE 仍接收，恢复后直接显示最新状态。</div>
+      </div>
+      <div class="omt">
+        <div class="om-stage om-edit"><span class="lab">编辑 · ?edit=1</span><div class="stagebox"></div><div class="mini">青花瓷<small>示例内容 · 编辑模式</small></div></div>
+        <div class="om-cap"><b>编辑模式</b><code>?edit=1</code> 旧网页编辑器仍保留：深色背景、示例内容、hoverbar 常显，反馈卡隐藏。Style B 样式面板不做位置 / 拖拽。</div>
+      </div>
+      <div class="omt">
+        <div class="om-stage om-reduce"><span class="lab">减少动效 · reduce</span><div class="rstack"><div class="rrow"><i>1</i>夜曲<span class="fix">固定</span></div><div class="rrow"><i>2</i>晴天<span class="fix">固定</span></div><div class="jump">每 3.6 s 直接换行 · 无位移</div><div class="rrow"><i>3</i>稻香</div><div class="rrow" style="opacity:.5"><i>4</i>七里香</div></div></div>
+        <div class="om-cap"><b>减少动效</b><code>prefers-reduced-motion</code>：队列不滑动，按节奏直接切行；切歌扫光 / 标题 / 行进出 / 反馈淡入与计时条关闭。氛围粒子不自动停，需在样式里关闭。</div>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="bnote">
+  <div><b>反馈卡口径</b><p>每条展示 3 秒；待播队列最多 3 条，超过 12 秒未展示即丢弃；同一 requestId 的最终结果原位替换等待消息；新场次清空。叠层隐藏、编辑模式、页面不可见、盲盒揭晓期间不显示，之后继续队列。</p></div>
+  <div><b>滚动与兼容口径</b><p>固定前两首，窗口 slots = 上限 − 2；ROW_STEP 3600ms、ROW_MOVE 620ms；band 不显示行。旧版 /overlay 保留我方基础并随 v0.1.5 适配；真实 OBS 渲染未验，本板不冒充已验收。</p></div>
+  <div><b>元素状态与限制</b><p>隐藏 / 编辑 / 页面不可见时，队列动画停止、反馈卡隐藏；减少动效时不播放位移动画，按 3600ms 节奏直接换行。样式面板只改样式，位置与大小在 OBS 调。</p></div>
+</div>
+</div>
+</body>
+</html>

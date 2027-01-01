@@ -1,0 +1,139 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>点歌统计 · 状态板 1380</title><style>
+
+@font-face{font-family:ZCOOL;src:url(ZCOOLKuaiLe-Regular.ttf)}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#FFF6EC;color:#5B3B4A;font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;overflow:hidden}
+.ico{display:inline-flex;align-items:center;justify-content:center;flex:none;vertical-align:middle}
+.ico svg{width:100%;height:100%;display:block}
+.app{width:100vw;height:100vh;display:flex;background:radial-gradient(#ffffff90 1.2px, transparent 1.2px) 0 0/22px 22px,#FFF6EC;overflow:hidden}
+.side{width:236px;flex:none;background:#FFE3D5;padding:22px 14px 14px;display:flex;flex-direction:column;gap:5px;border-right:2px solid #5B3B4A;overflow:hidden}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 14px}
+.brand-icon{width:52px;height:52px;border-radius:18px;background:#FFFCF7;border:2px solid #5B3B4A;box-shadow:0 4px 0 #5B3B4A;display:flex;align-items:center;justify-content:center;flex:none}
+.brand-icon img{width:34px;height:34px;image-rendering:pixelated}
+.brand b{font-family:ZCOOL,sans-serif;font-size:27px;line-height:1;color:#5B3B4A}
+.brand small{display:block;font-size:11px;color:#B0426B;margin-top:4px;font-weight:600}
+.side-label{font-size:11px;color:#B18A8E;padding:10px 10px 3px;font-weight:700}
+.nav{display:flex;align-items:center;gap:9px;min-height:36px;padding:4px 8px;border-radius:18px;font-size:13px;font-weight:600;color:#6C4B54;border:2px solid transparent}
+.nav-ico{width:27px;height:27px;border-radius:11px;background:#FFF8F0;display:flex;align-items:center;justify-content:center;border:1.5px solid #5B3B4A;flex:none}
+.nav.active{background:#FFFCF7;border-color:#5B3B4A;box-shadow:0 3px 0 #5B3B4A;color:#5B3B4A}
+.nav-ico-active{background:#FFB7C9}
+.nav-label{flex:1}
+.nav-count{font-family:Consolas;font-size:11px;font-weight:800;background:#FFF3D4;border:1.5px solid #5B3B4A;border-radius:11px;padding:1px 7px}
+.side-spacer{flex:1;min-height:8px}
+.mascot-tip{display:flex;gap:8px;align-items:center;background:#FFF6E9;border:2px solid #5B3B4A;border-radius:18px;padding:10px 11px;box-shadow:0 4px 0 #5B3B4A;margin:6px 2px 8px}
+.mascot-tip img{width:30px;height:30px;image-rendering:pixelated;flex:none}
+.mascot-tip b{font-family:ZCOOL;font-size:15px;display:block;line-height:1.1}
+.mascot-tip span{font-size:10px;color:#8A6970;display:block;margin-top:3px}
+.version{font-size:10px;color:#A48288;text-align:center;padding-top:7px}
+.main{flex:1;min-width:0;padding:0 24px 20px;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:74px;flex:none;display:flex;align-items:center;gap:12px}
+.page-title{font-family:ZCOOL,sans-serif;font-size:32px;line-height:1;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.title-spark{transform:rotate(10deg);opacity:.85}
+.session{font-size:11px;color:#A17D84;font-weight:600;margin-top:8px;white-space:nowrap}
+.top-spacer{flex:1}
+.status-pill{border:2px solid #5B3B4A;background:#FFE6A7;border-radius:22px;padding:6px 14px;font-size:12px;font-weight:800;display:flex;align-items:center;gap:6px;box-shadow:0 3px 0 #5B3B4A;margin-top:7px;white-space:nowrap}
+.status-pill.mint{background:#BDE8D5}.status-pill.rose{background:#FFD4E1}.status-pill.lilac{background:#E6D9FF}.status-pill.cream{background:#FFF3D4}
+.board-bar{flex:none;height:34px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:10.5px;color:#8C6E76;font-weight:600}
+.board-bar .l{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.board-bar .r{display:flex;align-items:center;gap:10px;white-space:nowrap;flex:none}
+.leg{display:inline-flex;align-items:center;gap:5px}
+.leg i{display:inline-block;width:16px;height:11px;border-radius:4px;border:1.5px solid #5B3B4A;background:#D8F1E6;font-style:normal}
+.leg i.dash{background:#FFF6EC;border-style:dashed;border-color:#B0426B}
+.board-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;margin-top:6px}
+.st{background:#FFFCF7;border:2px solid #5B3B4A;border-radius:22px;box-shadow:0 4px 0 #5B3B4A;padding:11px 12px 8px;display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0;overflow:hidden}
+.st-head{flex:none;display:flex;align-items:center;gap:6px;min-width:0}
+.st-no{font-family:Consolas;font-size:10px;font-weight:800;color:#B0426B;background:#FFE8EF;border:1.5px solid #5B3B4A;border-radius:8px;padding:1px 5px;line-height:1.2;flex:none}
+.st-title{font-family:ZCOOL,sans-serif;font-size:16px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.st-tag{flex:none;display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:9px;border:1.5px solid #5B3B4A;font-size:9px;font-weight:800;white-space:nowrap;background:#FFF3D4}
+.st-tag.mint{background:#BDE8D5}.st-tag.rose{background:#FFD4E1}.st-tag.lilac{background:#E6D9FF}.st-tag.butter{background:#FFE6A7}
+.st-tag.design{border-style:dashed;border-color:#B0426B;color:#9E355D;background:#FFF2F6}
+.st-main{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.st-note{flex:none;font-size:10px;line-height:1.45;color:#6F4F58;font-weight:600;background:#FFF6EC;border:1.5px solid #F0DCCB;border-radius:11px;padding:5px 8px}
+.st-note b{color:#B0426B}
+.st-src{flex:none;font-family:Consolas;font-size:8px;line-height:1.25;color:#B09397;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini{background:#FFF8F0;border:1.5px solid #EAD6C8;border-radius:14px;padding:8px 9px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.mini.fill{flex:1;min-height:0}
+.mini.pink{background:#FFF2F6;border-color:#ECC6D2}
+.mini.mint{background:#F1FAF5;border-color:#B9DDCB}
+.mini.lilac{background:#F7F2FF;border-color:#D9C9F1}
+.mini.butter{background:#FFF9E8;border-color:#E8D3A5}
+.mini.dash{background:#FFFCF7;border:1.5px dashed #D9BFB4}
+.mini-row{display:flex;align-items:center;gap:5px;min-width:0}
+.mini-row.wrap{flex-wrap:wrap;row-gap:3px}
+.mini-row.between{justify-content:space-between}
+.mini-row.top{align-items:flex-start}
+.mini-stack{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.mini-t{font-size:11px;font-weight:800;color:#5B3B4A;line-height:1.3}
+.mini-s{font-size:9.5px;color:#8E6E76;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.mini-s b{color:#5B3B4A}
+.mini-k{font-size:8.5px;color:#A3868C;font-weight:700;white-space:nowrap}
+.mtag{display:inline-flex;align-items:center;gap:3px;height:20px;padding:0 6px;border-radius:8px;border:1.5px solid #5B3B4A;font-size:9px;font-weight:800;line-height:1;white-space:nowrap;flex:none;background:#FFF3D4}
+.mtag.mint{background:#BDE8D5}.mtag.butter{background:#FFE6A7}.mtag.rose{background:#FFD4E1}.mtag.lilac{background:#E6D9FF}.mtag.dim{background:#F4EAE2;border-color:#C3ABA1;color:#8B6F73}.mtag.pink{background:#FFE0EB}.mtag.big{height:24px;font-size:10px;padding:0 8px;border-radius:10px}
+.mtag.dash{border-style:dashed;border-color:#B0426B;color:#9E355D;background:#FFF2F6}
+.mico{width:23px;height:23px;border-radius:8px;border:1.5px solid #5B3B4A;display:inline-flex;align-items:center;justify-content:center;flex:none;background:#FFE6A7}
+.mico.mint{background:#BDE8D5}.mico.pink{background:#FFD4E1}.mico.lilac{background:#E6D9FF}.mico.cream{background:#FFF3D4}.mico.dim{background:#EFE4D9;border-color:#C9B3A8}.mico.rose{background:#FFD4E1}
+.mbtn{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:24px;padding:0 8px;border-radius:9px;border:1.5px solid #5B3B4A;background:#FFFCF7;font-size:9.5px;font-weight:800;color:#5B3B4A;box-shadow:0 2px 0 #5B3B4A;white-space:nowrap;flex:none;line-height:1}
+.mbtn.primary{background:#C34A77;color:#fff}.mbtn.butter{background:#FFE6A7}.mbtn.mint{background:#BDE8D5}.mbtn.rose{background:#FFD4E1}.mbtn.sm{height:21px;font-size:9px;padding:0 6px;border-radius:8px}
+.mbtn.disabled{background:#F3E7DC;color:#9A8284;border-color:#B9A29A;border-style:dashed;box-shadow:0 2px 0 #D9C8BB}
+.mkey{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:25px;padding:0 6px;border:1.5px solid #5B3B4A;border-radius:8px;background:#FFF2C9;font-family:Consolas;font-weight:800;font-size:11px;box-shadow:0 2px 0 #5B3B4A;white-space:nowrap;flex:none;color:#5B3B4A}
+.mkey.sm{height:21px;min-width:23px;font-size:10px;border-radius:7px;box-shadow:0 1.5px 0 #5B3B4A}
+.mkey.err{background:#FFE1DC;color:#9E355D;border-style:dashed;box-shadow:none}
+.mkey.ok{background:#D8F1E6}
+.mkey.dim{background:#F4EAE2;border-color:#C3ABA1;color:#8B6F73;box-shadow:none}
+.mfield{display:flex;align-items:center;gap:5px;height:26px;border:1.5px solid #5B3B4A;border-radius:10px;background:#FFF9F2;padding:0 8px;font-size:10px;color:#A3868C;min-width:0}
+.mfield .val{color:#5B3B4A;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.mfield.err{background:#FFF2F5;border-color:#B95A7A}
+.mempty{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;border:1.5px dashed #DCC5B8;border-radius:12px;background:#FFFAF3;padding:7px}
+.mempty b{font-size:11px;line-height:1.35}
+.mempty span{font-size:9px;color:#96777D;line-height:1.4}
+.mempty.tall{min-height:54px}
+.mtoast{display:flex;align-items:flex-start;gap:5px;background:#FFFCF7;border:1.5px solid #5B3B4A;border-radius:11px;padding:6px 8px;box-shadow:0 2px 0 #E3C3BC;font-size:9.5px;line-height:1.4;font-weight:600;color:#5B3B4A}
+.mtoast.err{background:#FFF2F5;box-shadow:0 2px 0 #E7B7C6}
+.mtoast.ok{background:#F1FAF5;box-shadow:0 2px 0 #B9DDCB}
+.mtoast.warn{background:#FFF6E2;box-shadow:0 2px 0 #D9BF94}
+.mmeter{display:flex;flex-direction:column;gap:2px;background:#FFFCF7;border:1.5px solid #EAD6C8;border-radius:10px;padding:5px 7px;min-width:0;flex:1}
+.mmeter .ml{font-size:8.5px;color:#96777D;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mmeter .mv{font-family:Consolas;font-size:18px;font-weight:800;line-height:1.05;color:#5B3B4A}
+.mmeter .mv small{font-family:"Microsoft YaHei UI";font-size:8px;color:#96777D;font-weight:700;margin-left:2px}
+.mgrid2{display:grid;grid-template-columns:1fr 1fr;gap:5px;min-width:0}
+.mgrid3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;min-width:0}
+.mq{font-size:10px;font-weight:700;line-height:1.4;color:#5B3B4A;padding-left:7px;border-left:2.5px solid #D9A8B5}
+.mth{display:grid;grid-template-columns:1.35fr .95fr .95fr .8fr;gap:5px;align-items:start;min-width:0}
+.mstage{display:flex;flex-direction:column;gap:1px;min-width:0}
+.mstage i{font-style:normal;font-family:Consolas;font-size:8px;color:#B0426B;font-weight:800}
+.mstage b{font-size:9.5px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.mstage span{font-size:8.5px;color:#8E6E76;line-height:1.35;overflow-wrap:anywhere}
+.mnote-line{font-size:9px;color:#96777D;font-weight:600;line-height:1.4}
+.sep{height:1.5px;background:#F0DDD0;border-radius:2px;flex:none}
+.mrow-flow{display:flex;align-items:center;gap:4px;min-width:0}
+.marrow{font-family:Consolas;font-weight:800;color:#C0929A;font-size:12px;flex:none}
+.mtagline{display:flex;align-items:center;gap:4px;min-width:0;flex-wrap:wrap;row-gap:3px}
+
+</style></head><body><div class="app">
+<aside class="side">
+<div class="brand"><span class="brand-icon"><img src="app-icon-64.png" alt=""></span><div><b>舟粥电台</b><small>奶油色直播台</small></div></div>
+<div class="side-label">主播台</div>
+<div class="nav"><span class="nav-ico"><span class="ico" style="width:17px;height:17px;color:#5B3B4A;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M10 2h4v2h-4zM8 4h2v10H8zm2 10h4v2h-4zm4-10h2v10h-2zM4 10h2v6H4zm2 6h2v2H6zm2 2h8v2H8zm8-2h2v2h-2zm2-6h2v6h-2zm-7 10h2v2h-2z"/></svg></span></span><span class="nav-label">总览</span></div>
+<div class="nav"><span class="nav-ico"><span class="ico" style="width:17px;height:17px;color:#5B3B4A;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M4 2h16v2H4zm2 5h2v2H6zm4 0h8v2h-8zm-4 4h2v2H6zm4 0h8v2h-8zm-4 4h2v2H6zm4 0h8v2h-8zm-6 5h16v2H4zM2 4h2v16H2zm18 0h2v16h-2z"/></svg></span></span><span class="nav-label">点歌队列</span><span class="nav-count">4</span></div>
+<div class="nav"><span class="nav-ico"><span class="ico" style="width:17px;height:17px;color:#5B3B4A;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M5 20h3v2H3v-6h2zm16 2h-5v-2h3v-4h2zm-11-2H8v-2h2zm6 0h-2v-2h2zm-2-2h-4v-2h4zm-7-2H5v-3h2zm12 0h-2v-3h2zM5 13H3v-2h2zm16 0h-2v-2h2zM9 9H3v2H1V7h8zm14 2h-2V9h-6V7h8zM11 7H9V3h2zm4 0h-2V3h2zm-2-4h-2V1h2z"/></svg></span></span><span class="nav-label">弹幕事件</span></div>
+<div class="nav"><span class="nav-ico"><span class="ico" style="width:17px;height:17px;color:#5B3B4A;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M8 5h8v2H8zm0 14h8v2H8zM6 7h2v2H6zm0 10h2v2H6zM16 7h2v2h-2zm0 10h2v2h-2zM4 9h2v8H4zm14 0h2v8h-2zM4 2h2v2H4zm0 17h2v2H4zm14 0h2v2h-2zm0-17h2v2h-2zM2 4h2v2H2zm18 0h2v2h-2zm-9 5h2v4h-2zm2 4h2v2h-2z"/></svg></span></span><span class="nav-label">直播管理</span></div>
+<div class="nav active"><span class="nav-ico nav-ico-active"><span class="ico" style="width:17px;height:17px;color:#5B3B4A;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M5 20h3v2H3v-6h2zm16 2h-5v-2h3v-4h2zm-11-2H8v-2h2zm6 0h-2v-2h2zm-2-2h-4v-2h4zm-7-2H5v-3h2zm12 0h-2v-3h2zM5 13H3v-2h2zm16 0h-2v-2h2zM9 9H3v2H1V7h8zm14 2h-2V9h-6V7h8zM11 7H9V3h2zm4 0h-2V3h2zm-2-4h-2V1h2z"/></svg></span></span><span class="nav-label">点歌统计</span></div>
+<div class="side-label">配置</div>
+<div class="nav"><span class="nav-ico"><span class="ico" style="width:17px;height:17px;color:#5B3B4A;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="#5B3B4A"><path d="M4 2h16v2H4zm0 18h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zm-4 8h2v2h-2zm-2 2h2v2h-2zm4 0h2v2h-2zm-8 0h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2z"/><path d="M20 16h2v2h-2zM8 16h2v2H8zm-2 2h2v2H6zM8 6h2v2H8zM6 8h2v2H6zm2 2h2v2H8zm2-2h2v2h-2z"/></g></svg></span></span><span class="nav-label">叠层编辑</span></div>
+<div class="nav"><span class="nav-ico"><span class="ico" style="width:17px;height:17px;color:#5B3B4A;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M4 6h7v2H4zm0 10h7v2H4zM2 8h2v8H2zm18-2h-7v2h7zm0 10h-7v2h7zm2-8h-2v8h2zM7 11h10v2H7z"/></svg></span></span><span class="nav-label">直播设置</span></div>
+<div class="nav"><span class="nav-ico"><span class="ico" style="width:17px;height:17px;color:#5B3B4A;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M16 2h4v2h-4zm2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2H8zm-2 2h2v2H6zm-2 2h2v2H4zm-2-2h2v4H2zm2-2h2v2H4zm2-2h2v2H6zm2-2h2v2H8zm2-2h2v2h-2zm2-2h2v2h-2zm2-2h2v2h-2zm0 2h2v2h-2zm2-2h2v2h-2zm0 8h2v2h-2zm0 8h2v2h-2zm-4-4h2v2h-2zm8 0h2v2h-2zm-6-2h2v2h-2zm4 0h2v2h-2zm0 4h2v2h-2zm-4 0h2v2h-2zM4 2h2v2H4zM2 4h2v2H2zm2 2h2v2H4zm2-2h2v2H6zm14 6h2v2h-2zM8 20h2v2H8z"/></svg></span></span><span class="nav-label">点歌规则</span></div>
+<div class="nav"><span class="nav-ico"><span class="ico" style="width:17px;height:17px;color:#5B3B4A;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="#5B3B4A"><path d="M4 14h2v6H4zm6 0h2v6h-2zm-4-2h4v2H6zm0 8h4v2H6zm-4-4h2v2H2zm20-8h-4V6h4z"/><path d="M10 16h12v2H10zm4-8H2V6h12zm6-4v2h-2V4zm0 6V8h-2v2zm-6-8h4v2h-4zm0 10h4v-2h-4zm-2-8h2v2h-2zm0 6h2V8h-2z"/></g></svg></span></span><span class="nav-label">快捷键</span></div>
+<div class="nav"><span class="nav-ico"><span class="ico" style="width:17px;height:17px;color:#5B3B4A;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M4 12h4v2H4zm-2 2h2v4H2zm2 4h4v2H4zM8 6h2v12H8zm10 0h2v12h-2zm-6 8h2v4h-2zm2-2h4v2h-4zm0 6h4v2h-4zM10 4h8v2h-8z"/></svg></span></span><span class="nav-label">本地曲库</span><span class="nav-count">8</span></div>
+<div class="nav"><span class="nav-ico"><span class="ico" style="width:17px;height:17px;color:#5B3B4A;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M13 22h-2v-2h2zm-2-2H9v-2h2zm4 0h-2v-2h2zm-6-2H7v-2h2zm8 0h-2v-2h2zM7 16H5v-2h2zm12 0h-2v-2h2zM5 14H3v-2h2zm16 0h-2v-2h2zM3 12H1V6h2zm20 0h-2V6h2zM13 8h-2V6h2zM5 6H3V4h2zm6 0H9V4h2zm4 0h-2V4h2zm6 0h-2V4h2zM9 4H5V2h4zm10 0h-4V2h4z"/></svg></span></span><span class="nav-label">关于与更新</span></div>
+<div class="side-spacer"></div>
+<div class="mascot-tip"><img src="app-icon-64.png" alt=""><div><b>今日也要闪闪发光</b><span>一首一首，慢慢唱。</span></div></div>
+<div class="version">v0.1.5 · 未签名</div>
+</aside>
+<main class="main"><div class="topbar"><div class="page-title">点歌统计 · 状态板<span class="title-spark"><span class="ico" style="width:20px;height:20px;color:#FFB4C9;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#FFB4C9" d="M5 20h3v2H3v-6h2zm16 2h-5v-2h3v-4h2zm-11-2H8v-2h2zm6 0h-2v-2h2zm-2-2h-4v-2h4zm-7-2H5v-3h2zm12 0h-2v-3h2zM5 13H3v-2h2zm16 0h-2v-2h2zM9 9H3v2H1V7h8zm14 2h-2V9h-6V7h8zM11 7H9V3h2zm4 0h-2V3h2zm-2-4h-2V1h2z"/></svg></span></span></div><span class="session">v0.1.5 口径 · 8 个状态格 · 空 / 零分母 / 口径 / 错误</span><span class="top-spacer"></span><span class="status-pill lilac"><span class="ico" style="width:15px;height:15px;color:#5B3B4A;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M8 5h8v2H8zm0 14h8v2H8zM6 7h2v2H6zm0 10h2v2H6zM16 7h2v2h-2zm0 10h2v2h-2zM4 9h2v8H4zm14 0h2v8h-2zM4 2h2v2H4zm0 17h2v2H4zm14 0h2v2h-2zm0-17h2v2h-2zM2 4h2v2H2zm18 0h2v2h-2zm-9 5h2v4h-2zm2 4h2v2h-2z"/></svg></span> 口径沿用，不改版</span></div><div class="board-bar"><span class="l"><span class="ico" style="width:13px;height:13px;color:#96777D;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#96777D" d="M4 12h4v2H4zm-2 2h2v4H2zm2 4h4v2H4zM8 6h2v12H8zm10 0h2v12h-2zm-6 8h2v4h-2zm2-2h4v2h-4zm0 6h4v2h-4zM10 4h8v2h-8z"/></svg></span> 主态见 <b>page-stats.html</b> · 手动加歌计已唱、不计点歌请求 · 终态完成率分母为 0 时显示「—」</span><span class="r"><span class="leg"><i></i>参考 v0.1.5 已实现</span><span class="leg"><i class="dash"></i>设计目标 / 待接入</span></span></div><div class="board-grid"><div class="st"><div class="st-head"><span class="st-no">01</span><span class="st-title">本周暂无点歌记录</span><span class="st-tag mint">空态</span></div><div class="st-main"><div class="mini"><div class="mini-row between"><span class="mini-s">统计范围</span><span class="mtag mint">本周 · 12-28 ~ 01-04</span></div><div class="mini-s">本周窗口：2026-12-28 00:00 ~ 2027-01-04 00:00</div></div><div class="mini fill"><div class="mini-row between"><span class="mini-t">热门歌曲排行</span><span class="mtag dim">本周歌曲</span></div><div class="mempty"><b>本周暂无点歌记录</b><span>本周窗口只跟随周指标与周排行，不放在本场复盘头上</span></div></div></div><div class="st-note"><b>本周为空不改写累计。</b>周范围标签只用于周指标 / 周排行；空态给原因，不显示伪数据。</div><div class="st-src">ui.rs 1753–1756 · ui.rs tab 10</div></div>
+<div class="st"><div class="st-head"><span class="st-no">02</span><span class="st-title">累计歌曲为空</span><span class="st-tag butter">空态</span></div><div class="st-main"><div class="mini"><div class="mini-row between"><span class="mini-s">统计范围</span><span class="mtag butter">跨场累计 · 已选</span></div><div class="mini-s">累计统计与本周窗口分开；范围标签不混用</div></div><div class="mini fill"><div class="mini-row between"><span class="mini-t">热门歌曲排行</span><span class="mtag dim">累计歌曲</span></div><div class="mempty"><b>暂无点歌记录</b><span>累计歌曲为空，直接说明「暂无点歌记录」</span></div></div></div><div class="st-note"><b>累计为空与本周为空文案不同。</b>没有数据时不显示 0 次占位；进入别的范围由用户主动切换。</div><div class="st-src">ui.rs 1753–1756</div></div>
+<div class="st"><div class="st-head"><span class="st-no">03</span><span class="st-title">观众榜为空</span><span class="st-tag lilac">空态</span></div><div class="st-main"><div class="mini fill"><div class="mini-row between"><span class="mini-t">观众点歌排行</span><span class="mtag lilac">累计观众</span></div><div class="mempty"><b>暂无观众点歌记录</b><span>已拒绝仍算点过；空昵称不计观众榜，但计入全局请求数</span></div></div><div class="mini-row"><span class="mtag dim">0 人</span><span class="mini-s">空昵称请求不伪造观众条目</span></div></div><div class="st-note"><b>观众榜空 ≠ 全部无点歌。</b>空昵称、已拒绝的处理单独说明，不把观众榜与全局请求数混为一谈。</div><div class="st-src">stats.rs 420–435 · 观众排行</div></div>
+<div class="st"><div class="st-head"><span class="st-no">04</span><span class="st-title">本场无终态</span><span class="st-tag rose">零分母</span></div><div class="st-main"><div class="mini"><div class="mini-row between"><span class="mini-t">本场复盘</span><span class="mtag dim">S-20270102-0318</span></div><div class="mgrid3"><div class="mmeter"><span class="ml">总请求</span><span class="mv">3</span></div><div class="mmeter"><span class="ml">未结束</span><span class="mv">3</span></div><div class="mmeter"><span class="ml">已完成</span><span class="mv">0</span></div><div class="mmeter"><span class="ml">拒绝</span><span class="mv">0</span></div><div class="mmeter"><span class="ml">失败</span><span class="mv">0</span></div><div class="mmeter"><span class="ml">跳过</span><span class="mv">—</span></div></div></div><div class="mini-row between"><span class="mini-t">终态完成率</span><span class="mtag big rose" style="font-family:Consolas;font-size:15px">—</span><span class="mini-s">0 ÷ 0 · 分母为 0</span></div></div><div class="st-note"><b>分母为 0 不显示 0%。</b>跳过无数据用「—」；只有真实数据才显示 0，失败数也不虚构。</div><div class="st-src">console.rs 1044–1075 · ui.rs 156</div></div>
+<div class="st"><div class="st-head"><span class="st-no">05</span><span class="st-title">统计读取失败</span><span class="st-tag design">设计目标 · 待接入</span></div><div class="st-main"><div class="mini pink"><div class="mtoast err"><span class="ico" style="width:13px;height:13px;color:#B0426B;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#B0426B" d="M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z"/></svg></span><span><b>统计读取失败</b><br>原因：后端返回的错误文案（示例占位，不是真实诊断数据）</span></div><div class="mtoast warn"><span class="ico" style="width:13px;height:13px;color:#8A5A12;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#8A5A12" d="M8 5h8v2H8zm0 14h8v2H8zM6 7h2v2H6zm0 10h2v2H6zM16 7h2v2h-2zm0 10h2v2h-2zM4 9h2v8H4zm14 0h2v8h-2zM4 2h2v2H4zm0 17h2v2H4zm14 0h2v2h-2zm0-17h2v2h-2zM2 4h2v2H2zm18 0h2v2h-2zm-9 5h2v4h-2zm2 4h2v2h-2z"/></svg></span><span><b>当前显示 03:48 的上次有效数据</b><br>未更新到 03:56；不清零成静态 0</span></div><div class="mini-row"><span class="mbtn sm butter">重试读取</span><span class="mbtn sm">保留上次数据</span></div></div><div class="mini-row"><span class="mtag dash">设计目标 · 待接入</span><span class="mini-s">需新增统计错误回传；接入前不显示假错误</span></div></div><div class="st-note"><b>保留上次有效数据并明确「未更新」。</b>当前参考快照无统计错误通道，本格仅作 B2 设计目标。</div><div class="st-src">待接入 bridge · 不伪造失败或加载态</div></div>
+<div class="st"><div class="st-head"><span class="st-no">06</span><span class="st-title">挂起 / 恢复 / 清空口径</span><span class="st-tag lilac">口径</span></div><div class="st-main"><div class="mini lilac"><div class="mini-row wrap"><span class="mtag lilac">待唱 3</span><span class="mtag lilac">已挂起 2</span><span class="mtag butter">待审核 2</span></div><div class="mini-s">挂起 1 → <b>已挂起 3</b> / 待唱 2；不计点歌请求</div><div class="mini-s">恢复 1 → <b>待唱 3</b> / 已挂起 2；排到队尾，不新增请求</div><div class="mini-s">清空 → 待唱 0 / 挂起 0 / <b>待审核 2 保留</b></div></div></div><div class="st-note"><b>挂起不计待唱、不计已完成。</b>清空同时清待唱与挂起，保留待审核；队列与统计对得上。</div><div class="st-src">reducer queue_suspend / queue_resume / queue_clear</div></div>
+<div class="st"><div class="st-head"><span class="st-no">07</span><span class="st-title">旧完成 / 跳过 / 失败</span><span class="st-tag butter">追溯</span></div><div class="st-main"><div class="mini"><div class="mini-row"><span class="mico butter"><span class="ico" style="width:13px;height:13px;color:#5B3B4A;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M8 5h8v2H8zm0 14h8v2H8zM6 7h2v2H6zm0 10h2v2H6zM16 7h2v2h-2zm0 10h2v2h-2zM4 9h2v8H4zm14 0h2v8h-2zM4 2h2v2H4zm0 17h2v2H4zm14 0h2v2h-2zm0-17h2v2h-2zM2 4h2v2H2zm18 0h2v2h-2zm-9 5h2v4h-2zm2 4h2v2h-2z"/></svg></span></span><div class="mini-stack"><span class="mini-t">旧完成 / 跳过事件</span><span class="mini-s">宿主按 seq / 撤销隔离；错位的 song_finish、song_skip 不计入</span></div></div><div class="mini-s">统计与工作流按当前有效事件重放</div></div><div class="mini pink"><div class="mini-row between"><span class="mini-s">失败按原因区分</span><span class="mtag rose">拒绝 / 移除 / 清空</span></div><div class="mini-s">不一律称「技术失败」；拒绝计入终态分母</div></div><div class="mini-row"><span class="mtag mint">已完成</span><span class="mtag rose">失败</span><span class="mtag dim">跳过 —</span></div></div><div class="st-note"><b>统计不被旧事件重复计数。</b>终态完成率只使用终态请求；失败 / 跳过保持真实分类。</div><div class="st-src">stats.rs tests 1100–1144 · console.rs 1049–1068</div></div>
+<div class="st"><div class="st-head"><span class="st-no">08</span><span class="st-title">手动加歌 / 空昵称</span><span class="st-tag mint">口径</span></div><div class="st-main"><div class="mini mint"><div class="mini-row between"><span class="mini-t">手动加歌</span><span class="mtag mint">已唱 +1</span></div><div class="mini-s">点歌请求 <b>+0</b> · 已唱 <b>+1</b> · 不入完成率</div></div><div class="mini"><div class="mini-row between"><span class="mini-t">空昵称点歌</span><span class="mtag butter">请求 +1</span></div><div class="mini-s">全局请求 <b>+1</b> · 观众榜 <b>+0</b> · 不计入观众排行</div></div><div class="mini pink"><div class="mini-row between"><span class="mini-t">已拒绝点歌</span><span class="mtag rose">仍算点过</span></div><div class="mini-s">请求 <b>+1</b> · 已拒绝仍计请求；计入终态分母</div></div></div><div class="st-note"><b>口径不改版。</b>只有真实数据才显示 0；排行歌名可复制完整标题，已唱不重复计入；长排行在卡片内纵向滚动，不把窄窗撑出横向溢出。</div><div class="st-src">stats.rs 907–998 · feature-map §4.5</div></div></div></main></div></body></html>

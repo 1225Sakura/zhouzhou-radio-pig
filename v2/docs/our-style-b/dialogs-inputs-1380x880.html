@@ -1,31 +1,136 @@
-<!doctype html><html><head><meta charset="utf-8"><title>舟粥电台 · 输入与表单弹窗</title><style>
+<!doctype html><html><head><meta charset="utf-8"><title>舟粥电台 · 输入与表单弹窗 · v0.1.5</title><style>
 @font-face{font-family:ZCOOL;src:url(ZCOOLKuaiLe-Regular.ttf)}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#FFF6EC;color:#5B3B4A;font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;overflow:hidden}
-.board{width:100vw;height:100vh;padding:20px 24px;background:radial-gradient(#ffffff90 1.2px,transparent 1.2px) 0 0/22px 22px,#FFF6EC;display:flex;flex-direction:column;gap:14px}.hd{height:62px;flex:none;display:flex;align-items:center;gap:12px}.hd h1{margin:0;font-family:ZCOOL;font-size:32px;font-weight:400;line-height:1}.hd .sub{font-size:12px;color:#9A7880;font-weight:600;margin-top:7px}.spacer{flex:1}.pill{height:34px;display:inline-flex;align-items:center;padding:0 14px;border:2px solid #5B3B4A;border-radius:18px;background:#FFE6A7;font-weight:800;font-size:12px;box-shadow:0 3px 0 #5B3B4A}
-.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:16px}.card{min-width:0;min-height:0;background:#FFFCF7;border:2px solid #5B3B4A;border-radius:26px;box-shadow:0 5px 0 #5B3B4A;padding:15px 18px 14px;display:flex;flex-direction:column;overflow:hidden}.ctop{display:flex;align-items:center;gap:10px;flex:none}.sticker{width:40px;height:40px;border:2px solid #5B3B4A;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 3px 0 #5B3B4A}.sticker.butter{background:#FFE6A7}.sticker.pink{background:#FFB4C9}.sticker.mint{background:#BDE8D5}.sticker .ico{width:18px;height:18px}.ctitle{font-family:ZCOOL;font-size:22px;font-weight:400;line-height:1}.badge{margin-left:auto;font-size:10px;font-weight:800;border:1.5px solid #5B3B4A;border-radius:12px;padding:3px 9px;background:#FFF3D8;white-space:nowrap}.badge.mint{background:#DDF3E9}.badge.pink{background:#FFE4ED;color:#9E355D}
-.formrow{display:flex;gap:8px 10px;margin-top:7px;flex:none}.formrow .f{flex:1;min-width:0}.ctx{margin-top:9px;font-size:11px;line-height:1.55;color:#7B5A63;flex:none}.form{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:10px;flex:none}.f{min-width:0}.f.full{grid-column:1/-1}.f label{display:block;font-size:10px;font-weight:700;margin-bottom:3px;color:#76545D}.field{height:29px;border:1.5px solid #5B3B4A;border-radius:12px;background:#FFF9F2;display:flex;align-items:center;padding:0 9px;font-size:11px;color:#7D5B65;overflow:hidden;white-space:nowrap}.field.placeholder{color:#AD8B90}.field .tag{display:inline-flex;height:20px;align-items:center;border:1px solid #E4BE9E;background:#FFF0D9;border-radius:8px;padding:0 6px;margin-right:4px;font-size:10px;color:#8A5A4D}.field.textarea{height:108px;align-items:flex-start;padding-top:7px}.toggle{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;margin-top:2px}.switch{width:35px;height:20px;border:1.5px solid #5B3B4A;border-radius:12px;background:#C34A77;position:relative;flex:none}.switch:after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;background:#FFFCF7;right:2px;top:2px}.hintrow{font-size:10px;color:#9A7C82;margin-top:6px;flex:none}.actions{margin-top:auto;padding-top:10px;display:flex;align-items:center;gap:8px;flex:none}.actions .grow{flex:1}.btn{height:33px;padding:0 13px;border-radius:15px;border:2px solid #5B3B4A;background:#FFFCF7;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px;box-shadow:0 3px 0 #5B3B4A;color:#5B3B4A;white-space:nowrap}.btn.primary{background:#C34A77;color:#fff}.btn.danger{background:#9E355D;color:#fff}.btn.soft{background:#FFE6A7}.btn.primary svg path,.btn.danger svg path{fill:#fff}.note{display:flex;gap:8px;align-items:flex-start;border:1.5px solid #E6CDBB;background:#FFF8EF;border-radius:14px;padding:8px 10px;font-size:10px;line-height:1.5;color:#76545D;margin-top:9px;flex:none}.note .ico{width:15px;height:15px;color:#C34A77;flex:none;margin-top:1px}.queuebox{display:flex;gap:10px;align-items:center;border:1.5px dashed #D9B9A7;background:#FFF4E9;border-radius:15px;padding:9px 11px;margin-top:10px;flex:none}.queuebox .num{font-family:Consolas;font-size:11px;color:#AD8A8F;font-weight:700}.queuebox b{font-size:13px}.queuebox small{display:block;font-size:10px;color:#94787B;margin-top:2px}.queuebox .arrow{font-family:Consolas;color:#C34A77;font-size:13px}.textarea-samples{font-family:Consolas;font-size:11px;line-height:1.9}.preview{display:inline-flex;gap:6px;align-items:center;font-size:10px;color:#677A6C;font-weight:600;background:#DDF3E9;border:1px solid #92C7AF;border-radius:10px;padding:3px 8px;margin-top:7px;align-self:flex-start}.mini{display:flex;gap:6px;align-items:center;font-size:10px;color:#94787B}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.chip{font-size:10px;border:1.5px solid #5B3B4A;border-radius:10px;background:#FFF1D3;padding:2px 8px}.chip.on{background:#FFB4C9}.ico{display:inline-flex;align-items:center;justify-content:center;flex:none}.ico svg{width:100%;height:100%;display:block}
+.board{width:100vw;height:100vh;padding:18px 24px;background:radial-gradient(#ffffff90 1.2px,transparent 1.2px) 0 0/22px 22px,#FFF6EC;display:flex;flex-direction:column;gap:12px}
+.hd{height:58px;flex:none;display:flex;align-items:center;gap:12px}
+.hd h1{margin:0;font-family:ZCOOL;font-size:31px;font-weight:400;line-height:1;white-space:nowrap}
+.hd .sub{font-size:11.5px;color:#9A7880;font-weight:600;margin-top:7px;white-space:nowrap}
+.spacer{flex:1}
+.pill{height:32px;display:inline-flex;align-items:center;padding:0 14px;border:2px solid #5B3B4A;border-radius:17px;background:#FFE6A7;font-weight:800;font-size:11.5px;box-shadow:0 3px 0 #5B3B4A;white-space:nowrap}
+.ver{display:inline-flex;align-items:center;height:22px;margin-left:8px;padding:0 9px;border:1.5px solid #5B3B4A;border-radius:11px;background:#FFF3D8;font-family:Consolas;font-size:11px;font-weight:800;vertical-align:middle}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:14px}
+.card{min-width:0;min-height:0;background:#FFFCF7;border:2px solid #5B3B4A;border-radius:25px;box-shadow:0 5px 0 #5B3B4A;padding:14px 17px 13px;display:flex;flex-direction:column;overflow:hidden}
+.card.span2{grid-column:span 2}
+.ctop{display:flex;align-items:center;gap:8px;flex:none;min-width:0}
+.sticker{width:38px;height:38px;border:2px solid #5B3B4A;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 3px 0 #5B3B4A}
+.sticker.butter{background:#FFE6A7}.sticker.pink{background:#FFB4C9}.sticker.mint{background:#BDE8D5}
+.ctitle{font-family:ZCOOL;font-size:21px;font-weight:400;line-height:1;white-space:nowrap}
+.badge{margin-left:auto;font-size:9.5px;font-weight:800;border:1.5px solid #5B3B4A;border-radius:12px;padding:3px 8px;background:#FFF3D8;white-space:nowrap;line-height:1.15}
+.badge.mint{background:#DDF3E9}.badge.pink{background:#FFE4ED;color:#9E355D}.badge.plain{background:#FFF7EF;color:#7B5A63}
+.count{font-family:Consolas;font-size:10px;font-weight:800;color:#7B5A63;white-space:nowrap;border:1.5px solid #E5D0C3;border-radius:9px;padding:2px 6px;background:#FFF7EF;line-height:1.2}
+.count.red{color:#B23A5C;border-color:#E2A9BA;background:#FFE8EF}
+.count.inhead{margin-left:2px}
+.formrow{display:flex;gap:8px 10px;margin-top:7px;flex:none}
+.formrow .f{flex:1;min-width:0}
+.f{min-width:0}.f label{display:block;font-size:10px;font-weight:700;margin-bottom:3px;color:#76545D}
+.lblrow{display:flex;align-items:center;gap:5px;margin-bottom:3px;min-height:19px}
+.lblrow label{display:block;font-size:10px;font-weight:700;color:#76545D;margin:0;white-space:nowrap}
+.lblrow .count{margin-left:auto}
+.lbltag{height:19px;display:inline-flex;align-items:center;border:1.5px solid #5B3B4A;border-radius:8px;padding:0 6px;font-size:9px;font-weight:800;white-space:nowrap;line-height:1}
+.lbltag.rose{background:#FFE1DC;color:#9E355D}.lbltag.mint{background:#DDF3E9;color:#2F6E58}
+.field{height:28px;border:1.5px solid #5B3B4A;border-radius:12px;background:#FFF9F2;display:flex;align-items:center;padding:0 9px;font-size:11px;color:#7D5B65;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+.field.placeholder{color:#AD8B90}
+.field.invalid{border-color:#B23A5C;background:#FFF4F7;box-shadow:0 0 0 2px #FFDCE7;color:#8E3453}
+.field .tag{display:inline-flex;height:19px;align-items:center;border:1px solid #E4BE9E;background:#FFF0D9;border-radius:8px;padding:0 6px;margin-right:4px;font-size:9.5px;color:#8A5A4D;flex:none}
+.field.textarea{height:116px;align-items:flex-start;display:block;padding:7px 9px;white-space:normal;overflow:hidden;font-family:Consolas;font-size:10px;line-height:1.85;color:#5B3B4A}
+.field.textarea.empty{display:flex;align-items:flex-start;color:#AD8B90;font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;font-size:11px;line-height:1.6}
+.hl{background:#FFE0E9;border-radius:4px;padding:0 2px;color:#9E355D;font-weight:700}
+.toggle{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;margin-top:2px;white-space:nowrap}
+.switch{width:34px;height:20px;border:1.5px solid #5B3B4A;border-radius:12px;background:#C34A77;position:relative;flex:none}
+.switch:after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;background:#FFFCF7;right:2px;top:2px}
+.switch.off{background:#E9DAD0}.switch.off:after{left:2px;right:auto}
+.hintrow{font-size:9.5px;line-height:1.45;color:#9A7C82;margin-top:6px;flex:none}
+.hintrow.red{color:#9E355D;font-weight:600}.hintrow b{color:#6C4B54}
+.actions{margin-top:auto;padding-top:8px;display:flex;align-items:center;gap:8px;flex:none}
+.actions .grow{flex:1}
+.btn{height:32px;padding:0 13px;border-radius:14px;border:2px solid #5B3B4A;background:#FFFCF7;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:5px;box-shadow:0 3px 0 #5B3B4A;color:#5B3B4A;white-space:nowrap;line-height:1;flex:none}
+.btn.primary{background:#C34A77;color:#fff}
+.btn.danger{background:#9E355D;color:#fff}
+.btn.disabled{background:#E9DAD0;color:#987D84;border-color:#8F6E78;box-shadow:0 3px 0 #C9B2B8}
+.btn.primary.disabled{background:#E3B6C5;color:#FFF9FB;border-color:#A97588;box-shadow:0 3px 0 #CFB1BB}
+.ctx{margin-top:7px;font-size:10.5px;line-height:1.5;color:#7B5A63;flex:none}
+.form{display:grid;grid-template-columns:1fr;gap:8px 10px;margin-top:8px;flex:none}
+.note{display:flex;gap:7px;align-items:flex-start;border:1.5px solid #E6CDBB;background:#FFF8EF;border-radius:13px;padding:7px 9px;font-size:9.5px;line-height:1.45;color:#76545D;margin-top:7px;flex:none}
+.errbar{display:flex;gap:6px;align-items:flex-start;background:#FFE8EF;border:1.5px solid #D98BA5;border-radius:12px;padding:6px 8px;font-size:9.8px;line-height:1.4;color:#9E355D;font-weight:700;margin-top:7px;flex:none}
+.sample{display:flex;gap:6px;align-items:center;background:#E5F5EC;border:1.5px solid #9FCBB7;border-radius:11px;padding:5px 8px;font-size:9.5px;line-height:1.35;color:#3F6E5C;font-weight:600;margin-top:7px;flex:none}
+.queuebox{display:flex;gap:7px;align-items:center;border:1.5px dashed #D9B9A7;background:#FFF4E9;border-radius:13px;padding:7px 8px;margin-top:8px;flex:none;min-width:0}
+.queuebox .num{font-family:Consolas;font-size:10px;color:#AD8A8F;font-weight:700;flex:none}
+.queuebox .qb{min-width:0;flex:1}
+.queuebox b{display:block;font-size:11.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.queuebox small{display:block;font-size:9px;color:#94787B;margin-top:1px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.queuebox .arrow{font-family:Consolas;color:#C34A77;font-size:12px;flex:none}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.chip{font-size:9.5px;border:1.5px solid #5B3B4A;border-radius:10px;background:#FFF1D3;padding:2px 7px;white-space:nowrap;line-height:1.25}
+.chip.on{background:#FFB4C9}
+.qs{display:flex;align-items:center;gap:6px;flex:none;min-width:0}
+.qs b{font-size:10.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qs small{font-size:8.8px;color:#94787B;line-height:1.3;white-space:nowrap}
+.ico{display:inline-flex;align-items:center;justify-content:center;flex:none}.ico svg{width:100%;height:100%;display:block}
+.mini{display:flex;gap:6px;align-items:center;font-size:9.5px;color:#94787B;flex:none;white-space:nowrap}
 </style></head><body><div class="board">
-<header class="hd"><div><h1>输入与表单弹窗</h1><div class="sub">Style B · 本地曲库编辑、批量导入、队列改名与曲目删除</div></div><div class="spacer"></div><div class="pill">规范板 · 1380 × 880</div></header>
+<header class="hd"><div><h1>输入与表单弹窗<span class="ver">v0.1.5</span></h1><div class="sub">Style B · 歌名 ≤20 字计数与超限禁用 · 旧长标题例外 · 批量导入第 N 首错误 · 保留原字段与弹窗结构</div></div><div class="spacer"></div><div class="pill">规范板 · v0.1.5 · 1380 × 880</div></header>
 <div class="grid">
-<!-- add / edit song -->
-<div class="card"><div class="ctop"><span class="sticker butter"><span class="ico"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M16 2h4v2h-4zm2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2H8zm-2 2h2v2H6zm-2 2h2v2H4zm-2-2h2v4H2zm2-2h2v2H4zm2-2h2v2H6zm2-2h2v2H8zm2-2h2v2h-2zm2-2h2v2h-2zm2-2h2v2h-2zm0 2h2v2h-2zm2-2h2v2h-2zm0 8h2v2h-2zm0 8h2v2h-2zm-4-4h2v2h-2zm8 0h2v2h-2zm-6-2h2v2h-2zm4 0h2v2h-2zm0 4h2v2h-2zm-4 0h2v2h-2zM4 2h2v2H4zM2 4h2v2H2zm2 2h2v2H4zm2-2h2v2H6zm14 6h2v2h-2zM8 20h2v2H8z"/></svg></span></span><div class="ctitle">编辑曲目</div><span class="badge">本地曲库</span></div><div class="formrow"><div class="f" style="flex:1.25"><label>歌名 *</label><div class="field">晴天</div></div><div class="f"><label>歌手</label><div class="field">周杰伦</div></div><div class="f" style="flex:.7"><label>时长</label><div class="field">04:29</div></div></div>
+<!-- add song: title over limit -->
+<div class="card span2">
+<div class="ctop"><span class="sticker butter"><span class="ico" style="width:18px;height:18px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M16 2h4v2h-4zm2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2H8zm-2 2h2v2H6zm-2 2h2v2H4zm-2-2h2v4H2zm2-2h2v2H4zm2-2h2v2H6zm2-2h2v2H8zm2-2h2v2h-2zm2-2h2v2h-2zm2-2h2v2h-2zm0 2h2v2h-2zm2-2h2v2h-2zm0 8h2v2h-2zm0 8h2v2h-2zm-4-4h2v2h-2zm8 0h2v2h-2zm-6-2h2v2h-2zm4 0h2v2h-2zm0 4h2v2h-2zm-4 0h2v2h-2zM4 2h2v2H4zM2 4h2v2H2zm2 2h2v2H4zm2-2h2v2H6zm14 6h2v2h-2zM8 20h2v2H8z"/></svg></span></span><div class="ctitle">新增曲目</div><span class="badge pink">歌名超限 · 保存禁用</span></div>
+<div class="formrow">
+<div class="f" style="flex:1.45"><div class="lblrow"><label>歌名 *</label><span class="lbltag rose">新提交</span><span class="count red">21 / 20 字</span></div><div class="field invalid">晚风吹过旧巷口我们慢慢走回家吧再看一眼星星</div></div>
+<div class="f"><label>歌手</label><div class="field">周杰伦</div></div><div class="f" style="flex:.62"><label>时长</label><div class="field">04:55</div></div>
+</div>
 <div class="formrow"><div class="f" style="flex:1.45"><label>语言 / 风格标签</label><div class="field"><span class="tag">华语</span><span class="tag">流行</span><span class="tag">回忆</span></div></div><div class="f"><label>点歌别名</label><div class="field placeholder">多个别名用逗号分隔</div></div></div>
 <div class="formrow"><div class="f"><label>作词</label><div class="field">周杰伦</div></div><div class="f"><label>作曲</label><div class="field">周杰伦</div></div></div>
 <div class="formrow" style="align-items:end"><div class="f" style="flex:1.5"><label>演唱提示词</label><div class="field placeholder">如：副歌要稳，结尾轻一点</div></div><div class="f" style="flex:.7"><div class="toggle"><span class="switch"></span>允许进入盲盒池</div></div></div>
-<div class="hintrow">曲库页另提供批量导入；添加和修改都使用同一套弹窗样式。</div>
-<div class="actions"><span class="mini"><span class="ico" style="width:14px;height:14px;color:#8C6C73"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 7h2v6H9zm4 0h2v6h-2zM5 20h3v2H3v-6h2zm16 2h-5v-2h3v-4h2zM9 17h2v2H9zm4 0h2v2h-2z"/></svg></span>必填项标 *</span><span class="grow"></span><button class="btn">取消</button><button class="btn primary">保存曲目</button></div></div>
-<!-- bulk import -->
-<div class="card"><div class="ctop"><span class="sticker mint"><span class="ico"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 2h16v2H4zm2 5h2v2H6zm4 0h8v2h-8zm-4 4h2v2H6zm4 0h8v2h-8zm-4 4h2v2H6zm4 0h8v2h-8zm-6 5h16v2H4zM2 4h2v16H2zm18 0h2v16h-2z"/></svg></span></span><div class="ctitle">批量导入</div><span class="badge mint">每行一首</span></div><div class="ctx">每行一首，格式为 <b>歌名|标签1,标签2</b>。</div>
-<div class="form" style="grid-template-columns:1fr"><div class="f"><div class="field textarea" style="align-items:flex-start;display:block"><div class="textarea-samples">晴天|流行,中文<br>青花瓷|国风,中文<br>夜曲|流行,回忆<br><span style="color:#B79B9F">路过的风|独立</span></div></div></div></div>
-<span class="preview"><span class="ico" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M10 18H8v-2h2zm-2-2H6v-2h2zm4-2v2h-2v-2zm-6 0H4v-2h2zm8 0h-2v-2h2zm2-2h-2v-2h2zm2-2h-2V8h2zm2-2h-2V6h2z"/></svg></span>已识别 4 首 · 空行自动忽略</span>
-<div class="actions"><span class="mini">文本只用于生成曲目，不会上传</span><span class="grow"></span><button class="btn">取消</button><button class="btn primary">导入文本</button></div></div>
-<!-- rename queue item -->
-<div class="card"><div class="ctop"><span class="sticker pink"><span class="ico"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M16 2h4v2h-4zm2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2H8zm-2 2h2v2H6zm-2 2h2v2H4zm-2-2h2v4H2zm2-2h2v2H4zm2-2h2v2H6zm2-2h2v2H8zm2-2h2v2h-2zm2-2h2v2h-2zm2-2h2v2h-2zm0 2h2v2h-2zm2-2h2v2h-2zm0 8h2v2h-2zm0 8h2v2h-2zm-4-4h2v2h-2zm8 0h2v2h-2zm-6-2h2v2h-2zm4 0h2v2h-2zm0 4h2v2h-2zm-4 0h2v2h-2zM4 2h2v2H4zM2 4h2v2H2zm2 2h2v2H4zm2-2h2v2H6zm14 6h2v2h-2zM8 20h2v2H8z"/></svg></span></span><div class="ctitle">修改歌曲名</div><span class="badge pink">队列内</span></div><div class="queuebox"><span class="num">01</span><div><b>晴天</b><small>小舟 · 手动添加 · 已接受</small></div><span class="arrow">→</span><div><b style="color:#C04A78">晴天（Live）</b><small>新显示名</small></div></div>
-<div class="form" style="grid-template-columns:1fr"><div class="f"><label>新的显示名称</label><div class="field">晴天（Live）</div></div></div>
-<div class="note"><span class="ico"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 7h2v6H9zm4 0h2v6h-2zM5 20h3v2H3v-6h2zm16 2h-5v-2h3v-4h2zM9 17h2v2H9zm4 0h2v2h-2z"/></svg></span><span>只修改当前队列里的这首歌；之后演唱和统计都会按新歌名记录。</span></div>
-<div class="actions"><span class="mini">只影响当前队列项</span><span class="grow"></span><button class="btn">取消</button><button class="btn primary">保存新歌名</button></div></div>
+<div class="hintrow red">计数按可见字符（trim 后）计算；超过 20 字时计数变红、「保存曲目」禁用，缩短到 20 字以内即可提交。</div>
+<div class="actions"><span class="mini"><span class="ico" style="width:13px;height:13px;color:#8C6C73"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z"/></svg></span>歌名不能为空，必填项标 *</span><span class="grow"></span><button class="btn">取消</button><button class="btn primary disabled">保存曲目</button></div>
+</div>
+<!-- edit old song: original long title kept -->
+<div class="card span2">
+<div class="ctop"><span class="sticker butter"><span class="ico" style="width:18px;height:18px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M16 2h4v2h-4zm2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2H8zm-2 2h2v2H6zm-2 2h2v2H4zm-2-2h2v4H2zm2-2h2v2H4zm2-2h2v2H6zm2-2h2v2H8zm2-2h2v2h-2zm2-2h2v2h-2zm2-2h2v2h-2zm0 2h2v2h-2zm2-2h2v2h-2zm0 8h2v2h-2zm0 8h2v2h-2zm-4-4h2v2h-2zm8 0h2v2h-2zm-6-2h2v2h-2zm4 0h2v2h-2zm0 4h2v2h-2zm-4 0h2v2h-2zM4 2h2v2H4zM2 4h2v2H2zm2 2h2v2H4zm2-2h2v2H6zm14 6h2v2h-2zM8 20h2v2H8z"/></svg></span></span><div class="ctitle">编辑曲目</div><span class="badge mint">旧长标题 · 原歌名未改可保存</span></div>
+<div class="formrow">
+<div class="f" style="flex:1.45"><div class="lblrow"><label>歌名 *</label><span class="lbltag mint">原歌名未改</span><span class="count red">22 / 20 字</span></div><div class="field">那些年错过的大雨那些年错过的爱情与勇气还有你</div></div>
+<div class="f"><label>歌手</label><div class="field">周杰伦</div></div><div class="f" style="flex:.62"><label>时长</label><div class="field">05:12</div></div>
+</div>
+<div class="formrow"><div class="f" style="flex:1.45"><label>语言 / 风格标签</label><div class="field"><span class="tag">华语</span><span class="tag">流行</span><span class="tag">回忆</span></div></div><div class="f"><label>点歌别名</label><div class="field">那些年, 错过的大雨</div></div></div>
+<div class="formrow"><div class="f"><label>作词</label><div class="field">周杰伦</div></div><div class="f"><label>作曲</label><div class="field">周杰伦</div></div></div>
+<div class="formrow" style="align-items:end"><div class="f" style="flex:1.5"><label>演唱提示词</label><div class="field">副歌放轻，结尾收一点</div></div><div class="f" style="flex:.7"><div class="toggle"><span class="switch"></span>允许进入盲盒池</div></div></div>
+<div class="hintrow"><b>例外：</b>歌名与入库原文完全一致（旧数据不追溯 20 字规则），只改歌手 / 标签 / 提示词等其他字段可以保存；一旦修改歌名就必须 ≤20 字，超限时计数变红并禁用保存。</div>
+<div class="actions"><span class="mini"><span class="ico" style="width:13px;height:13px;color:#8C6C73"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z"/></svg></span>必填项标 *</span><span class="grow"></span><button class="btn">取消</button><button class="btn primary">保存曲目</button></div>
+</div>
+<!-- rename queue item: over limit -->
+<div class="card">
+<div class="ctop"><span class="sticker pink"><span class="ico" style="width:18px;height:18px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M16 2h4v2h-4zm2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2H8zm-2 2h2v2H6zm-2 2h2v2H4zm-2-2h2v4H2zm2-2h2v2H4zm2-2h2v2H6zm2-2h2v2H8zm2-2h2v2h-2zm2-2h2v2h-2zm2-2h2v2h-2zm0 2h2v2h-2zm2-2h2v2h-2zm0 8h2v2h-2zm0 8h2v2h-2zm-4-4h2v2h-2zm8 0h2v2h-2zm-6-2h2v2h-2zm4 0h2v2h-2zm0 4h2v2h-2zm-4 0h2v2h-2zM4 2h2v2H4zM2 4h2v2H2zm2 2h2v2H4zm2-2h2v2H6zm14 6h2v2h-2zM8 20h2v2H8z"/></svg></span></span><div class="ctitle">修改歌曲名</div><span class="count red count inhead">21 / 20 字</span><span class="badge pink">队列内</span></div>
+<div class="queuebox"><span class="num">01</span><div class="qb"><b>晴天</b><small>小舟 · 手动添加 · 已接受</small></div><span class="arrow">→</span><div class="qb" style="max-width:118px"><b style="color:#C04A78">晚风吹过旧巷口我们慢慢走回家吧再看一眼星星</b><small>超限的新显示名</small></div></div>
+<div class="form"><div class="f"><label>新的显示名称</label><div class="field invalid">晚风吹过旧巷口我们慢慢走回家吧再看一眼星星</div></div></div>
+<div class="errbar"><span class="ico" style="width:14px;height:14px;color:#9E355D"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z"/></svg></span><span>歌名最多 20 字，请缩短后保存</span></div>
+<div class="sample"><span class="ico" style="width:13px;height:13px;color:#3F6E5C"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M10 18H8v-2h2zm-2-2H6v-2h2zm4-2v2h-2v-2zm-6 0H4v-2h2zm8 0h-2v-2h2zm2-2h-2v-2h2zm2-2h-2V8h2zm2-2h-2V6h2z"/></svg></span><span>正常态：晴天（Live） · 8 / 20 字 →「保存新歌名」可用</span></div>
+<div class="hintrow">只修改这条点歌，之后演唱和统计都会按新歌名记录。</div>
+<div class="actions"><span class="mini">Esc 取消</span><span class="grow"></span><button class="btn">取消</button><button class="btn primary disabled">保存新歌名</button></div>
+</div>
+<!-- bulk import: N-th song over limit -->
+<div class="card">
+<div class="ctop"><span class="sticker mint"><span class="ico" style="width:18px;height:18px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 2h16v2H4zm2 5h2v2H6zm4 0h8v2h-8zm-4 4h2v2H6zm4 0h8v2h-8zm-4 4h2v2H6zm4 0h8v2h-8zm-6 5h16v2H4zM2 4h2v16H2zm18 0h2v16h-2z"/></svg></span></span><div class="ctitle">批量导入</div><span class="badge pink">第 2 首超限</span></div>
+<div class="ctx">每行一首，格式为 <b>歌名|标签1,标签2</b>；整批先校验，任一首超限则整批不导入。</div>
+<div class="form"><div class="f"><div class="field textarea">晴天|流行,中文<br><span class="hl">晚风吹过旧巷口我们慢慢走回家吧再看一眼星星|流行</span><br>夜曲|流行,回忆<br>路过的风|独立</div></div></div>
+<div class="errbar"><span class="ico" style="width:14px;height:14px;color:#9E355D"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z"/></svg></span><span>第 2 首的歌名最多 20 字，请缩短后再试</span></div>
+<div class="hintrow">保留弹窗与输入；缩短第 2 首后可再次点「导入文本」，不会写入半批数据。</div>
+<div class="actions"><span class="grow"></span><button class="btn">取消</button><button class="btn primary">导入文本</button></div>
+</div>
+<!-- bulk import: empty content -->
+<div class="card">
+<div class="ctop"><span class="sticker mint"><span class="ico" style="width:18px;height:18px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 2h16v2H4zm2 5h2v2H6zm4 0h8v2h-8zm-4 4h2v2H6zm4 0h8v2h-8zm-4 4h2v2H6zm4 0h8v2h-8zm-6 5h16v2H4zM2 4h2v16H2zm18 0h2v16h-2z"/></svg></span></span><div class="ctitle">批量导入</div><span class="badge pink">空内容</span></div>
+<div class="ctx">每行一首，格式为 <b>歌名|标签1,标签2</b>。</div>
+<div class="form"><div class="f"><div class="field textarea empty">歌名|标签1,标签2</div></div></div>
+<div class="errbar"><span class="ico" style="width:14px;height:14px;color:#9E355D"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z"/></svg></span><span>批量导入内容不能为空</span></div>
+<div class="hintrow">输入为空（或只有空白）时「导入文本」禁用，后端也会拒绝空内容；普通空行由解析器自动忽略。</div>
+<div class="actions"><span class="grow"></span><button class="btn">取消</button><button class="btn primary disabled">导入文本</button></div>
+</div>
 <!-- delete song -->
-<div class="card"><div class="ctop"><span class="sticker pink"><span class="ico"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M18 22H6v-2h12zM9 6h6V4h2v2h5v2h-2v12h-2V8H6v12H4V8H2V6h5V4h2zm6-2H9V2h6z"/></svg></span></span><div class="ctitle">删除曲目</div><span class="badge pink">本地曲库</span></div><div class="queuebox" style="background:#FFF0F4"><span class="num">L-008</span><div><b>稻香</b><small>周杰伦 · 04:43 · 华语 / 流行</small></div></div>
-<div class="ctx" style="font-size:12px;line-height:1.7;color:#7A3E55">确定从曲库删除《稻香》吗？</div><div class="note" style="background:#FFF0F4;border-color:#E8B8C7"><span class="ico" style="color:#9E355D"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2-2h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z"/></svg></span><span>曲目将从本地曲库中移除，请确认后再继续。</span></div>
+<div class="card">
+<div class="ctop"><span class="sticker pink"><span class="ico" style="width:18px;height:18px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M18 22H6v-2h12zM9 6h6V4h2v2h5v2h-2v12h-2V8H6v12H4V8H2V6h5V4h2zm6-2H9V2h6z"/></svg></span></span><div class="ctitle">删除曲目</div><span class="badge pink">本地曲库</span></div>
+<div class="queuebox" style="background:#FFF0F4"><span class="num">L-008</span><div class="qb"><b>稻香</b><small>周杰伦 · 04:43 · 华语 / 流行</small></div></div>
+<div class="ctx" style="font-size:11.5px;line-height:1.55;color:#7A3E55">确定从曲库删除《稻香》吗？</div>
+<div class="note" style="background:#FFF0F4;border-color:#E8B8C7"><span class="ico" style="color:#9E355D"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z"/></svg></span><span>曲目将从本地曲库中移除，请确认后再继续。</span></div>
 <div class="chips"><span class="chip">删除前建议先导出备份</span><span class="chip on">不可撤销</span></div>
-<div class="actions"><span class="mini">删除后可在曲库页重新添加</span><span class="grow"></span><button class="btn">取消</button><button class="btn danger">确认删除</button></div></div>
+<div class="hintrow">删除后可在曲库页重新添加。</div>
+<div class="actions"><span class="grow"></span><button class="btn">取消</button><button class="btn danger">确认删除</button></div>
+</div>
 </div></div></body></html>

@@ -1,0 +1,726 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>舟粥电台 · 总览关键状态板 · v0.1.5</title>
+<style>
+@font-face{font-family:ZCOOL;src:url(ZCOOLKuaiLe-Regular.ttf)}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#FFF6EC;color:#5B3B4A;font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;overflow:hidden}
+body{-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:0;height:0}
+.ico{display:inline-flex;align-items:center;justify-content:center;flex:none;vertical-align:middle;color:currentColor;line-height:0}
+.ico svg{width:100%;height:100%;display:block}
+.mono{font-family:Consolas,monospace}
+.app{width:100vw;height:100vh;display:flex;background:radial-gradient(#ffffff90 1.2px,transparent 1.2px) 0 0/22px 22px,#FFF6EC;overflow:hidden;position:relative}
+/* ---------- sidebar ---------- */
+.side{width:236px;flex:none;background:#FFE3D5;padding:22px 14px 14px;display:flex;flex-direction:column;gap:5px;border-right:2px solid #5B3B4A;overflow:hidden}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 14px}
+.brand-icon{width:52px;height:52px;border-radius:18px;background:#FFFCF7;border:2px solid #5B3B4A;box-shadow:0 4px 0 #5B3B4A;display:flex;align-items:center;justify-content:center;flex:none}
+.brand-icon img{width:34px;height:34px;image-rendering:pixelated}
+.brand b{font-family:ZCOOL,sans-serif;font-size:27px;font-weight:400;line-height:1;color:#5B3B4A}
+.brand small{display:block;font-size:11px;color:#B0426B;margin-top:4px;font-weight:600}
+.side-label{font-size:11px;color:#B18A8E;padding:10px 10px 3px;font-weight:700}
+.nav{display:flex;align-items:center;gap:9px;min-height:36px;padding:4px 8px;border-radius:18px;font-size:13px;font-weight:600;color:#6C4B54;border:2px solid transparent;white-space:nowrap;position:relative}
+.nav-ico{width:27px;height:27px;border-radius:11px;background:#FFF8F0;display:flex;align-items:center;justify-content:center;border:1.5px solid #5B3B4A;flex:none;color:#5B3B4A}
+.nav-ico .ico{width:17px;height:17px}
+.nav.active{background:#FFFCF7;border-color:#5B3B4A;box-shadow:0 3px 0 #5B3B4A;color:#5B3B4A}
+.nav-ico-active{background:#FFB7C9}
+.nav-label{flex:1;overflow:hidden;text-overflow:ellipsis}
+.nav-count{font-family:Consolas;font-size:11px;font-weight:800;background:#FFF3D4;border:1.5px solid #5B3B4A;border-radius:11px;padding:1px 7px;line-height:1.3}
+.side-spacer{flex:1;min-height:8px}
+.mascot-tip{display:flex;gap:8px;align-items:center;background:#FFF6E9;border:2px solid #5B3B4A;border-radius:18px;padding:10px 11px;box-shadow:0 4px 0 #5B3B4A;margin:6px 2px 8px}
+.mascot-tip img{width:30px;height:30px;image-rendering:pixelated;flex:none}
+.mascot-tip b{font-family:ZCOOL;font-size:15px;font-weight:400;display:block;line-height:1.1}
+.mascot-tip span{font-size:10px;color:#8A6970;display:block;margin-top:3px}
+.version{font-size:10px;color:#A48288;text-align:center;padding-top:7px;font-family:Consolas,"Microsoft YaHei UI";letter-spacing:.2px;white-space:nowrap}
+/* ---------- main + topbar ---------- */
+.main{flex:1;min-width:0;padding:0 24px 14px;display:flex;flex-direction:column;overflow:hidden}
+.topbar{flex:none;padding-top:8px}
+.top-row{height:42px;display:flex;align-items:center;gap:10px;min-width:0}
+.page-title{font-family:ZCOOL,sans-serif;font-size:33px;line-height:1;display:flex;align-items:center;gap:6px;white-space:nowrap;flex:none}
+.title-spark{transform:rotate(10deg);opacity:.95;display:inline-flex;color:#FF8FB0}
+.session{font-size:11px;color:#A17D84;font-weight:600;white-space:nowrap;margin-top:5px;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.top-spacer{flex:1;min-width:0}
+.summary{height:30px;display:inline-flex;align-items:center;padding:0 12px;border:1.5px solid #E1C9BB;border-radius:15px;background:#FFFCF7;font-size:11.5px;color:#80606A;font-weight:600;white-space:nowrap;flex:none}
+.summary b{font-family:Consolas,monospace;font-size:12.5px;font-weight:800;color:#5B3B4A;margin:0 2px}
+.summary .sep{color:#D2B7AB;margin:0 5px}
+.status-note{font-size:11px;color:#96777D;font-weight:600;white-space:nowrap;flex:none}
+.status-pill{height:30px;border:2px solid #5B3B4A;background:#FFE6A7;border-radius:16px;padding:0 13px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 0 #5B3B4A;white-space:nowrap;flex:none}
+.status-pill.rose{background:#FFD4E1}
+.status-pill.gray{background:#F3E7DC;color:#7C6068}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#C34A77;border:1.5px solid #5B3B4A;display:inline-block;flex:none}
+.idle-dot{width:8px;height:8px;border-radius:50%;border:1.5px solid #5B3B4A;background:#FFF6E9;display:inline-block;flex:none}
+.top-row2{height:34px;display:flex;align-items:center;gap:8px;margin-top:4px;min-width:0}
+.ctl-label{font-family:ZCOOL,sans-serif;font-size:16px;white-space:nowrap;margin-right:2px;flex:none}
+.ctl{height:30px;display:inline-flex;align-items:center;gap:6px;padding:0 9px 0 11px;border:2px solid #5B3B4A;border-radius:15px;background:#FFFCF7;box-shadow:0 2px 0 #5B3B4A;font-size:11.5px;font-weight:800;white-space:nowrap;flex:none}
+.ctl.ctl-btn{padding:0 12px;background:#FFE6A7}
+.ctl.ctl-btn.primary{background:#C34A77;color:#fff}
+.ctl.ctl-btn .ico{width:13px;height:13px}
+.ctl .st{font-size:10px;color:#B0426B;font-weight:800;display:inline-flex;align-items:center}
+.ctl.ctl-btn .st{color:inherit}
+.toggle{width:31px;height:18px;border-radius:10px;border:1.5px solid #5B3B4A;background:#E9DAD0;position:relative;flex:none;display:inline-block}
+.toggle i{position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#FFFCF7;border:1.5px solid #5B3B4A;display:block}
+.toggle.on{background:#FFB4C9}
+.toggle.on i{left:15px}
+.toggle.mini-toggle{width:34px;height:20px;border-radius:11px}
+.toggle.mini-toggle i{width:12px;height:12px;top:2.5px;left:2.5px}
+.toggle.mini-toggle.on i{left:16px}
+.ctl-hint{font-size:10.5px;color:#96777D;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;display:inline-flex;align-items:center;gap:5px}
+.ctl-hint .ico{width:13px;height:13px}
+/* ---------- buttons ---------- */
+.btn{height:32px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 11px;border-radius:13px;border:2px solid #5B3B4A;background:#FFFCF7;font-size:12px;font-weight:700;box-shadow:0 2px 0 #5B3B4A;color:#5B3B4A;white-space:nowrap;line-height:1;flex:none}
+.btn .ico{width:13px;height:13px}
+.btn.primary{background:#C34A77;color:#fff}
+.btn.mint{background:#BDE8D5}
+.btn.butter{background:#FFE6A7}
+.btn.rose{background:#FFD4E1}
+.btn.quiet{background:transparent;box-shadow:none;border-color:transparent;color:#896970;padding:0 6px}
+.btn.danger{color:#B0426B;background:#FFF4F7}
+.btn.tiny{height:24px;font-size:10.5px;border-radius:9px;padding:0 6px;box-shadow:0 2px 0 #5B3B4A;border-width:1.5px;gap:3px}
+.btn.tiny .ico{width:11px;height:11px}
+.btn.tiny.quiet{box-shadow:none;border-color:transparent;padding:0 5px}
+.btn.tiny.quiet.danger{color:#B0426B}
+.btn.small{height:31px;font-size:11.5px;border-radius:12px;padding:0 10px}
+.btn.disabled{background:#F3E7DC;color:#9A8284;border-color:#B9A29A;box-shadow:0 2px 0 #D9C8BB;border-style:dashed}
+.btn.disabled .ico{color:#9A8284}
+kbd{font-family:Consolas,monospace;font-size:9px;background:#FFF2C9;color:#8F4B63;border:1px solid #5B3B4A;border-radius:5px;padding:1px 4px;font-weight:800;line-height:1}
+.btn.primary kbd{background:#A93C62;color:#fff;border-color:#FFD3DF}
+.btn.disabled kbd{background:#F7EEE5;color:#A08B8B;border-color:#B9A29A}
+/* ---------- cards / hero ---------- */
+.content{flex:1;min-height:0;display:flex;gap:16px}
+.page{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px}
+.right{width:338px;flex:none;min-height:0;display:flex;flex-direction:column;gap:10px}
+.card{background:#FFFCF7;border:2px solid #5B3B4A;box-shadow:0 4px 0 #5B3B4A;border-radius:24px;overflow:hidden}
+.restore{flex:none;height:34px;display:flex;align-items:center;gap:8px;padding:0 8px 0 12px;background:#FFF3D8;border:2px dashed #D6B476;border-radius:16px}
+.rtag{display:inline-flex;align-items:center;gap:5px;font-family:ZCOOL;font-size:15.5px;white-space:nowrap;color:#7A4B3F}
+.rtag .ico{width:15px;height:15px}
+.rtext{flex:1;min-width:0;font-size:11px;color:#7C5B63;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtext b{font-family:Consolas,monospace;font-weight:800;color:#5B3B4A}
+.rnote{font-size:9.5px;color:#A3806C;font-weight:600;white-space:nowrap}
+.hero{flex:none;padding:8px 16px 7px}
+.hero-top{height:26px;display:flex;align-items:center;gap:7px}
+.state-badge{height:24px;display:inline-flex;align-items:center;gap:4px;padding:0 9px;border-radius:12px;border:1.5px solid #5B3B4A;font-size:11px;font-weight:800;background:#FFD4E1;box-shadow:0 2px 0 #E7AFBF;white-space:nowrap;flex:none}
+.state-badge .ico{width:13px;height:13px}
+.state-badge.standby{background:#FFE9B8;box-shadow:0 2px 0 #E6CC8C}
+.state-badge.mint{background:#CDEFE0;box-shadow:0 2px 0 #A9D6C4}
+.eyebrow{font-size:11px;font-weight:800;color:#96777D;letter-spacing:.3px;white-space:nowrap}
+.hero-timer{margin-left:auto;display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+.hero-timer .cur{font-family:Consolas,monospace;font-size:27px;font-weight:800;line-height:1;color:#C34A77;letter-spacing:.5px}
+.hero-timer .cur.idle{color:#B9A29A}
+.hero-timer .tot{font-family:Consolas,"Microsoft YaHei UI";font-size:12px;color:#96777D;font-weight:700}
+.hero-timer .tot .unknown{display:inline-block;font-family:"Microsoft YaHei UI";font-size:11px;font-weight:800;color:#8A5E3C;background:#FFF1C8;border:1.5px dashed #D6B476;border-radius:9px;padding:2px 7px;margin-left:3px;line-height:1.2}
+.hero-timer .tot .slash{color:#C3A7AA;margin-right:1px}
+.hero-main{height:36px;display:flex;align-items:center;gap:10px;margin-top:1px;min-width:0}
+.song{font-family:ZCOOL,sans-serif;font-size:33px;line-height:1;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;gap:6px}
+.song .copy-act{height:22px}
+.copy-act{display:inline-flex;align-items:center;gap:2px;height:20px;padding:0 5px;border-radius:8px;border:1px solid #E8CDBB;background:#FFF9F2;font-family:"Microsoft YaHei UI";font-size:9px;font-weight:700;color:#9B7880;flex:none;line-height:1;white-space:nowrap}
+.copy-act .ico{width:11px;height:11px;color:#5B3B4A}
+.copy-act.plain{border-color:transparent;background:transparent;padding:0 3px;color:#B18A8E}
+.cue{min-width:0;height:25px;display:inline-flex;align-items:center;gap:5px;background:#FFF2C9;border:1.5px solid #5B3B4A;border-radius:13px 13px 13px 4px;padding:0 10px;font-size:11px;font-weight:700;color:#76545D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+.cue small{font-family:"Microsoft YaHei UI";font-size:9.5px;font-weight:800;color:#B0426B;flex:none}
+.credit{margin-left:auto;font-size:10.5px;color:#8B6B73;font-weight:600;white-space:nowrap;flex:none;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.credit b{color:#5B3B4A;font-weight:800}
+.hero-meta{height:16px;display:flex;align-items:center;gap:6px;font-size:10.5px;color:#8B6B73;font-weight:600;white-space:nowrap;margin-top:1px;min-width:0;overflow:hidden}
+.hero-meta b{color:#5B3B4A;font-weight:800}
+.hero-meta .hero-note{margin-left:auto;color:#A3868C;font-weight:600;flex:none;white-space:nowrap}
+.dotsep{color:#D4BBB0}
+.progress-row{display:flex;align-items:center;gap:8px;height:14px;margin-top:3px}
+.progress{flex:1;height:6px;border-radius:3px;background:#F3E3D8;border:1px solid #E7CFC0;overflow:hidden}
+.progress i{display:block;height:100%;background:repeating-linear-gradient(90deg,#C34A77 0 8px,#E38AA9 8px 10px);border-radius:3px}
+.progress-ro{font-size:9.5px;color:#A3868C;font-weight:600;white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:4px}
+.progress-ro .ico{width:11px;height:11px}
+.hero-actions{height:32px;display:flex;align-items:center;gap:6px;margin-top:5px}
+.hero-actions .btn .ico{width:14px;height:14px}
+.hero-reason{min-height:15px;display:flex;align-items:flex-start;gap:5px;margin-top:4px;font-size:10px;color:#96777D;font-weight:600;line-height:1.45}
+.hero-reason .ico{width:12px;height:12px;margin-top:1px}
+.hero-reason b{color:#B0426B;font-weight:800}
+.hero-reason .warn{color:#B0426B;font-weight:800}
+/* ---------- queue panel ---------- */
+.qp{display:flex;flex-direction:column;min-height:0;min-width:0;flex:1;padding:10px 14px 8px}
+.qp-tabs{height:31px;display:flex;align-items:center;gap:4px;flex:none;min-width:0}
+.qt{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:12px;border:1.5px solid transparent;font-size:12px;font-weight:700;color:#96777D;white-space:nowrap;flex:none}
+.qt .n{font-family:Consolas,monospace;font-size:11px;font-weight:800;background:#F4E5D9;border:1px solid #D9C2B4;border-radius:8px;padding:0 5px;line-height:1.45}
+.qt.on{background:#FFFCF7;border-color:#5B3B4A;box-shadow:0 2px 0 #5B3B4A;color:#5B3B4A;font-weight:800}
+.qt.on .n{background:#FFD4E1;border-color:#5B3B4A}
+.qt.dimtab{color:#B29B98}
+.qp-tools{margin-left:auto;display:flex;align-items:center;gap:2px;flex:none}
+.qp-tools .btn.tiny{height:26px;font-size:10.5px;border-radius:9px;padding:0 7px;gap:4px;box-shadow:0 1.5px 0 #5B3B4A}
+.qp-tools .btn.tiny.quiet{box-shadow:none;padding:0 6px}
+.qp-tools .btn.tiny.quiet.danger{color:#B0426B}
+.qp-tools .btn.tiny.disabled{box-shadow:none;background:#F6EDE4;border-color:#D3BEB2;color:#B29B98}
+.qp-search{display:flex;align-items:center;gap:6px;margin-top:7px;flex:none;min-width:0}
+.field{height:34px;border:1.5px solid #5B3B4A;border-radius:13px;background:#FFF9F2;display:flex;align-items:center;gap:6px;padding:0 7px 0 10px;min-width:0;flex:1}
+.field .lead{width:14px;height:14px;color:#B18A8E}
+.field .typed{font-size:12.5px;font-weight:800;color:#5B3B4A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field .caret{width:1.5px;height:15px;background:#C34A77;flex:none;margin-left:-2px}
+.field .ph{font-size:11px;color:#A38187;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.field .kbd-hint{margin-left:auto;flex:none;font-family:Consolas,monospace;font-size:9.5px;background:#FFF2C9;color:#8F4B63;border:1px solid #5B3B4A;border-radius:6px;padding:1px 5px;font-weight:800;white-space:nowrap}
+.field.blind{background:#FFF6E2;border-style:dashed}
+.qp-search .btn.small{height:34px;border-radius:13px;padding:0 11px}
+.qp-hint{height:17px;display:flex;align-items:center;gap:8px;margin-top:5px;flex:none;min-width:0}
+.qp-hint .h{flex:1;min-width:0;font-size:10px;color:#96777D;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qp-hint .h.warn{color:#B0426B;font-weight:800}
+.qp-hint .h b{color:#B0426B}
+.qp-count{font-family:Consolas,monospace;font-size:10px;font-weight:800;color:#96777D;background:#FFF3D8;border:1px solid #E2C77E;border-radius:7px;padding:1px 6px;white-space:nowrap;flex:none}
+.qp-count.over{background:#FFE1EA;border-color:#D995AB;color:#9E355D}
+.qp-tags{height:30px;margin-top:6px;display:flex;align-items:center;gap:6px;flex:none;min-width:0;overflow:hidden}
+.qp-tags .lbl{font-size:10px;color:#8E6E76;font-weight:700;white-space:nowrap;flex:none}
+.tag-btn{height:24px;display:inline-flex;align-items:center;padding:0 9px;border-radius:10px;border:1.5px solid #5B3B4A;background:#FFF3D8;font-size:10px;font-weight:800;white-space:nowrap;box-shadow:0 1.5px 0 #5B3B4A;flex:none}
+.sugs{margin-top:4px;flex:none;display:flex;flex-direction:column;gap:3px;min-height:0}
+.sug{height:33px;display:flex;align-items:center;gap:8px;border-radius:11px;background:#FFF7EF;border:1.5px solid #EBD8CC;padding:0 6px 0 10px;min-width:0;flex:none}
+.sug.sel{background:#FFE8F0;border-color:#5B3B4A;box-shadow:0 1.5px 0 #F2C4CF}
+.sug .t{font-family:ZCOOL;font-size:15px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1.15;display:inline-flex;align-items:center;gap:4px}
+.sug .t .copy-act{font-size:8.5px;height:18px}
+.sug .a{font-size:10px;color:#8E6E76;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.sug .d{font-family:Consolas,monospace;font-size:10.5px;color:#96777D;font-weight:700;flex:none;min-width:38px;text-align:right}
+.sug .btn.tiny{height:23px;font-size:9.5px;border-radius:8px;padding:0 7px;flex:none;box-shadow:0 1.5px 0 #5B3B4A}
+.qlist{margin-top:5px;display:flex;flex-direction:column;gap:5px;min-height:0;flex:1;overflow:hidden}
+.qrow{display:flex;align-items:center;gap:8px;min-height:45px;border-radius:14px;background:#FFF8F0;border:1.5px solid #E9D4C6;padding:4px 6px 4px 8px;min-width:0;flex:none}
+.qrow.first{background:#FFE8F0;border:2px solid #5B3B4A;box-shadow:0 2px 0 #F2C4CF;padding:3px 5px 3px 7px}
+.qrow.blind{background:#FFF4D9;border-color:#E2C77E}
+.qrow.susp{background:#FFF7EA;border-style:dashed}
+.qrow.sung{background:#FFF8F0}
+.qrank{width:48px;flex:none;display:flex;align-items:center;gap:3px;font-family:Consolas,monospace;font-size:11px;font-weight:800;color:#AD8A8F;white-space:nowrap;overflow:hidden}
+.qrank .grip{color:#C7ABA9;font-size:11px}
+.qrow.first .qrank{color:#B0426B}
+.qmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.qtitle{display:flex;align-items:center;gap:5px;min-width:0}
+.qtitle b{font-family:ZCOOL;font-size:16px;font-weight:400;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.qtitle .copy-act{height:17px;font-size:8px;padding:0 4px;border-color:transparent;background:#FFFFFF70;color:#A07F84}
+.qtitle .copy-act .ico{width:10px;height:10px;color:#8B6A72}
+.qmeta{font-size:10px;line-height:1.2;color:#8E6E76;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qdetail{width:22%;flex:none;font-size:10px;line-height:1.25;color:#96777D;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.qops{display:flex;align-items:center;gap:3px;flex:none}
+.qops .btn.tiny{height:24px;font-size:10px;border-radius:8px;padding:0 6px;gap:3px;box-shadow:0 1.5px 0 #5B3B4A}
+.qops .btn.tiny.arw{padding:0 5px}
+.qops .btn.tiny .ico{width:11px;height:11px}
+.qops .btn.tiny.disabled{box-shadow:none;background:#F6EDE4;border-color:#D3BEB2;color:#B29B98}
+.qops .btn.tiny.disabled .ico{color:#B29B98}
+.qops .btn.tiny.remov{color:#9A6B76}
+.lockchip{height:24px;display:inline-flex;align-items:center;gap:3px;padding:0 6px;border-radius:8px;border:1.5px dashed #B79C77;background:#FBF1E4;color:#8B6F63;font-size:9.5px;font-weight:700;white-space:nowrap}
+.lockchip .ico{width:11px;height:11px}
+.chip-mini{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:7px;border:1.5px solid #5B3B4A;font-size:9.5px;font-weight:800;white-space:nowrap;line-height:1;background:#FFF3D8;flex:none}
+.chip-mini.mint{background:#D8F1E6}
+.chip-mini.rose{background:#FFDDE8;color:#8F3B5B}
+.chip-mini.butter{background:#FFEFC2}
+.chip-mini.dim{background:#FBF1E4;border-color:#C3ABA1;border-style:dashed;color:#8B6F73}
+.chip-mini.lilac{background:#E9DFFF;color:#6B568F}
+.qp-foot{margin-top:5px;flex:none;display:flex;align-items:center;gap:8px;border-top:1.5px dashed #EBD6C7;padding-top:5px;font-size:9.5px;font-weight:600;color:#96777D;white-space:nowrap;overflow:hidden}
+.qp-foot b{color:#B0426B;font-weight:800}
+.qp-foot .grow{flex:1}
+.qempty{flex:1;min-height:0;margin-top:8px;background:#FFF3D8;border:2px dashed #D6B476;border-radius:18px;padding:12px 16px;display:flex;align-items:center;gap:14px}
+.qempty img{width:54px;height:54px;image-rendering:pixelated;flex:none}
+.qempty .qe-tx{flex:1;min-width:0}
+.qempty b{font-family:ZCOOL;font-size:22px;font-weight:400;display:block;line-height:1.1}
+.qempty .qe-sub{font-size:11px;color:#7C5B63;font-weight:600;display:block;margin-top:5px;line-height:1.55}
+.qempty .qe-side{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex:none}
+.qempty .qe-reason{display:inline-flex;align-items:center;gap:5px;background:#FFF9EE;border:1.5px solid #E2C77E;border-radius:10px;padding:4px 9px;font-size:9.5px;font-weight:700;color:#8B5E3C;white-space:nowrap}
+.empty-note{font-size:10px;color:#96777D;font-weight:600;line-height:1.5;background:#FFF9EE;border:1.5px dashed #E2C77E;border-radius:11px;padding:5px 9px}
+/* ---------- right dock ---------- */
+.dock{flex:none;padding:11px 12px 9px;display:flex;flex-direction:column}
+.dock-tabs{height:34px;display:flex;align-items:center;gap:2px;padding:3px;border-radius:14px;background:#F4E5D9;border:1.5px solid #EAD4C5;flex:none}
+.dock-tab{flex:1;height:26px;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:10px;font-size:11.5px;font-weight:700;color:#96777D;white-space:nowrap;border:1.5px solid transparent}
+.dock-tab.active{flex:1.2;background:#FFFCF7;border-color:#5B3B4A;box-shadow:0 2px 0 #5B3B4A;color:#5B3B4A;font-weight:800}
+.tabn{font-family:Consolas,monospace;font-size:10px;font-weight:800;background:#FFD4E1;border:1px solid #5B3B4A;border-radius:7px;padding:0 5px;line-height:1.4}
+.dock-note{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;color:#96777D;font-weight:600;margin:7px 2px 5px;white-space:nowrap;min-width:0}
+.dock-note b{font-family:Consolas,monospace;font-size:10px;color:#B0426B;font-weight:800}
+.dock-body{position:relative;flex:none;height:322px;display:flex;align-items:flex-start;gap:10px;min-width:0}
+.pv-frame{width:142px;height:252px;flex:none;border-radius:16px;border:2px solid #5B3B4A;background:linear-gradient(165deg,#FFE9C9 0%,#FFD6E3 46%,#E5D8FF 100%);box-shadow:0 3px 0 #5B3B4A;position:relative;overflow:hidden;padding:9px 9px 8px;display:flex;flex-direction:column}
+.pv-frame:after{content:"";position:absolute;right:-18px;top:36px;width:70px;height:70px;border-radius:50%;background:#FFFFFF55}
+.pv-kicker{font-size:8px;font-weight:800;letter-spacing:.3px;color:#7D5C66;background:#FFFCF7E6;border:1px solid #5B3B4A;border-radius:7px;padding:1px 5px;align-self:flex-start;position:relative;z-index:1}
+.pv-title{font-family:ZCOOL;font-size:20px;line-height:1.05;margin-top:auto;position:relative;z-index:1}
+.pv-lyric{margin-top:5px;font-size:9px;font-weight:800;color:#5B3B4A;background:#FFFCF7D9;border-radius:8px;padding:4px 5px;line-height:1.45;position:relative;z-index:1}
+.pv-meta{margin-top:4px;font-size:8px;font-weight:700;color:#5B3B4A;background:#FFFCF7AA;border-radius:7px;padding:2px 5px;align-self:flex-start;position:relative;z-index:1}
+.pv-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;padding-top:2px}
+.pv-side b{font-family:ZCOOL;font-size:16px;font-weight:400;line-height:1.1;white-space:nowrap}
+.pv-side p{margin:0;font-size:10px;line-height:1.5;color:#7D5C63;font-weight:600}
+.pv-side .pv-btn{align-self:flex-start;margin-top:2px}
+.pv-side .pv-note{margin-top:auto;font-size:9px;line-height:1.4;color:#A3868C;font-weight:600;background:#FFF7EC;border:1.5px dashed #E2C9B5;border-radius:9px;padding:4px 6px}
+.result-card{position:absolute;left:0;right:0;bottom:0;height:66px;border-radius:16px;border:2px solid #5B3B4A;padding:7px 12px 7px 14px;display:flex;flex-direction:column;justify-content:center;gap:3px;box-shadow:0 3px 0 #5B3B4A;background:#EAFBF3}
+.result-card.pending{background:#FFF5E0}
+.result-card.failed{background:#FFEDF0}
+.result-card .rc-line{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden}
+.result-card .rc-line .ico{width:14px;height:14px}
+.result-card.success .rc-line{color:#1B7659}
+.result-card.pending .rc-line{color:#8E5508}
+.result-card.failed .rc-line{color:#AA2944}
+.result-card .rc-line .pos{font-family:Consolas,monospace;font-size:13px;font-weight:800;margin-left:6px}
+.result-card .rc-detail{font-size:10.5px;color:#6C4B54;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.result-card .rc-timer{margin-left:auto;flex:none;font-family:Consolas,monospace;font-size:8.5px;color:#96777D;font-weight:700;background:#FFFCF790;border:1px solid #E3CBBD;border-radius:6px;padding:1px 5px}
+.pend{border-radius:15px;background:#FFF7EF;border:1.5px solid #EBD8CC;padding:7px 9px 7px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.pend+.pend{margin-top:6px}
+.pend.first{background:#FFE8F0;border:2px solid #5B3B4A;box-shadow:0 2px 0 #F2C4CF;padding:6px 8px 6px}
+.p-top{display:flex;align-items:center;gap:5px;min-width:0;height:21px}
+.p-title{font-family:ZCOOL;font-size:18px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.badge{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:7px;border:1.5px solid #5B3B4A;font-size:9.5px;font-weight:800;white-space:nowrap;line-height:1;flex:none}
+.badge.butter{background:#FFE6A7}
+.badge.mint{background:#BDE8D5}
+.badge.cream{background:#FFF3D8}
+.p-id{margin-left:auto;font-family:Consolas,monospace;font-size:9px;color:#A3868C;font-weight:700;white-space:nowrap;flex:none}
+.p-meta{font-size:10px;line-height:1.35;color:#8E6E76;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.p-meta b{color:#5B3B4A;font-weight:800}
+.p-flags{display:flex;align-items:center;gap:4px;min-width:0;height:19px;overflow:hidden}
+.flag{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:6px;background:#FFF1C8;border:1px solid #DDBB68;font-size:9.5px;font-weight:800;color:#7D5A34;white-space:nowrap;line-height:1;flex:none}
+.flag.warn{background:#FFE1EA;border-color:#D995AB;color:#9E355D}
+.p-actions{display:flex;align-items:center;gap:5px;height:25px;margin-top:1px}
+.p-hint{flex:1;min-width:0;font-size:9.5px;color:#A3868C;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-btns{display:flex;gap:4px;flex:none}
+.p-btns .btn.tiny{height:23px;padding:0 5px;font-size:10px;border-radius:8px}
+.p-btns .btn.tiny .ico{width:11px;height:11px}
+.dock-foot{font-size:9.5px;color:#A3868C;font-weight:600;margin-top:6px;white-space:nowrap;text-align:center;overflow:hidden}
+.dock-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#FFF8F0;border:1.5px dashed #D9BFC0;border-radius:15px;padding:10px 12px;text-align:center}
+.dock-empty img{width:38px;height:38px;image-rendering:pixelated}
+.dock-empty b{font-family:ZCOOL;font-size:19px;font-weight:400;line-height:1.1}
+.dock-empty span{font-size:10px;color:#8E6E76;font-weight:600;line-height:1.5}
+.dock-empty .de-note{font-size:9px;color:#A3868C;font-weight:600;line-height:1.45}
+.dock-empty .btn{margin-top:2px}
+/* ---------- recent danmaku ---------- */
+.dm{flex:1;min-height:0;padding:10px 12px 8px;display:flex;flex-direction:column}
+.dm .card-title{font-size:20px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.card-title{font-family:ZCOOL,sans-serif;font-size:21px;line-height:1;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.count{font-family:Consolas,monospace;font-size:11.5px;background:#FFE8EF;border:1.5px solid #5B3B4A;border-radius:11px;padding:2px 8px;font-weight:700;color:#5B3B4A;white-space:nowrap;line-height:1.2}
+.count.ui{font-family:"Microsoft YaHei UI";font-size:10px;font-weight:700;padding:2px 7px}
+.dm-filter{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:#7D5C66;white-space:nowrap;flex:none}
+.dm-item{margin-top:6px;border-radius:13px;border:1.5px solid #EBD8CC;background:#FFF8F0;padding:6px 8px;flex:none;min-width:0}
+.dm-item.open{background:#FFF3F7;border:2px solid #5B3B4A;box-shadow:0 2px 0 #F2C4CF;padding:6px 8px 5px}
+.dm-top{display:flex;align-items:center;gap:5px;min-width:0;height:19px}
+.dm-time{font-family:Consolas,monospace;font-size:11px;font-weight:800;color:#8B656F;flex:none}
+.dm-who{height:15px;line-height:15px;font-size:10px;color:#8E6E76;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dm-toggle{font-size:10px;color:#B0426B;font-weight:800;flex:none}
+.dm-text{margin-top:2px;font-size:12px;font-weight:700;color:#5B3B4A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:18px;line-height:18px}
+.dm-text .q{color:#B0426B}
+.dm-stages{margin-top:3px;border-top:1.5px dashed #E6C9D2;padding-top:2px;display:flex;flex-direction:column;gap:1px}
+.stage{display:flex;align-items:center;gap:5px;height:22px;min-width:0}
+.st-no{width:15px;flex:none;font-family:Consolas,monospace;font-size:10px;font-weight:800;color:#C34A77}
+.st-name{width:48px;flex:none;font-size:10px;font-weight:800;color:#96777D;white-space:nowrap}
+.st-val{flex:1;min-width:0;font-size:10.5px;color:#6C4B54;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-val b{color:#5B3B4A;font-weight:800}
+.dm-item.collapsed{height:29px;display:flex;align-items:center;gap:4px;padding:0 8px;margin-top:5px;font-size:9.5px;line-height:29px;color:#8E6E76;font-weight:600;white-space:nowrap;overflow:hidden}
+.dm-item.collapsed .nick{color:#5B3B4A;font-weight:800;font-size:10px}
+.dm-say{flex:1;min-width:0;color:#5B3B4A;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.dm-req{font-family:Consolas,monospace;font-size:9px;color:#A3868C;font-weight:700;flex:none}
+.dm-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:9.5px;color:#A3868C;font-weight:600;margin-top:auto;padding-top:6px;white-space:nowrap}
+.node-go,.dm-foot .go{font-size:10px;color:#B0426B;font-weight:800;white-space:nowrap;flex:none}
+.dm-empty{margin-top:8px;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:#FFF8F0;border:1.5px dashed #D9BFC0;border-radius:16px;padding:8px 14px;text-align:center}
+.dm-empty img{width:42px;height:42px;image-rendering:pixelated;flex:none}
+.dm-empty b{font-family:ZCOOL;font-size:21px;font-weight:400;line-height:1.1}
+.dm-empty .dme-reason{font-size:10.5px;color:#8B3B5B;font-weight:800;line-height:1.5}
+.dm-empty .dme-sub{font-size:10px;color:#8E6E76;font-weight:600;line-height:1.5}
+/* ---------- live chain ---------- */
+.chain{flex:none;height:46px;margin-top:8px;display:flex;align-items:center;gap:10px;padding:0 10px 0 12px;background:#FFFCF7;border:2px solid #5B3B4A;border-radius:16px;box-shadow:0 3px 0 #5B3B4A;min-width:0}
+.chain-head{display:inline-flex;align-items:center;gap:5px;font-family:ZCOOL;font-size:16px;white-space:nowrap;flex:none}
+.chain-head .ico{width:14px;height:14px}
+.chain-node{display:flex;align-items:center;gap:6px;min-width:0;flex:1;overflow:hidden}
+.node-ico{width:26px;height:26px;border-radius:9px;background:#FFF3E4;border:1.5px solid #5B3B4A;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.node-ico .ico{width:15px;height:15px}
+.node-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.node-line{display:flex;align-items:center;gap:5px;white-space:nowrap;min-width:0;height:15px}
+.node-label{font-size:10px;font-weight:700;color:#96777D;flex:none}
+.node-line b{font-size:11px;font-weight:800;color:#5B3B4A;display:inline-flex;align-items:center;gap:4px;flex:none}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;border:1.5px solid #5B3B4A;flex:none}
+.dot.ok{background:#6FCFA1}
+.dot.warn{background:#FFC66B}
+.dot.idle{background:#D8C7C1}
+.node-detail{font-size:9.5px;line-height:1.2;color:#8E6E76;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.chain-sep{width:1.5px;height:26px;background:#EBD6C7;flex:none}
+.chain-note{font-size:9.5px;color:#A3868C;font-weight:700;white-space:nowrap;flex:none;border:1px dashed #D9C2B5;border-radius:8px;padding:2px 6px}
+/* ---------- queue page rail ---------- */
+.queue-wrap{flex:1;min-height:0;display:flex;gap:16px}
+.qmainwrap{flex:1;min-width:0;min-height:0;display:flex}
+.qpanel-card{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+.rail{width:300px;flex:none;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.rail-card{flex:none;padding:10px 12px 10px;display:flex;flex-direction:column;gap:5px}
+.rail-hd{display:flex;align-items:center;gap:6px;min-width:0}
+.rail-title{font-family:ZCOOL;font-size:18px;font-weight:400;line-height:1.1;white-space:nowrap}
+.rail-hd .count{font-size:10px;padding:1px 7px}
+.rail-go{margin-left:auto;font-size:10px;color:#B0426B;font-weight:800;white-space:nowrap;flex:none}
+.rail-sub{font-size:9.5px;color:#96777D;font-weight:600;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail-foot{font-size:9px;color:#A3868C;font-weight:600;line-height:1.4;border-top:1.5px dashed #EBD6C7;padding-top:5px;margin-top:1px}
+.rail-foot b{color:#B0426B;font-weight:800}
+.rail .pend{padding:6px 8px}
+.rail .pend.first{padding:5px 7px}
+.rail .p-title{font-size:17px}
+.rail .p-actions{height:24px;margin-top:0}
+.rail .p-btns .btn.tiny{height:22px;font-size:9.5px}
+.rec-chips{display:flex;flex-wrap:wrap;gap:4px}
+.rec-chip{height:22px;display:inline-flex;align-items:center;gap:4px;padding:0 7px;border-radius:9px;border:1.5px solid #E4CDBE;background:#FFF8F0;font-size:9.5px;font-weight:700;color:#80606A;white-space:nowrap}
+.rec-chip .n{font-family:Consolas,monospace;font-size:9px;font-weight:800;color:#B0426B}
+.rec-chip.on{background:#FFE8F0;border-color:#5B3B4A;color:#5B3B4A;box-shadow:0 1px 0 #5B3B4A}
+.rec-chip.nodata{border-style:dashed;color:#A08B8B}
+.rec-row{display:flex;align-items:center;gap:6px;min-width:0;border-radius:10px;background:#FFF7EF;border:1.5px solid #EBD8CC;padding:4px 7px}
+.rec-row .rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.rec-row .rt b{font-family:ZCOOL;font-size:13.5px;font-weight:400;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;gap:3px}
+.rec-row .rt span{font-size:8.5px;color:#8E6E76;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-row .copy-act{height:16px;font-size:7.5px;padding:0 3px;border-color:transparent;background:transparent;color:#B18A8E}
+.rec-row .copy-act .ico{width:9px;height:9px}
+.rec-row .st{flex:none;display:inline-flex;align-items:center;height:19px;padding:0 6px;border-radius:7px;border:1.5px solid #5B3B4A;font-size:8.5px;font-weight:800;white-space:nowrap;background:#FFF3D8}
+.rec-row .st.pending{background:#FFE6A7}
+.rec-row .st.playing{background:#FFD4E1;color:#8F3B5B}
+.rec-row .st.failed{background:#FFE1EA;color:#9E355D;border-color:#9E355D}
+.rec-row .st.done{background:#D8F1E6}
+.tips{display:flex;flex-direction:column;gap:4px}
+.tip-row{display:flex;align-items:flex-start;gap:6px;font-size:9.5px;line-height:1.45;color:#76545D;font-weight:600}
+.tip-row .ico{width:11px;height:11px;margin-top:1px;color:#C34A77}
+.tip-row b{color:#5B3B4A;font-weight:800}
+/* ---------- toast ---------- */
+.toast-stack{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:7px;z-index:30;pointer-events:none}
+.toast{display:inline-flex;align-items:center;gap:8px;border:2px solid #5B3B4A;border-radius:14px;padding:7px 12px;background:#DDF3E9;box-shadow:0 3px 0 #5B3B4A;font-size:12px;font-weight:800;min-width:0;max-width:640px;white-space:nowrap}
+.toast .ico{width:15px;height:15px}
+.toast.err{background:#FFE4ED}
+.toast .sub{font-size:9.5px;color:#7B5A63;font-weight:600}
+.toast .tsec{margin-left:4px;font-family:Consolas;font-size:9px;color:#8B6B73;font-weight:700}
+/* ---------- responsive (overview / queue) ---------- */
+@media (max-width:1199px){
+  html,body{height:auto;min-height:100%;overflow:auto;scrollbar-width:none}
+  body{background:radial-gradient(#ffffff90 1.2px,transparent 1.2px) 0 0/22px 22px,#FFF6EC}
+  .app{height:auto;min-height:100vh;width:100%;overflow:visible;align-items:stretch}
+  .side{width:68px;padding:14px 8px 10px;gap:4px;position:sticky;top:0;height:100vh;align-self:flex-start;overflow:hidden}
+  .brand{padding:0 0 10px;justify-content:center;gap:0}
+  .brand>div{display:none}
+  .brand-icon{width:44px;height:44px;border-radius:15px;box-shadow:0 3px 0 #5B3B4A}
+  .brand-icon img{width:28px;height:28px}
+  .side-label{display:none}
+  .nav{justify-content:center;padding:5px 4px;min-height:38px;border-radius:14px}
+  .nav-label,.nav-count{display:none}
+  .nav-ico{width:30px;height:30px;border-radius:11px}
+  .nav-ico .ico{width:18px;height:18px}
+  .side-spacer{min-height:0}
+  .mascot-tip{display:none}
+  .version{font-size:8px;padding-top:4px;letter-spacing:0;color:#A48288;white-space:normal;word-break:keep-all;line-height:1.3;margin:0 auto}
+  .main{padding:0 16px 12px;overflow:visible}
+  .topbar{padding-top:8px}
+  .top-row{gap:8px;height:40px}
+  .page-title{font-size:27px}
+  .title-spark .ico{width:16px!important;height:16px!important}
+  .session{display:none}
+  .summary{height:28px;font-size:10.5px;padding:0 9px}
+  .status-note{display:none}
+  .status-pill{height:28px;padding:0 10px;font-size:11px}
+  .top-row2{min-height:34px;height:auto;gap:6px;margin-top:2px;flex-wrap:wrap}
+  .ctl-label{font-size:15px}
+  .ctl{height:29px;font-size:11px;padding:0 8px 0 9px}
+  .ctl-hint{flex:1 1 100%;white-space:nowrap;font-size:10px;min-height:14px}
+  .content{flex-direction:column;min-height:0;flex:none}
+  .page{flex:none}
+  .right{width:100%;flex:none}
+  .queue-wrap{flex-direction:column;min-height:0;flex:none}
+  .qmainwrap{flex:none}
+  .qpanel-card{flex:none;height:606px}
+  .rail{width:100%;flex:none;display:grid;grid-template-columns:1fr 1fr;align-items:start;overflow:visible}
+  .rail .tips-card{grid-column:1 / -1}
+  .hero-main .credit{display:none}
+  .song{max-width:44vw}
+  .chain{flex:none;height:auto;min-height:46px;flex-wrap:wrap;padding:8px 10px;gap:8px 12px}
+  .chain-sep{display:none}
+  .chain-node{flex:1 1 38%}
+  .toast-stack{position:fixed;left:auto;right:16px;bottom:16px;transform:none}
+}
+@media (max-width:920px){
+  .qdetail{display:none}
+  .rail{grid-template-columns:1fr}
+}
+/* ================= STATE BOARDS ================= */
+.board{width:100vw;height:100vh;padding:16px 22px 16px;background:radial-gradient(#ffffff90 1.2px,transparent 1.2px) 0 0/22px 22px,#FFF6EC;display:flex;flex-direction:column;gap:11px;overflow:hidden;color:#5B3B4A;font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+.bhd{height:54px;flex:none;display:flex;align-items:center;gap:12px;min-width:0}
+.bhd h1{margin:0;font-family:ZCOOL;font-size:31px;font-weight:400;line-height:1;white-space:nowrap}
+.bhd .bsub{font-size:10.5px;color:#9A7880;font-weight:600;margin-top:5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bhd .bsp{flex:1;min-width:0}
+.bpill{height:31px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border:2px solid #5B3B4A;border-radius:16px;background:#FFE6A7;font-size:10.5px;font-weight:800;box-shadow:0 3px 0 #5B3B4A;white-space:nowrap;flex:none}
+.bpill.pink{background:#FFD4E1}
+.bpill.mint{background:#BDE8D5}
+.bpill .ico{width:13px;height:13px}
+.bgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:11px}
+.scell{min-width:0;min-height:0;background:#FFFCF7;border:2px solid #5B3B4A;border-radius:21px;box-shadow:0 4px 0 #5B3B4A;padding:10px 11px 9px;display:flex;flex-direction:column;overflow:hidden;gap:5px}
+.scell.danger{background:#FFF7F8;border-color:#9E355D;box-shadow:0 4px 0 #9E355D}
+.scell.warnbg{background:#FFFBF0}
+.shd{display:flex;align-items:center;gap:6px;flex:none;min-width:0}
+.ssticker{width:27px;height:27px;border:2px solid #5B3B4A;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 2px 0 #5B3B4A;color:#5B3B4A}
+.ssticker .ico{width:13px;height:13px}
+.ssticker.pink{background:#FFB4C9}
+.ssticker.butter{background:#FFE6A7}
+.ssticker.mint{background:#BDE8D5}
+.ssticker.lilac{background:#E6D9FF}
+.scell.danger .ssticker{border-color:#9E355D;box-shadow:0 2px 0 #9E355D;color:#9E355D;background:#FFD4E1}
+.shd h2{margin:0;font-family:ZCOOL;font-size:16.5px;font-weight:400;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sbadge{margin-left:auto;font-size:8.5px;font-weight:800;line-height:1.2;border:1.5px solid #5B3B4A;border-radius:9px;padding:2px 6px;background:#FFF3D8;white-space:nowrap;flex:none}
+.sbadge.red{background:#FFE4ED;color:#9E355D}
+.sbadge.mint{background:#DDF3E9}
+.sbadge.lilac{background:#EFEAFF}
+.sbadge.butter{background:#FFE6A7}
+.sctx{font-size:9.5px;line-height:1.4;color:#7B5A63;font-weight:600;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbody{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.snote{flex:none;border:1.5px solid #E6CDBB;border-radius:11px;background:#FFF8EF;padding:4px 7px;font-size:9px;line-height:1.45;color:#76545D;display:flex;gap:5px;align-items:flex-start}
+.scell.danger .snote{background:#FFF0F4;border-color:#E8B8C7;color:#7A3E55}
+.snote .ico{width:11px;height:11px;flex:none;margin-top:1.5px;color:#C34A77}
+.scell.danger .snote .ico{color:#9E355D}
+.snote b{color:#B0426B;font-weight:800}
+.scell.danger .snote b{color:#9E355D}
+/* board mini components */
+.mtabs{display:flex;align-items:center;gap:3px;flex:none;min-width:0;flex-wrap:wrap}
+.mtab{height:22px;display:inline-flex;align-items:center;gap:3px;padding:0 7px;border-radius:8px;border:1.5px solid transparent;font-size:9.5px;font-weight:700;color:#96777D;white-space:nowrap;flex:none}
+.mtab .n{font-family:Consolas,monospace;font-size:8.5px;font-weight:800;background:#F4E5D9;border:1px solid #D9C2B4;border-radius:6px;padding:0 3px;line-height:1.35}
+.mtab.on{background:#FFFCF7;border-color:#5B3B4A;box-shadow:0 1.5px 0 #5B3B4A;color:#5B3B4A;font-weight:800}
+.mtab.on .n{background:#FFD4E1;border-color:#5B3B4A}
+.mtools{margin-left:auto;font-size:8.5px;color:#B0426B;font-weight:800;white-space:nowrap;flex:none}
+.msrow{display:flex;align-items:center;gap:4px;flex:none;min-width:0}
+.mfield{flex:1;min-width:0;height:27px;border:1.5px solid #5B3B4A;border-radius:10px;background:#FFF9F2;display:flex;align-items:center;gap:4px;padding:0 6px;font-size:9.5px;color:#5B3B4A;white-space:nowrap;overflow:hidden;font-weight:700}
+.mfield .lead{width:11px;height:11px;color:#B18A8E}
+.mfield .ph{color:#A38187;font-family:"Microsoft YaHei UI";font-weight:600;font-size:9px;overflow:hidden;text-overflow:ellipsis}
+.mfield .kbd{margin-left:auto;font-family:Consolas,monospace;font-size:8px;background:#FFF2C9;color:#8F4B63;border:1px solid #5B3B4A;border-radius:5px;padding:0 3px;font-weight:800;line-height:1.45;flex:none}
+.mfield .kbd.over{background:#FFE1EA;border-color:#D995AB;color:#9E355D}
+.mfield.over{border-color:#D995AB}
+.mfield.blind{border-style:dashed;background:#FFF6E2}
+.mbtn{height:24px;display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:0 7px;border-radius:9px;border:1.5px solid #5B3B4A;background:#FFFCF7;font-size:8.5px;font-weight:800;white-space:nowrap;box-shadow:0 1.5px 0 #5B3B4A;color:#5B3B4A;flex:none}
+.mbtn.primary{background:#C34A77;color:#fff}
+.mbtn.butter{background:#FFE6A7}
+.mbtn.mint{background:#BDE8D5}
+.mbtn.rose{background:#FFD4E1}
+.mbtn.quiet{background:transparent;border-color:transparent;box-shadow:none;color:#8F6B74;padding:0 4px}
+.mbtn.danger{color:#B0426B;background:#FFF4F7}
+.mbtn.disabled{background:#F3E7DC;color:#9A8284;border-color:#B9A29A;border-style:dashed;box-shadow:none}
+.mbtn .kbd{font-family:Consolas,monospace;font-size:7.5px;background:#FFF2C9;color:#8F4B63;border:1px solid #5B3B4A;border-radius:4px;padding:0 2px;font-weight:800;line-height:1.35}
+.mbtn.primary .kbd{background:#A93C62;color:#fff;border-color:#FFD3DF}
+.mbtn .ico{width:10px;height:10px}
+.mhint{font-size:8.8px;color:#96777D;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;flex:none;min-width:0}
+.mhint.wrap{white-space:normal}
+.mhint.warn{color:#B0426B;font-weight:800}
+.mhint b{color:#B0426B;font-weight:800}
+.mhint .mcount{margin-left:4px}
+.mcount{font-family:Consolas,monospace;font-size:8.5px;font-weight:800;color:#96777D;background:#FFF3D8;border:1px solid #E2C77E;border-radius:6px;padding:0 4px;white-space:nowrap;flex:none;line-height:1.5}
+.mcount.over{background:#FFE1EA;border-color:#D995AB;color:#9E355D}
+.mempty{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#FFF3D8;border:1.5px dashed #D6B476;border-radius:12px;padding:4px 8px;text-align:center;min-width:0}
+.mempty.small{flex:none;padding:5px 8px}
+.mempty b{font-family:ZCOOL;font-size:13.5px;font-weight:400;line-height:1.15;white-space:nowrap}
+.mempty span{font-size:8.8px;color:#8B6A70;font-weight:600;line-height:1.4}
+.mempty .mbtn{margin-top:2px;height:21px;font-size:8px}
+.mempty-row{display:flex;gap:4px;min-height:0;flex:1}
+.mempty-row .mempty{flex:1}
+.mrow{display:flex;align-items:center;gap:5px;border-radius:10px;background:#FFF7EF;border:1.5px solid #EBD8CC;padding:4px 6px;min-width:0;flex:none}
+.mrow.first{background:#FFE8F0;border-color:#5B3B4A;box-shadow:0 1.5px 0 #F2C4CF}
+.mrow.blind{background:#FFF4D9;border-color:#E2C77E;border-style:dashed}
+.mrow.susp{background:#FFF7EA;border-style:dashed}
+.mrow .rk{font-family:Consolas,monospace;font-size:8.5px;font-weight:800;color:#B0426B;flex:none;white-space:nowrap}
+.mrow .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.mrow .tt{font-family:ZCOOL;font-size:13px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:3px;min-width:0}
+.mrow .mm{font-size:8.3px;color:#8E6E76;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.mrow .ops{display:flex;gap:2px;flex:none;align-items:center}
+.mrow .ops .mbtn{height:20px;padding:0 4px;font-size:8px;border-radius:7px}
+.mrow .dur{font-family:Consolas,monospace;font-size:8.5px;color:#96777D;font-weight:700;flex:none}
+.mini-copy{display:inline-flex;align-items:center;gap:1px;font-size:7.5px;color:#A98A8F;font-weight:700;flex:none}
+.mini-copy .ico{width:9px;height:9px}
+.mtoast{display:flex;align-items:center;gap:5px;border:1.5px solid #5B3B4A;border-radius:10px;padding:5px 7px;font-size:9.3px;font-weight:800;background:#DDF3E9;min-width:0;flex:none}
+.mtoast.err{background:#FFE4ED}
+.mtoast.warn{background:#FFF2C9}
+.mtoast.info{background:#EFEAFF}
+.mtoast .ico{width:11px;height:11px;flex:none}
+.mtoast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mtoast .x{margin-left:auto;font-family:Consolas,monospace;font-size:7.5px;color:#96777D;font-weight:700;flex:none}
+.mresult{display:flex;flex-direction:column;justify-content:center;gap:1px;border:1.5px solid #5B3B4A;border-radius:11px;padding:3px 8px;background:#EAFBF3;box-shadow:0 1.5px 0 #5B3B4A;flex:none;min-height:35px}
+.mresult.pending{background:#FFF5E0}
+.mresult.failed{background:#FFEDF0}
+.mresult .l{display:flex;align-items:center;gap:4px;font-size:9.8px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mresult .l .ico{width:11px;height:11px;flex:none}
+.mresult.success .l{color:#1E7A5C}
+.mresult.pending .l{color:#8E5508}
+.mresult.failed .l{color:#AA2944}
+.mresult .l .pos{font-family:Consolas,monospace;font-size:10px;margin-left:3px}
+.mresult .l .x{margin-left:auto;font-family:Consolas,monospace;font-size:7.5px;color:#96777D;font-weight:700;flex:none}
+.mresult .d{font-size:8.3px;color:#6C4B54;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtag{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:8px;border:1.5px solid #5B3B4A;background:#FFF3D8;font-size:8.3px;font-weight:800;white-space:nowrap;flex:none;line-height:1}
+.mtag.mint{background:#BDE8D5}
+.mtag.butter{background:#FFE6A7}
+.mtag.lilac{background:#E6D9FF}
+.mtag.rose{background:#FFD4E1}
+.mtag.dim{background:#FBF1E4;border-color:#C3ABA1;border-style:dashed;color:#8B6F73}
+.mtag-row{display:flex;align-items:center;gap:4px;flex:none;min-width:0;overflow:hidden}
+.mnote{font-size:8.3px;color:#96777D;font-weight:600;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+.mdivider{height:1px;background:#F0DDD0;flex:none;margin:1px 0}
+.mkv{display:flex;gap:5px;font-size:8.6px;line-height:1.45;font-weight:600;color:#7B5A63;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mkv b{color:#5B3B4A;flex:none}
+.mkv .v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mini-hero{display:flex;flex-direction:column;gap:4px;border:1.5px solid #5B3B4A;border-radius:12px;background:#FFE8F0;box-shadow:0 2px 0 #F2C4CF;padding:6px 8px;flex:none}
+.mini-hero .mh-top{display:flex;align-items:center;gap:4px;min-width:0}
+.mini-hero .mh-time{margin-left:auto;font-family:Consolas,monospace;font-size:11px;font-weight:800;color:#C34A77;flex:none}
+.mini-hero .mh-title{font-family:ZCOOL;font-size:17px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-hero .bar{height:5px;border-radius:3px;background:#F6E1D7;border:1px solid #E7CFC0;overflow:hidden}
+.mini-hero .bar i{display:block;height:100%;background:#C34A77}
+.mini-hero .bar.zero i{width:0!important}
+.mconfirm{display:flex;flex-direction:column;gap:4px;border:2px solid #9E355D;border-radius:12px;background:#FFF4F7;padding:7px 8px;flex:none}
+.mconfirm .mt{font-family:ZCOOL;font-size:15px;line-height:1.1;color:#9E355D}
+.mconfirm .mc{font-size:8.8px;color:#7A3E55;font-weight:600;line-height:1.45}
+.mconfirm .mc b{font-family:Consolas,monospace;font-size:9.5px;color:#9E355D;font-weight:800}
+.mconfirm .mact{display:flex;justify-content:flex-end;gap:4px}
+.mgap{flex:1;min-height:0}
+.mlegend{display:flex;gap:6px;align-items:center;font-size:8.3px;color:#96777D;font-weight:600;flex:none}
+.msug{display:flex;align-items:center;gap:5px;height:25px;border-radius:9px;background:#FFF7EF;border:1.5px solid #EBD8CC;padding:0 4px 0 6px;flex:none;min-width:0}
+.msug.sel{background:#FFE8F0;border-color:#5B3B4A}
+.msug .t{font-family:ZCOOL;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1.1;min-width:0}
+.msug .a{font-size:8px;color:#8E6E76;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.msug .d{font-family:Consolas,monospace;font-size:8px;color:#96777D;font-weight:700;flex:none}
+.msug .mbtn{height:19px;font-size:7.5px;padding:0 5px;border-radius:6px;box-shadow:0 1px 0 #5B3B4A}
+
+</style></head><body>
+<div class="board">
+  <header class="bhd">
+    <div><h1>总览 · 关键状态板</h1><div class="bsub">Style B · 空 / 错 / 冲突 / 边界 · O1–O12 · 每格为静态状态示意，不是真实后端数据；语义取自 v0.1.5 实现</div></div>
+    <div class="bsp"></div>
+    <span class="bpill"><span class="ico" style="width:13px;height:13px;color:#8F4B63"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M5 20h3v2H3v-6h2zm16 2h-5v-2h3v-4h2zm-11-2H8v-2h2zm6 0h-2v-2h2zm-2-2h-4v-2h4zm-7-2H5v-3h2zm12 0h-2v-3h2zM5 13H3v-2h2zm16 0h-2v-2h2zM9 9H3v2H1V7h8zm14 2h-2V9h-6V7h8zM11 7H9V3h2zm4 0h-2V3h2zm-2-4h-2V1h2z"/></svg></span>版本口径 0.1.5</span>
+    <span class="bpill pink">状态板 · 1380 × 880</span>
+  </header>
+  <div class="bgrid">
+
+    <div class="scell">
+      <div class="shd"><span class="ssticker butter"><span class="ico" style="width:13px;height:13px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M18 22H8v-2h10zM8 20H6v-2h2zm12 0h-2v-2h2zM6 18H4v-2h2zm16 0h-2v-4h-2v-2h2v-2h2zM4 16H2V6h2zm14 0h-6v-2h6zm-6-2h-2v-2h2zm-2-2H8V6h2zM6 6H4V4h2zm8-2h-2v2h-2V4H6V2h8z"/></svg></span></span><h2>O1 待开播 · 无当前曲</h2><span class="sbadge">空态</span></div>
+      <div class="sctx">未开始直播 · 无当前曲 · 无待唱 · 弹幕未连接</div>
+      <div class="sbody">
+        <div class="mini-hero" style="background:#FFF3D8;box-shadow:0 2px 0 #E6CC8C">
+          <div class="mh-top"><span class="mtag butter">待开播</span><span class="mhint">当前播放 · 待命中</span><span class="mh-time" style="color:#B9A29A">00:00</span></div>
+          <div class="mh-title">等待点歌</div>
+          <div class="mhint">可以手动加歌，或等待观众点歌</div>
+        </div>
+        <div class="msrow"><span class="mbtn primary">开始直播</span><span class="mbtn disabled">休息 F2</span><span class="mbtn disabled">跳过 F5</span><span class="mbtn disabled">盲盒 F3</span><span class="mbtn disabled">撤销 F4</span></div>
+        <div class="mempty small"><b>还没有待唱歌曲</b><span>从曲库选歌，或等待观众点歌</span></div>
+      </div>
+      <div class="snote"><span class="ico" style="width:11px;height:11px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 12h4v2H4zm-2 2h2v4H2zm2 4h4v2H4zM8 6h2v12H8zm10 0h2v12h-2zm-6 8h2v4h-2zm2-2h4v2h-4zm0 6h4v2h-4zM10 4h8v2h-8z"/></svg></span><span><b>参考</b>：F1 需先添加歌曲；F2 仅直播中；F3 仅未揭晓盲盒；F5 仅演唱中；F4 暂无可撤销。无歌曲时不出现「结束直播」。<b>「恢复上一场 / 忽略」只在有可恢复场次时显示</b>，否则不占位。</span></div>
+    </div>
+
+    <div class="scell">
+      <div class="shd"><span class="ssticker lilac"><span class="ico" style="width:13px;height:13px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 2h16v2H4zm2 5h2v2H6zm4 0h8v2h-8zm-4 4h2v2H6zm4 0h8v2h-8zm-4 4h2v2H6zm4 0h8v2h-8zm-6 5h16v2H4zM2 4h2v16H2zm18 0h2v16h-2z"/></svg></span></span><h2>O2 待唱为空 · 两种文案</h2><span class="sbadge">空态</span></div>
+      <div class="sctx">QueuePanel section 0：有当前曲 first-position &gt; 0；无当前曲 = 0</div>
+      <div class="sbody">
+        <div class="mtabs"><span class="mtab on">待唱 <span class="n">0</span></span><span class="mtab">已挂起 <span class="n">2</span></span><span class="mtab">已唱 <span class="n">5</span></span><span class="mtools">点歌记录 · 清空队列</span></div>
+        <div class="mempty-row">
+          <div class="mempty"><b>还没有下一首</b><span>有当前曲：<br>正在演唱 / 暂停中</span></div>
+          <div class="mempty"><b>还没有待唱歌曲</b><span>当前没有正在演唱的曲目</span><span class="mbtn rose">从曲库选歌</span></div>
+        </div>
+      </div>
+      <div class="snote"><span class="ico" style="width:11px;height:11px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 12h4v2H4zm-2 2h2v4H2zm2 4h4v2H4zM8 6h2v12H8zm10 0h2v12h-2zm-6 8h2v4h-2zm2-2h4v2h-4zm0 6h4v2h-4zM10 4h8v2h-8z"/></svg></span><span>文案由 <b>first-position</b> 决定；当前曲（含暂停）不占待唱行。侧栏「点歌队列」角标＝待唱数（参考 <b>ui.rs hint: waiting-count</b>）。</span></div>
+    </div>
+
+    <div class="scell">
+      <div class="shd"><span class="ssticker pink"><span class="ico" style="width:13px;height:13px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 12h4v2H4zm-2 2h2v4H2zm2 4h4v2H4zM8 6h2v12H8zm10 0h2v12h-2zm-6 8h2v4h-2zm2-2h4v2h-4zm0 6h4v2h-4zM10 4h8v2h-8z"/></svg></span></span><h2>O3 已挂起 / 已唱为空</h2><span class="sbadge">空态</span></div>
+      <div class="sctx">切到「已挂起」或「已唱」tab 且 counts = 0</div>
+      <div class="sbody">
+        <div class="mempty-row">
+          <div class="mempty"><b>暂无挂起歌曲</b><span>观众发送「回来」或点击恢复，<br>歌曲会排到队尾</span></div>
+          <div class="mempty" style="background:#FFF8F0;border-color:#D9BFC0"><b>本场还没有唱完的歌曲</b><span>只列真正唱完的曲目，<br>失败 / 跳过不混入</span></div>
+        </div>
+        <div class="msrow"><span class="mtag">参考：已挂起为空仅「暂无挂起歌曲」，非空才显示恢复引导</span></div>
+      </div>
+      <div class="snote"><span class="ico" style="width:11px;height:11px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 12h4v2H4zm-2 2h2v4H2zm2 4h4v2H4zM8 6h2v12H8zm10 0h2v12h-2zm-6 8h2v4h-2zm2-2h4v2h-4zm0 6h4v2h-4zM10 4h8v2h-8z"/></svg></span><span>「已挂起」数量变为 0 时自动回到「待唱」tab（参考 changed held-count）。待审核为空、队列为空、弹幕为空是互不相同的三件事。</span></div>
+    </div>
+
+    <div class="scell">
+      <div class="shd"><span class="ssticker mint"><span class="ico" style="width:13px;height:13px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5h8v2H8zm0 14h8v2H8zM6 7h2v2H6zm0 10h2v2H6zM16 7h2v2h-2zm0 10h2v2h-2zM4 9h2v8H4zm14 0h2v8h-2zM4 2h2v2H4zm0 17h2v2H4zm14 0h2v2h-2zm0-17h2v2h-2zM2 4h2v2H2zm18 0h2v2h-2zm-9 5h2v4h-2zm2 4h2v2h-2z"/></svg></span></span><h2>O4 当前曲 · 时长未知</h2><span class="sbadge mint">边界</span></div>
+      <div class="sctx">durationMs 缺失 / 为 0 → 时长状态 unknown</div>
+      <div class="sbody">
+        <div class="mini-hero">
+          <div class="mh-top"><span class="mtag rose">演唱中</span><span class="mhint">当前播放</span><span class="mh-time">01:34</span><span class="mtag butter">时长未知</span></div>
+          <div class="mh-title">青花瓷</div>
+          <div class="mhint">点歌人 小舟 · 来源 DyHub · 请求 req-0715</div>
+          <div class="bar zero"><i style="width:0%"></i></div>
+          <div class="mhint">进度 <b>0</b>（duration = 0 时不推算）· 进度条只读</div>
+        </div>
+        <div class="msrow"><span class="mtag dim">没有 seek 滑块</span><span class="mhint">禁止把未知时长写成 4:00；不画可拖动进度条</span></div>
+      </div>
+      <div class="snote"><span class="ico" style="width:11px;height:11px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 12h4v2H4zm-2 2h2v4H2zm2 4h4v2H4zM8 6h2v12H8zm10 0h2v12h-2zm-6 8h2v4h-2zm2-2h4v2h-4zm0 6h4v2h-4zM10 4h8v2h-8z"/></svg></span><span><b>参考</b>：ui.rs 当前曲总时长在 duration 不大于 0 时显示「时长未知」；console.rs 的 update_progress 在 duration 不大于 0 时置 0。暂停冻结计时，结束不写进度。</span></div>
+    </div>
+
+    <div class="scell">
+      <div class="shd"><span class="ssticker pink"><span class="ico" style="width:13px;height:13px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M13 11h7v2h-7v7h-2v-7H4v-2h7V4h2z"/></svg></span></span><h2>O5 加歌 · 空输入 / 盲盒模式</h2><span class="sbadge lilac">v0.1.5 修正</span></div>
+      <div class="sctx">空输入不是“两个按钮都禁用”：只有「加入队列」禁用</div>
+      <div class="sbody">
+        <div class="msrow"><div class="mfield"><span class="ph">搜索歌名、歌手、别名，或直接输入新歌名</span><span class="kbd">Ctrl + K</span></div><span class="mbtn primary disabled">加入队列</span><span class="mbtn butter">+ 盲盒</span></div>
+        <div class="mhint">点「+ 盲盒」→ 进入盲盒模式；有输入时则直接把当前输入作为标签提交</div>
+        <div class="msrow"><div class="mfield blind"><span class="ph">输入盲盒标签</span></div><span class="mbtn primary disabled">加入盲盒</span><span class="mbtn">取消</span></div>
+        <div class="mhint">盲盒模式：placeholder 变为「输入盲盒标签」；无输入时「加入盲盒」禁用</div>
+      </div>
+      <div class="snote"><span class="ico" style="width:11px;height:11px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 12h4v2H4zm-2 2h2v4H2zm2 4h4v2H4zM8 6h2v12H8zm10 0h2v12h-2zm-6 8h2v4h-2zm2-2h4v2h-4zm0 6h4v2h-4zM10 4h8v2h-8z"/></svg></span><span><b>参考 queue.slint</b>：primary enabled = query != "" 且（盲盒 / 选中 / 未超限）；盲盒按钮始终可点。<b>Ctrl+K</b>：切到待唱 tab、关闭盲盒模式、全选搜索框；有弹窗时不触发。</span></div>
+    </div>
+
+    <div class="scell">
+      <div class="shd"><span class="ssticker butter"><span class="ico" style="width:13px;height:13px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><path d="M4 4h16v2H4zm0 14h16v2H4zM2 6h2v12H2zm18 0h2v12h-2zM8 9h2v6H8z"/><path d="M6 11h6v2H6zm8-2h2v2h-2zm2 4h2v2h-2z"/></g></svg></span></span><h2>O6 盲盒模式 · 无标签 / 有标签</h2><span class="sbadge">空态</span></div>
+      <div class="sctx">blindbox-tags 从本地曲库现有盲盒标签收集；标签上限 40 字</div>
+      <div class="sbody">
+        <div class="msrow"><div class="mfield blind"><span class="ph">输入盲盒标签</span></div><span class="mbtn primary disabled">加入盲盒</span><span class="mbtn">取消</span></div>
+        <div class="mhint warn">无标签：在曲库中为歌曲设置盲盒标签</div>
+        <div class="mtag-row"><span class="mhint">有标签：点标签加入盲盒</span><span class="mtag butter">流行</span><span class="mtag butter">摇滚</span><span class="mtag butter">古风</span></div>
+        <div class="msrow"><span class="mtag mint">点标签即 addBlindbox(tag)</span><span class="mhint">成功后回「待唱」tab 并清空输入</span></div>
+      </div>
+      <div class="snote"><span class="ico" style="width:11px;height:11px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 12h4v2H4zm-2 2h2v4H2zm2 4h4v2H4zM8 6h2v12H8zm10 0h2v12h-2zm-6 8h2v4h-2zm2-2h4v2h-4zm0 6h4v2h-4zM10 4h8v2h-8z"/></svg></span><span><b>参考</b>：盲盒名显示「盲盒 · 标签」，未揭晓不显示真实歌名、不可复制；揭晓后显示并可复制实际歌名。没有标签时不要伪造可选标签。</span></div>
+    </div>
+
+    <div class="scell">
+      <div class="shd"><span class="ssticker mint"><span class="ico" style="width:13px;height:13px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 2h16v2H4zm2 5h2v2H6zm4 0h8v2h-8zm-4 4h2v2H6zm4 0h8v2h-8zm-4 4h2v2H6zm4 0h8v2h-8zm-6 5h16v2H4zM2 4h2v16H2zm18 0h2v16h-2z"/></svg></span></span><h2>O7 搜索建议 · 最多 4 行</h2><span class="sbadge">边界</span></div>
+      <div class="sctx">有输入且有曲库匹配；↑↓ 选中具体版本</div>
+      <div class="sbody">
+        <div class="msug sel"><span class="t">七里香</span><span class="a">周杰伦 · 流行</span><span class="d">04:59</span><span class="mbtn">加入队列</span></div>
+        <div class="msug"><span class="t">青花瓷</span><span class="a">周杰伦 · 别名「青花」</span><span class="d">04:05</span><span class="mbtn">加入队列</span></div>
+        <div class="mhint">已选中：Enter 加入《七里香》　Esc 取消 · 点击歌名复制完整标题</div>
+        <div class="msrow"><span class="mtag">↑ ↓ 选曲</span><span class="mtag">Enter 按原文加入</span><span class="mtag dim">可滚动，最多 4 行</span></div>
+      </div>
+      <div class="snote"><span class="ico" style="width:11px;height:11px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 12h4v2H4zm-2 2h2v4H2zm2 4h4v2H4zM8 6h2v12H8zm10 0h2v12h-2zm-6 8h2v4h-2zm2-2h4v2h-4zm0 6h4v2h-4zM10 4h8v2h-8z"/></svg></span><span><b>参考</b>：无输入不显示建议；无匹配时提示「曲库无匹配，按 Enter 直接加入新歌」，且「加入队列」可用。默认提示「↑ ↓ 选曲 Enter 按原文加入 点击歌名复制」。</span></div>
+    </div>
+
+    <div class="scell">
+      <div class="shd"><span class="ssticker pink"><span class="ico" style="width:13px;height:13px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z"/></svg></span></span><h2>O8 20 字超限 / 旧长标题</h2><span class="sbadge red">边界</span></div>
+      <div class="sctx">可见字符计数（grapheme，含 emoji / 组合序列）</div>
+      <div class="sbody">
+        <div class="msrow"><div class="mfield over"><span>这是一个超过二十个字的新歌名示例</span><span class="kbd over">21 / 20 字</span></div><span class="mbtn primary disabled">加入队列</span></div>
+        <div class="mhint warn">歌名最多 20 字，请缩短或从曲库选歌</div>
+        <div class="msrow"><div class="mfield"><span>曲库旧长标题（选中项）</span><span class="kbd">长曲例外</span></div><span class="mbtn primary">加入队列</span></div>
+        <div class="mhint">按 Enter 取前 20 字入队，曲库保留原名 · 隐藏字数计数</div>
+      </div>
+      <div class="snote"><span class="ico" style="width:11px;height:11px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 12h4v2H4zm-2 2h2v4H2zm2 4h4v2H4zM8 6h2v12H8zm10 0h2v12h-2zm-6 8h2v4h-2zm2-2h4v2h-4zm0 6h4v2h-4zM10 4h8v2h-8z"/></svg></span><span><b>参考</b>：新输入大于 20 字禁用加入；<b>只有选中的曲库旧长标题例外</b>，入队取前 20 字并保留所选歌手版本。改名、曲库新增 / 编辑、批量导入、弹幕点歌同样受 20 字约束；盲盒标签上限 40 字。</span></div>
+    </div>
+
+    <div class="scell">
+      <div class="shd"><span class="ssticker mint"><span class="ico" style="width:13px;height:13px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M10 18H8v-2h2zm-2-2H6v-2h2zm4-2v2h-2v-2zm-6 0H4v-2h2zm8 0h-2v-2h2zm2-2h-2v-2h2zm2-2h-2V8h2zm2-2h-2V6h2z"/></svg></span></span><h2>O9 结果反馈卡 · 成功</h2><span class="sbadge mint">反馈</span></div>
+      <div class="sctx">总览 tab + 叠层可见 +（画面预览 tab 或待审核为空）</div>
+      <div class="sbody">
+        <div class="mresult success"><div class="l"><span class="ico" style="width:11px;height:11px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M10 18H8v-2h2zm-2-2H6v-2h2zm4-2v2h-2v-2zm-6 0H4v-2h2zm8 0h-2v-2h2zm2-2h-2v-2h2zm2-2h-2V8h2zm2-2h-2V6h2z"/></svg></span>点歌成功<span class="pos">第 4 位</span><span class="x">2.8s 自动收起</span></div><div class="d">松果 · 一路向北</div></div>
+        <div class="mkv"><b>排位</b><span class="v">第 4 位 = 待唱第 4 位，<b>不含正在演唱 / 暂停的当前曲</b></span></div>
+        <div class="mkv"><b>显示</b><span class="v">66px 卡片在预览区底部滑出；新结果覆盖旧结果，不叠加</span></div>
+        <div class="msrow"><span class="mtag">2.8 秒自动收起</span><span class="mtag dim">叠层隐藏时不弹</span><span class="mtag dim">待审核非空且非预览 tab 不显示</span></div>
+      </div>
+      <div class="snote"><span class="ico" style="width:11px;height:11px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 12h4v2H4zm-2 2h2v4H2zm2 4h4v2H4zM8 6h2v12H8zm10 0h2v12h-2zm-6 8h2v4h-2zm2-2h4v2h-4zm0 6h4v2h-4zM10 4h8v2h-8z"/></svg></span><span><b>参考 ui.rs</b>：仅当 !overlayHidden 且（dock-tab 为画面预览，或 dock-tab 为待审核且 pending-count 为 0）时渲染；Timer 2800ms，新结果重启计时。不显示时不占位。</span></div>
+    </div>
+
+    <div class="scell">
+      <div class="shd"><span class="ssticker butter"><span class="ico" style="width:13px;height:13px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z"/></svg></span></span><h2>O10 结果反馈卡 · 待审 / 失败</h2><span class="sbadge butter">反馈</span></div>
+      <div class="sctx">待审 reason 原文；失败为「点歌失败」+ reason</div>
+      <div class="sbody">
+        <div class="mresult pending"><div class="l"><span class="ico" style="width:11px;height:11px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5h8v2H8zm0 14h8v2H8zM6 7h2v2H6zm0 10h2v2H6zM16 7h2v2h-2zm0 10h2v2h-2zM4 9h2v8H4zm14 0h2v8h-2zM4 2h2v2H4zm0 17h2v2H4zm14 0h2v2h-2zm0-17h2v2h-2zM2 4h2v2H2zm18 0h2v2h-2zm-9 5h2v4h-2zm2 4h2v2h-2z"/></svg></span>等待主播审核</div><div class="d">阿晴 · 盲盒 · 流行</div></div>
+        <div class="mresult pending"><div class="l"><span class="ico" style="width:11px;height:11px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5h8v2H8zm0 14h8v2H8zM6 7h2v2H6zm0 10h2v2H6zM16 7h2v2h-2zm0 10h2v2h-2zM4 9h2v8H4zm14 0h2v8h-2zM4 2h2v2H4zm0 17h2v2H4zm14 0h2v2h-2zm0-17h2v2h-2zM2 4h2v2H2zm18 0h2v2h-2zm-9 5h2v4h-2zm2 4h2v2h-2z"/></svg></span>队列已满，等待审核</div><div class="d">晚风 · 夜曲</div></div>
+        <div class="mresult failed"><div class="l"><span class="ico" style="width:11px;height:11px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M7 19H5v-2h2zm12 0h-2v-2h2zM9 15v2H7v-2zm8 2h-2v-2h2zm-6-2H9v-2h2zm4 0h-2v-2h2zm-2-2h-2v-2h2zm-2-2H9V9h2zm4 0h-2V9h2zM9 9H7V7h2zm8 0h-2V7h2zM7 7H5V5h2zm12 0h-2V5h2z"/></svg></span>点歌失败　主播已停止点歌</div><div class="d">松果 · 一路向北</div></div>
+      </div>
+      <div class="snote"><span class="ico" style="width:11px;height:11px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 12h4v2H4zm-2 2h2v4H2zm2 4h4v2H4zM8 6h2v12H8zm10 0h2v12h-2zm-6 8h2v4h-2zm2-2h4v2h-4zm0 6h4v2h-4zM10 4h8v2h-8z"/></svg></span><span><b>参考 request_feedback.rs</b>：待审只显示 reason；失败为「点歌失败」+ reason。其余失败原因：请勿重复点歌 / 已达个人点歌上限 / 已有人点过 / 未通过审核；通过 / 拒绝也会触发新结果。</span></div>
+    </div>
+
+    <div class="scell">
+      <div class="shd"><span class="ssticker lilac"><span class="ico" style="width:13px;height:13px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 2h16v2H4zm2 5h2v2H6zm4 0h8v2h-8zm-4 4h2v2H6zm4 0h8v2h-8zm-4 4h2v2H6zm4 0h8v2h-8zm-6 5h16v2H4zM2 4h2v16H2zm18 0h2v16h-2z"/></svg></span></span><h2>O11 待审核 · 空态与首行键帽</h2><span class="sbadge">空态</span></div>
+      <div class="sctx">空态三种原因分支；列表仅首行带 F6 / F7 键帽</div>
+      <div class="sbody">
+        <div class="mempty small"><b>暂无待审核点歌</b><span>未连接弹幕：弹幕状态标签 · 去「直播设置」</span><span class="mbtn rose">直播设置</span></div>
+        <div class="mhint">接收关：「已暂停接收点歌」+「恢复点歌」<br>审核关：「符合规则的点歌会自动入队」+「点歌规则」</div>
+        <div class="msrow"><span class="mtag mint">首行：通过 F6</span><span class="mtag">拒绝 F7</span><span class="mtag dim">其余行：仅「通过 / 拒绝」按钮</span></div>
+        <div class="mhint">已连接且审核开启：观众可发送「点歌 晴天」或「排一首 晴天」</div>
+      </div>
+      <div class="snote"><span class="ico" style="width:11px;height:11px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 12h4v2H4zm-2 2h2v4H2zm2 4h4v2H4zM8 6h2v12H8zm10 0h2v12h-2zm-6 8h2v4h-2zm2-2h4v2h-4zm0 6h4v2h-4zM10 4h8v2h-8z"/></svg></span><span><b>参考 ui.rs</b>：待审核为空 ≠ 弹幕未连接；空态按 accepting / connected / review-enabled 分支。F6 / F7 只处理最早一条；处理后该请求从列表消失并更新计数，键帽移到新的首行。</span></div>
+    </div>
+
+    <div class="scell danger">
+      <div class="shd"><span class="ssticker"><span class="ico" style="width:13px;height:13px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z"/></svg></span></span><h2>O12 错误与不显示 · 不伪造</h2><span class="sbadge red">错误</span></div>
+      <div class="sctx">queue-changed · 复制失败 · 叠层隐藏 · 最近弹幕空</div>
+      <div class="sbody">
+        <div class="mtoast err"><span class="ico" style="width:11px;height:11px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z"/></svg></span><span>队列已变化，请重新选择待唱歌曲</span></div>
+        <div class="mtoast err"><span class="ico" style="width:11px;height:11px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z"/></svg></span><span>歌名复制失败，请重试</span></div>
+        <div class="mtoast info"><span class="ico" style="width:11px;height:11px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M10 18H8v-2h2zm-2-2H6v-2h2zm4-2v2h-2v-2zm-6 0H4v-2h2zm8 0h-2v-2h2zm2-2h-2v-2h2zm2-2h-2V8h2zm2-2h-2V6h2z"/></svg></span><span>已复制歌名《青花瓷》</span></div>
+        <div class="mhint">叠层隐藏 → 预览「叠层已隐藏」、结果卡不弹；OBS 未连接写明原因</div>
+        <div class="mhint wrap">最近弹幕空：未配房间 / 连接中 / 失败 / 仅点歌筛选为空 / 暂无事件；未记录字段显示「未记录」</div>
+      </div>
+      <div class="snote"><span class="ico" style="width:11px;height:11px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z"/></svg></span><span>队列操作失败使用后端原文并保留当前选择。挂起正在演唱的曲目：本首计时结束并回到待命。清空：休息中禁用；待唱或挂起大于 0 才可用；确认文案含挂起数，保留待审核。</span></div>
+    </div>
+
+  </div>
+</div>
+</body></html>

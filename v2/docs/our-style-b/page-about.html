@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset="utf-8"><title>舟粥电台 · 关于与更新 1380</title><style>
 
+
 @font-face{font-family:ZCOOL;src:url(ZCOOLKuaiLe-Regular.ttf)}
 *{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;background:#FFF6EC;color:#5B3B4A;font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;overflow:hidden}
 .ico{display:inline-flex;align-items:center;justify-content:center;flex:none;vertical-align:middle}.ico svg{width:100%;height:100%;display:block}
@@ -16,206 +17,202 @@
 @media (max-width:1200px){.qrow.extra{display:none}}
 
 
-:root{--cocoa:#5B3B4A;--berry:#C34A77;--ink2:#7B5A63;--weak:#A3868C}
-.wrap{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:14px}
-.tabs{display:flex;align-items:center;gap:8px;height:38px;flex:none}
-.tab{height:38px;display:inline-flex;align-items:center;gap:7px;padding:0 18px;border-radius:16px;border:2px solid transparent;font-size:13px;font-weight:700;color:#8C6A72}
-.tab.active{background:#FFFCF7;border-color:#5B3B4A;box-shadow:0 3px 0 #5B3B4A;color:#5B3B4A}
-.tab .tdot{width:8px;height:8px;border-radius:50%;background:#C34A77;border:1.5px solid #5B3B4A}
-.card{background:#FFFCF7;border:2px solid #5B3B4A;box-shadow:0 5px 0 #5B3B4A;border-radius:26px;padding:16px 20px;display:flex;flex-direction:column;min-height:0;min-width:0}
-.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
-.sec-title{font-family:ZCOOL,sans-serif;font-size:22px;line-height:1.1;display:flex;align-items:center;gap:9px;white-space:nowrap}
-.chip-ico{width:30px;height:30px;border-radius:11px;border:2px solid #5B3B4A;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 2px 0 #5B3B4A;background:#FFF1DF}
-.chip-ico.pink{background:#FFD2DF}.chip-ico.butter{background:#FFE8A7}.chip-ico.mint{background:#C8EBDD}.chip-ico.lilac{background:#E6D9FF}.chip-ico.cream{background:#FFF1DF}
-.note{font-size:11px;color:#96777D;font-weight:600;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-.hint{font-size:11px;line-height:1.5;color:#8C6E76}
-.hint b{color:#5B3B4A}
-.divider{height:1.5px;background:#F0DDD0;margin:11px 0;flex:none}
-.lede{font-size:12px;line-height:1.55;color:#7B5A63;margin:8px 0 0}
-.lbl{font-size:12px;font-weight:700;color:#6C4B54}
-.mono{font-family:Consolas,monospace}
-.btn{height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 13px;border-radius:15px;border:2px solid #5B3B4A;background:#FFFCF7;font-size:12px;font-weight:700;box-shadow:0 3px 0 #5B3B4A;color:#5B3B4A;white-space:nowrap;flex:none}
-.btn.primary{background:#C34A77;color:#fff}
-.btn.small{height:32px;padding:0 11px;border-radius:13px;font-size:11.5px}
-.chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:12px;border:1.5px solid #5B3B4A;font-size:10.5px;font-weight:800;white-space:nowrap;line-height:1;flex:none}
-.chip.mint{background:#C8EBDD}.chip.butter{background:#FFE8A7}.chip.pink{background:#FFD9E5}.chip.lilac{background:#E6D9FF}.chip.rose{background:#FFE1DC;color:#9E355D}.chip.plain{background:#FFF7EF;color:#7B5A63}
-.keycap{font-family:Consolas,monospace;font-weight:800;font-size:15px;min-width:52px;height:34px;display:inline-flex;align-items:center;justify-content:center;padding:0 9px;background:#FFF2C9;border:2px solid #5B3B4A;border-radius:12px;color:#5B3B4A;box-shadow:0 3px 0 #5B3B4A;flex:none}
-.keycap.sm{font-size:12px;min-width:30px;height:24px;padding:0 6px;border-radius:8px;box-shadow:0 2px 0 #5B3B4A}
-.field{display:flex;flex-direction:column;gap:6px;min-width:0}
-.field>label{font-size:12px;font-weight:700;color:#6C4B54;display:flex;align-items:center;gap:6px}
-.inp{height:42px;border:2px solid #5B3B4A;border-radius:16px;background:#FFF9F2;display:flex;align-items:center;gap:8px;padding:0 13px;font-size:13px;color:#5B3B4A;box-shadow:inset 0 2px 0 #F3E4D8}
-.inp.readonly{background:#FFF3E8;box-shadow:none}
-.inp .val{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.inp .suffix{margin-left:auto;font-size:10px;color:#A3868C;font-weight:600;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-.ro{padding:2px 7px;border-radius:9px;background:#F3E3D6;font-size:9px;color:#8C6E76;font-weight:700;display:inline-flex;align-items:center;border:1px solid #DCC3B5}
-.toggle{width:46px;height:26px;border-radius:15px;border:2px solid #5B3B4A;background:#E9DAD0;position:relative;flex:none}
-.toggle i{position:absolute;top:1px;left:1px;width:20px;height:20px;border-radius:50%;background:#FFFCF7;border:2px solid #5B3B4A;box-sizing:border-box;display:block}
-.toggle.on{background:#FFB4C9}
-.toggle.on i{left:21px;background:#FFE4ED}
-.toggle-row{display:flex;align-items:center;gap:10px}
-.toggle-row .tr-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.toggle-row .tr-main b{font-size:12.5px;line-height:1.25;color:#5B3B4A}
-.toggle-row .tr-main span{font-size:10.5px;line-height:1.4;color:#8C6E76}
-.stepper{display:inline-flex;align-items:center;height:40px;border:2px solid #5B3B4A;border-radius:15px;background:#FFFCF7;box-shadow:0 3px 0 #5B3B4A;overflow:hidden;flex:none}
-.stepper .step{width:32px;height:100%;display:flex;align-items:center;justify-content:center;background:#FFF0CC;font-size:17px;font-weight:800;color:#5B3B4A;padding-bottom:2px}
-.stepper .num{width:48px;text-align:center;font-family:Consolas,monospace;font-size:19px;font-weight:800;color:#5B3B4A}
-.two-col{flex:1;min-height:0;display:flex;gap:16px}
-.tip-strip{background:#FFF1D6;border:2px solid #5B3B4A;border-radius:18px;padding:9px 14px;display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;color:#7B5A63;box-shadow:0 3px 0 #D9BFB4;flex:none}
-.mini-warn{display:flex;gap:7px;align-items:flex-start;background:#FFF4D9;border:1.5px dashed #CFA95F;border-radius:14px;padding:7px 9px;font-size:10.5px;line-height:1.45;color:#7C5A37;font-weight:600}
 
-
-.about-wrap{gap:14px}
-.hero-about{flex:none;flex-direction:row;align-items:center;gap:18px;padding:15px 22px}
-.ha-left{display:flex;align-items:center;gap:16px;flex:1;min-width:0}
-.brand-icon.xl{width:84px;height:84px;border-radius:26px;box-shadow:0 5px 0 #5B3B4A;background:#FFE4ED}
-.brand-icon.xl img{width:54px;height:54px}
-.ha-title{font-family:ZCOOL;font-size:36px;line-height:1;display:flex;align-items:baseline;gap:10px}
-.ha-title .ha-sub{font-family:"Microsoft YaHei UI";font-size:13px;font-weight:700;color:#B0426B}
-.ha-desc{font-size:12px;color:#7B5A63;margin-top:7px;line-height:1.5}
-.ha-chips{display:flex;gap:7px;margin-top:9px;align-items:center}
-.ha-right{width:456px;flex:none;display:flex;flex-direction:column;gap:7px}
-.unsigned-box{display:flex;gap:9px;align-items:flex-start;background:#FFF1D6;border:2px solid #5B3B4A;border-radius:18px;padding:9px 12px;box-shadow:0 3px 0 #5B3B4A}
-.unsigned-box b{display:block;font-size:12px}
-.unsigned-box .ub-txt{display:block;font-size:10.5px;line-height:1.5;color:#7B5A63;margin-top:2px}
-.ha-links{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#8C6E76;padding:0 4px}
-.about-cols{flex:1}
-.about-left{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}
-.about-right{width:452px;flex:none;display:flex;flex-direction:column;gap:14px}
-.about-left .card,.about-right .card{flex:none;padding:15px 20px 15px}
-.about-left .update-card{flex:none;padding-bottom:14px}
-.ver-row{display:flex;align-items:stretch;gap:10px;margin-top:9px}
-.ver-block{flex:1;background:#FFF7EF;border:1.5px solid #EBD8CC;border-radius:18px;padding:7px 13px 8px}
-.ver-block .lbl,.ver-status .lbl{font-size:10.5px;color:#96777D}
-.ver-num{font-family:Consolas;font-size:31px;font-weight:800;line-height:1.15;color:#5B3B4A}
-.ver-block .hint{font-size:10px}
-.ver-status{flex:1;background:#FFF7EF;border:1.5px solid #EBD8CC;border-radius:18px;padding:7px 13px 8px}
-.vs-line{display:flex;align-items:center;gap:6px;margin:6px 0 4px}
-.vs-line b{font-size:15px}
-.ver-status .hint{font-size:10px}
-.upd-actions{display:flex;gap:8px;margin-top:10px;align-items:center}
-.us-strip{display:flex;align-items:center;gap:7px;margin-top:10px;background:#FFF1D6;border:2px solid #5B3B4A;border-radius:17px;padding:7px 10px;box-shadow:0 3px 0 #D9BFB4}
-.us{flex:1;display:flex;align-items:center;gap:7px;min-width:0}
-.us .un{width:24px;height:24px;border-radius:9px;background:#FFFCF7;border:2px solid #5B3B4A;display:flex;align-items:center;justify-content:center;font-family:Consolas;font-size:11px;font-weight:800;flex:none}
-.us b{display:block;font-size:11px;line-height:1.3;white-space:nowrap}
-.us span{display:block;font-size:9.5px;color:#8C6E76;line-height:1.35;white-space:nowrap}
-.uarrow{font-family:Consolas;font-weight:800;color:#B0426B;font-size:13px}
-.upd-note{margin-top:8px;font-size:10.5px;line-height:1.5;color:#8C6E76}
-.rel-note{margin-top:auto;background:#FFF7EF;border:1.5px solid #EBD8CC;border-radius:18px;padding:8px 13px 9px}
-.rel-title{font-size:11px;font-weight:800;color:#6C4B54;display:flex;align-items:center;gap:6px}
-.rel-title .chip{height:20px;font-size:9.5px;padding:0 7px}
-.rel-items{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-top:6px}
-.rel-item{display:flex;align-items:center;gap:6px;font-size:10.5px;line-height:1.45;color:#7B5A63}
-.rel-item.wide{grid-column:1 / -1}
-.backup-card{flex:1 !important;padding-bottom:13px !important}
-.lic-rows{display:flex;flex-direction:column;gap:6px;margin-top:6px;flex:1;justify-content:space-evenly}
-.lic-rows .lic-row{margin-top:0}
-.bk-rows{display:flex;flex-direction:column;justify-content:space-evenly;flex:1;margin-top:4px}
-.bk-row{display:flex;gap:9px;align-items:flex-start}
-.bk-tip{margin-top:8px;display:flex;align-items:center;gap:9px;background:#FFF1D6;border:2px solid #5B3B4A;border-radius:16px;padding:6px 11px;box-shadow:0 3px 0 #D9BFB4;flex:none}
-.bk-tip img{width:30px;height:30px;image-rendering:pixelated;flex:none}
-.bk-tip b{display:block;font-family:ZCOOL;font-size:15px;font-weight:400;line-height:1.2}
-.bk-tip span{display:block;font-size:10px;color:#8A6970;margin-top:1px}
-.bk-row .bn{width:22px;height:22px;border-radius:8px;background:#FFD2DF;border:1.5px solid #5B3B4A;display:flex;align-items:center;justify-content:center;font-family:Consolas;font-size:11px;font-weight:800;flex:none}
-.bk-row b{display:block;font-size:11.5px;line-height:1.35}
-.bk-row span{display:block;font-size:10px;color:#8C6E76;line-height:1.45}
-.bk-tip{margin-top:auto;display:flex;align-items:center;gap:9px;background:#FFF1D6;border:2px solid #5B3B4A;border-radius:16px;padding:6px 11px;box-shadow:0 3px 0 #D9BFB4}
-.bk-tip img{width:30px;height:30px;image-rendering:pixelated;flex:none}
-.bk-tip b{display:block;font-family:ZCOOL;font-size:15px;font-weight:400;line-height:1.2}
-.bk-tip span{display:block;font-size:10px;color:#8A6970;margin-top:1px}
-.path-row{display:flex;gap:9px;margin-top:9px;align-items:center}
-.path-box{flex:1;min-width:0;height:40px;display:flex;align-items:center;padding:0 11px;background:#FFF3E8;border:2px solid #5B3B4A;border-radius:15px;font-family:Consolas;font-size:11px;font-weight:700;color:#5B3B4A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.data-card .hint{margin-top:8px;font-size:10px}
-.file-chips{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
-.fchip{font-family:Consolas;font-size:10px;background:#FFF2E3;border:1.5px solid #E2CABA;border-radius:9px;padding:2px 8px;color:#7B5A63}
-.lic-card{flex:1 !important}
-.lic-row{display:flex;align-items:center;gap:10px;background:#FFF7EF;border:1.5px solid #EBD8CC;border-radius:16px;padding:4px 8px 4px 12px;margin-top:6px}
-.lic-row>div{flex:1;min-width:0}
-.lic-row b{display:block;font-size:11.5px;line-height:1.3}
-.lic-row .ld{display:block;font-size:10px;color:#8C6E76;line-height:1.4}
-.lic-row .btn{height:27px;padding:0 11px;border-radius:11px;font-size:11px;box-shadow:0 2px 0 #5B3B4A}
-.lic-hint{margin-top:auto;background:#F5EEFF;border:1.5px solid #CDBBEF;border-radius:13px;padding:6px 9px;font-size:10px;line-height:1.5;color:#6C598C}
-
-
+.ab-wrap{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:12px}
+.ab-card{background:#FFFCF7;border:2px solid #5B3B4A;border-radius:24px;box-shadow:0 5px 0 #5B3B4A;min-width:0}
+.ab-hero{flex:none;display:flex;align-items:center;gap:16px;padding:12px 20px}
+.ab-hl{display:flex;align-items:center;gap:14px;flex:1;min-width:0}
+.brand-icon.xl{width:72px;height:72px;border-radius:22px;box-shadow:0 4px 0 #5B3B4A;background:#FFE4ED;flex:none}
+.brand-icon.xl img{width:46px;height:46px}
+.ab-title{font-family:ZCOOL;font-size:32px;line-height:1;display:flex;align-items:baseline;gap:9px}
+.ab-title .ab-sub{font-family:"Microsoft YaHei UI";font-size:12px;font-weight:700;color:#B0426B}
+.ab-desc{font-size:11.5px;color:#7B5A63;margin-top:6px;line-height:1.45}
+.ab-chips{display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap}
+.ab-chip{display:inline-flex;align-items:center;gap:4px;height:23px;padding:0 9px;border-radius:12px;border:1.5px solid #5B3B4A;font-size:10px;font-weight:800;white-space:nowrap;line-height:1;flex:none}
+.ab-chip.butter{background:#FFE8A7}.ab-chip.mint{background:#C8EBDD}.ab-chip.rose{background:#FFE1DC;color:#9E355D}.ab-chip.plain{background:#FFF7EF;color:#7B5A63}.ab-chip.lilac{background:#E6D9FF}.ab-chip.mono{font-family:Consolas}
+.ab-hr{width:430px;flex:none;display:flex;flex-direction:column;gap:6px}
+.ab-unsigned{display:flex;gap:9px;align-items:flex-start;background:#FFF1D6;border:2px solid #5B3B4A;border-radius:16px;padding:8px 11px;box-shadow:0 3px 0 #5B3B4A}
+.ab-unsigned b{display:block;font-size:11.5px}
+.ab-unsigned .ub-txt{display:block;font-size:10px;line-height:1.5;color:#7B5A63;margin-top:1px}
+.ab-linkline{display:flex;align-items:center;gap:6px;font-size:10px;color:#8C6E76;padding:0 4px;white-space:nowrap}
+.ab-cols{flex:1;min-height:0;display:flex;gap:16px}
+.ab-left{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.ab-right{width:430px;flex:none;display:flex;flex-direction:column;gap:12px;min-height:0}
+.ab-chead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
+.ab-sec{font-family:ZCOOL;font-size:21px;line-height:1.1;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.ab-note{font-size:10px;color:#96777D;font-weight:600;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.ab-ci{width:28px;height:28px;border-radius:10px;border:2px solid #5B3B4A;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 2px 0 #5B3B4A}
+.ab-ci.pink{background:#FFD2DF}.ab-ci.butter{background:#FFE8A7}.ab-ci.mint{background:#C8EBDD}.ab-ci.lilac{background:#E6D9FF}
+.ab-btn{height:34px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 13px;border-radius:14px;border:2px solid #5B3B4A;background:#FFFCF7;font-size:11.5px;font-weight:700;box-shadow:0 3px 0 #5B3B4A;color:#5B3B4A;white-space:nowrap;text-decoration:none;flex:none}
+.ab-btn.primary{background:#C34A77;color:#fff}
+.ab-btn.small{height:30px;padding:0 10px;border-radius:12px;font-size:10.5px;box-shadow:0 2px 0 #5B3B4A}
+.ab-upd{flex:1;min-height:0;padding:13px 20px 13px;display:flex;flex-direction:column;overflow:hidden}
+.ab-verrow{display:flex;gap:10px;margin-top:9px;flex:none}
+.ab-verblock{flex:1;background:#FFF7EF;border:1.5px solid #EBD8CC;border-radius:17px;padding:7px 12px 8px;min-width:0}
+.ab-verblock.status{flex:1.28}
+.ab-lbl{font-size:10px;color:#96777D;font-weight:600}
+.ab-vernum{font-family:Consolas;font-size:30px;font-weight:800;line-height:1.15;color:#5B3B4A}
+.ab-hint{font-size:10px;line-height:1.45;color:#8C6E76;display:block}
+.ab-vsline{display:flex;align-items:center;gap:7px;margin:4px 0 3px;min-height:30px}
+.ab-vsline b{font-size:22px;font-weight:800;color:#5B3B4A;line-height:1}
+.ab-vsline .ab-chip{height:21px}
+.ab-actions{display:flex;gap:8px;margin-top:9px;align-items:center;flex:none}
+.ab-actions-note{margin-left:auto;font-size:9.5px;color:#A3868C;line-height:1.4;text-align:right}
+.ab-flow{display:flex;align-items:center;gap:6px;margin-top:9px;background:#FFF1D6;border:2px solid #5B3B4A;border-radius:17px;padding:7px 9px;box-shadow:0 3px 0 #D9BFB4;flex:none}
+.ab-step{flex:1;display:flex;align-items:center;gap:6px;min-width:0}
+.ab-sn{width:24px;height:24px;border-radius:9px;background:#FFFCF7;border:2px solid #5B3B4A;display:flex;align-items:center;justify-content:center;font-family:Consolas;font-size:11px;font-weight:800;flex:none}
+.ab-step.active .ab-sn{background:#FFB7C9}
+.ab-step.done .ab-sn{background:#C8EBDD}
+.ab-step b{display:block;font-size:10.5px;line-height:1.25;white-space:nowrap}
+.ab-sd{display:block;font-size:9px;color:#8C6E76;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab-arrow{font-family:Consolas;font-weight:800;color:#B0426B;font-size:12px;flex:none}
+.ab-branchline{display:flex;align-items:center;gap:5px;font-size:9.5px;color:#8C6E76;line-height:1.45;margin-top:6px;flex:none}
+.ab-branchline b{color:#6C4B54}
+.ab-updnotes{display:flex;gap:10px;margin-top:8px;flex:1;min-height:0}
+.ab-scope{width:234px;flex:none;background:#FFF7EF;border:1.5px solid #EBD8CC;border-radius:17px;padding:8px 11px;display:flex;flex-direction:column;gap:6px;min-height:0}
+.ab-scope-h{font-size:10.5px;font-weight:800;display:flex;align-items:center;gap:5px;color:#6C4B54}
+.ab-files{display:flex;flex-wrap:wrap;gap:4px}
+.ab-files code{font-family:Consolas;font-size:9px;background:#FFF2E3;border:1px solid #E2CABA;border-radius:7px;padding:2px 5px;color:#7B5A63}
+.ab-scope p{margin:0;font-size:9.5px;line-height:1.5;color:#7B5A63}
+.ab-rules{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:5px}
+.ab-rule{display:flex;gap:7px;align-items:flex-start;background:#FFF7EF;border:1.5px solid #EBD8CC;border-radius:14px;padding:5px 8px;flex:1}
+.ab-dot{width:18px;height:18px;border-radius:7px;border:1.5px solid #5B3B4A;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex:none;font-family:Consolas;line-height:1}
+.ab-dot.mint{background:#C8EBDD}.ab-dot.rose{background:#FFD9E5;color:#9E355D}.ab-dot.butter{background:#FFE8A7}
+.ab-rule b{display:block;font-size:10.5px;line-height:1.3}
+.ab-rt{display:block;font-size:9.5px;line-height:1.4;color:#8C6E76}
+.ab-manual{flex:none;padding:12px 20px 12px;display:flex;flex-direction:column;gap:8px}
+.ab-msteps{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.ab-mstep{display:flex;gap:8px;align-items:flex-start;min-width:0}
+.ab-mn{width:21px;height:21px;border-radius:8px;background:#FFD2DF;border:1.5px solid #5B3B4A;display:flex;align-items:center;justify-content:center;font-family:Consolas;font-size:10px;font-weight:800;flex:none}
+.ab-mstep b{display:block;font-size:11px;line-height:1.3}
+.ab-mstep span.ab-mt{display:block;font-size:9.5px;color:#8C6E76;line-height:1.45}
+.ab-tip{margin-top:2px;display:flex;align-items:center;gap:9px;background:#FFF1D6;border:2px solid #5B3B4A;border-radius:15px;padding:6px 10px;box-shadow:0 3px 0 #D9BFB4;flex:none}
+.ab-tip img{width:28px;height:28px;image-rendering:pixelated;flex:none}
+.ab-tip b{display:block;font-family:ZCOOL;font-size:14px;font-weight:400;line-height:1.2}
+.ab-tip .ab-tt{display:block;font-size:9.5px;color:#8A6970;margin-top:1px;line-height:1.4}
+.ab-data{flex:none;padding:12px 16px;display:flex;flex-direction:column;gap:7px}
+.ab-pathrow{display:flex;gap:8px;align-items:center;flex:none}
+.ab-path{flex:1;min-width:0;height:34px;display:flex;align-items:center;padding:0 10px;background:#FFF3E8;border:2px solid #5B3B4A;border-radius:13px;font-family:Consolas;font-size:10.5px;font-weight:700;color:#5B3B4A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab-data .ab-hint{margin:0}
+.ab-filechips{display:flex;gap:5px;flex-wrap:wrap}
+.ab-filechips span{font-family:Consolas;font-size:9px;background:#FFF2E3;border:1.5px solid #E2CABA;border-radius:8px;padding:2px 7px;color:#7B5A63}
+.ab-rel{flex:none;padding:12px 16px 11px;display:flex;flex-direction:column;gap:7px}
+.ab-rgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px 8px}
+.ab-ri{display:flex;align-items:center;gap:5px;font-size:10px;line-height:1.35;color:#6C4B54;font-weight:600;min-width:0}
+.ab-rellink{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:#B0426B;text-decoration:none;margin-top:1px}
+.ab-lic{flex:1;min-height:0;padding:12px 16px 11px;display:flex;flex-direction:column;gap:6px}
+.ab-licrows{display:flex;flex-direction:column;gap:5px;margin-top:1px}
+.ab-licrow{display:flex;align-items:center;gap:8px;background:#FFF7EF;border:1.5px solid #EBD8CC;border-radius:13px;padding:4px 6px 4px 10px;min-height:34px}
+.ab-licrow>div{flex:1;min-width:0}
+.ab-licrow b{display:block;font-size:10.5px;line-height:1.25}
+.ab-ld{display:block;font-size:9px;color:#8C6E76;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab-licrow .ab-btn{height:24px;padding:0 9px;border-radius:10px;font-size:9.5px;box-shadow:0 2px 0 #5B3B4A}
+.ab-lichint{margin-top:auto;background:#F5EEFF;border:1.5px solid #CDBBEF;border-radius:12px;padding:6px 9px;font-size:9.5px;line-height:1.5;color:#6C598C}
+.ab-scrollhint{display:none}
+@media (max-width:1100px){
+ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
+ .app{height:auto;min-height:100vh;overflow:visible}
+ .side{height:100vh;position:sticky;top:0;align-self:flex-start}
+ .main{overflow:visible;padding:0 16px 18px;min-height:auto}
+ .topbar{height:64px}
+ .content{flex:none;display:block}
+ .ab-wrap{gap:10px}
+ .ab-hero{padding:10px 14px;gap:10px;align-items:center}
+ .brand-icon.xl{width:58px;height:58px;border-radius:19px}
+ .brand-icon.xl img{width:38px;height:38px}
+ .ab-title{font-size:27px}
+ .ab-desc{display:none}
+ .ab-hr{display:none}
+ .ab-chips{margin-top:6px}
+ .ab-cols{flex-direction:column;gap:10px;flex:none}
+ .ab-left,.ab-right{width:auto;flex:none;gap:10px}
+ .ab-upd{flex:none;padding:12px 14px}
+ .ab-scrollhint{display:flex;align-items:center;justify-content:center;gap:6px;font-size:10px;font-weight:600;color:#96777D;padding:1px 0 1px}
+ .ab-chead{flex-wrap:wrap}
+ .ab-flow{gap:4px;padding:6px 7px}
+ .ab-sd{display:none}
+ .ab-step b{font-size:10px;white-space:normal;line-height:1.25}
+ .ab-branchline{align-items:flex-start}
+ .ab-updnotes{flex:none;gap:8px}
+ .ab-scope{width:224px}
+ .ab-manual{padding:12px 14px}
+ .ab-data,.ab-rel,.ab-lic{padding:12px 14px}
+ .ab-lic{flex:none}
+}
 </style></head><body><div class="app">
-<aside class="side"><div class="brand"><span class="brand-icon"><img src="app-icon-64.png"></span><div><b>舟粥电台</b><small>奶油色直播台</small></div></div><div class="side-label">主播台</div><div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M10 2h4v2h-4zM8 4h2v10H8zm2 10h4v2h-4zm4-10h2v10h-2zM4 10h2v6H4zm2 6h2v2H6zm2 2h8v2H8zm8-2h2v2h-2zm2-6h2v6h-2zm-7 10h2v2h-2z"/></svg></span></span><span class="nav-label">总览</span></div><div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M4 2h16v2H4zm2 5h2v2H6zm4 0h8v2h-8zm-4 4h2v2H6zm4 0h8v2h-8zm-4 4h2v2H6zm4 0h8v2h-8zm-6 5h16v2H4zM2 4h2v16H2zm18 0h2v16h-2z"/></svg></span></span><span class="nav-label">点歌队列</span><span class="nav-count">4</span></div><div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M5 20h3v2H3v-6h2zm16 2h-5v-2h3v-4h2zm-11-2H8v-2h2zm6 0h-2v-2h2zm-2-2h-4v-2h4zm-7-2H5v-3h2zm12 0h-2v-3h2zM5 13H3v-2h2zm16 0h-2v-2h2zM9 9H3v2H1V7h8zm14 2h-2V9h-6V7h8zM11 7H9V3h2zm4 0h-2V3h2zm-2-4h-2V1h2z"/></svg></span></span><span class="nav-label">弹幕事件</span></div><div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M8 5h8v2H8zm0 14h8v2H8zM6 7h2v2H6zm0 10h2v2H6zM16 7h2v2h-2zm0 10h2v2h-2zM4 9h2v8H4zm14 0h2v8h-2zM4 2h2v2H4zm0 17h2v2H4zm14 0h2v2h-2zm0-17h2v2h-2zM2 4h2v2H2zm18 0h2v2h-2zm-9 5h2v4h-2zm2 4h2v2h-2z"/></svg></span></span><span class="nav-label">直播管理</span></div><div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M5 20h3v2H3v-6h2zm16 2h-5v-2h3v-4h2zm-11-2H8v-2h2zm6 0h-2v-2h2zm-2-2h-4v-2h4zm-7-2H5v-3h2zm12 0h-2v-3h2zM5 13H3v-2h2zm16 0h-2v-2h2zM9 9H3v2H1V7h8zm14 2h-2V9h-6V7h8zM11 7H9V3h2zm4 0h-2V3h2zm-2-4h-2V1h2z"/></svg></span></span><span class="nav-label">点歌统计</span></div><div class="side-label">配置</div><div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="#5B3B4A"><path d="M4 2h16v2H4zm0 18h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zm-4 8h2v2h-2zm-2 2h2v2h-2zm4 0h2v2h-2zm-8 0h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2z"/><path d="M20 16h2v2h-2zM8 16h2v2H8zm-2 2h2v2H6zM8 6h2v2H8zM6 8h2v2H6zm2 2h2v2H8zm2-2h2v2h-2z"/></g></svg></span></span><span class="nav-label">叠层编辑</span></div><div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M4 6h7v2H4zm0 10h7v2H4zM2 8h2v8H2zm18-2h-7v2h7zm0 10h-7v2h7zm2-8h-2v8h2zM7 11h10v2H7z"/></svg></span></span><span class="nav-label">直播设置</span></div><div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M10 18H8v-2h2zm-2-2H6v-2h2zm4-2v2h-2v-2zm-6 0H4v-2h2zm8 0h-2v-2h2zm2-2h-2v-2h2zm2-2h-2V8h2zm2-2h-2V6h2z"/></svg></span></span><span class="nav-label">点歌规则</span></div><div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M16 2h4v2h-4zm2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2H8zm-2 2h2v2H6zm-2 2h2v2H4zm-2-2h2v4H2zm2-2h2v2H4zm2-2h2v2H6zm2-2h2v2H8zm2-2h2v2h-2zm2-2h2v2h-2zm2-2h2v2h-2zm0 2h2v2h-2zm2-2h2v2h-2zm0 8h2v2h-2zm0 8h2v2h-2zm-4-4h2v2h-2zm8 0h2v2h-2zm-6-2h2v2h-2zm4 0h2v2h-2zm0 4h2v2h-2zm-4 0h2v2h-2zM4 2h2v2H4zM2 4h2v2H2zm2 2h2v2H4zm2-2h2v2H6zm14 6h2v2h-2zM8 20h2v2H8z"/></svg></span></span><span class="nav-label">快捷键</span></div><div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M4 12h4v2H4zm-2 2h2v4H2zm2 4h4v2H4zM8 6h2v12H8zm10 0h2v12h-2zm-6 8h2v4h-2zm2-2h4v2h-4zm0 6h4v2h-4zM10 4h8v2h-8z"/></svg></span></span><span class="nav-label">本地曲库</span><span class="nav-count">8</span></div><div class="nav active"><span class="nav-ico nav-ico-active"><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M13 22h-2v-2h2zm-2-2H9v-2h2zm4 0h-2v-2h2zm-6-2H7v-2h2zm8 0h-2v-2h2zM7 16H5v-2h2zm12 0h-2v-2h2zM5 14H3v-2h2zm16 0h-2v-2h2zM3 12H1V6h2zm20 0h-2V6h2zM13 8h-2V6h2zM5 6H3V4h2zm6 0H9V4h2zm4 0h-2V4h2zm6 0h-2V4h2zM9 4H5V2h4zm10 0h-4V2h4z"/></svg></span></span><span class="nav-label">关于与更新</span></div><div class="side-spacer"></div><div class="mascot-tip"><img src="app-icon-64.png"><div><b>今日也要闪闪发光</b><span>一首一首，慢慢唱。</span></div></div><div class="version">v0.1.1 · 未签名</div></aside>
-<main class="main"><div class="topbar"><div class="page-title">关于与更新<span class="title-spark"><span class="ico" style="width:20px;height:20px;color:#FF9DBB"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#FF9DBB" d="M5 20h3v2H3v-6h2zm16 2h-5v-2h3v-4h2zm-11-2H8v-2h2zm6 0h-2v-2h2zm-2-2h-4v-2h4zm-7-2H5v-3h2zm12 0h-2v-3h2zM5 13H3v-2h2zm16 0h-2v-2h2zM9 9H3v2H1V7h8zm14 2h-2V9h-6V7h8zM11 7H9V3h2zm4 0h-2V3h2zm-2-4h-2V1h2z"/></svg></span></span></div><span class="session">应用信息 · 许可 · 更新</span><span class="top-spacer"></span><span class="status-pill"><span class="ico" style="width:15px;height:15px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z"/></svg></span> v0.1.1 · 未签名</span></div>
-<div class="content">
-
-<div class="wrap about-wrap">
-  <div class="card hero-about">
-    <div class="ha-left">
-      <span class="brand-icon xl"><img src="app-icon-64.png"></span>
-      <div>
-        <div class="ha-title">舟粥电台 <span class="ha-sub">Windows 原生版</span></div>
-        <div class="ha-desc">奶油色直播台 · 点歌、审核、演唱、场次与叠层，都在这一个本地窗口里。</div>
-        <div class="ha-chips"><span class="chip butter mono" style="font-size:12px;padding:0 10px">v0.1.1</span><span class="chip plain">Windows x64 · 便携 ZIP</span><span class="chip rose"><span class="ico" style="width:11px;height:11px;color:#9E355D"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#9E355D" d="M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z"/></svg></span>未签名</span><span class="chip mint"><span class="ico" style="width:11px;height:11px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M13 22h-2v-2h2zm-2-2H9v-2h2zm4 0h-2v-2h2zm-6-2H7v-2h2zm8 0h-2v-2h2zM7 16H5v-2h2zm12 0h-2v-2h2zM5 14H3v-2h2zm16 0h-2v-2h2zM3 12H1V6h2zm20 0h-2V6h2zM13 8h-2V6h2zM5 6H3V4h2zm6 0H9V4h2zm4 0h-2V4h2zm6 0h-2V4h2zM9 4H5V2h4zm10 0h-4V2h4z"/></svg></span>本地优先 · 数据只写本机</span></div>
-      </div>
-    </div>
-    <div class="ha-right">
-      <div class="unsigned-box">
-        <span class="chip-ico butter"><span class="ico" style="width:17px;height:17px;color:#8A5A12"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#8A5A12" d="M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z"/></svg></span></span>
-        <div><b>这是未签名的便携版</b><span class="ub-txt">Windows 可能提示「未知发布者」。请在 GitHub Releases 核对来源后再下载；首版暂不提供安装器、自动升级或卸载器。</span></div>
-      </div>
-      <div class="ha-links"><span class="ico" style="width:13px;height:13px;color:#96777D"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#96777D" d="M4 6h7v2H4zm0 10h7v2H4zM2 8h2v8H2zm18-2h-7v2h7zm0 10h-7v2h7zm2-8h-2v8h2zM7 11h10v2H7z"/></svg></span><span class="mono">github.com/1225Sakura/zhouzhou-radio-pig/releases</span></div>
-    </div>
-  </div>
-  <div class="two-col about-cols">
-    <div class="about-left">
-      <div class="card update-card">
-        <div class="card-head"><div class="sec-title"><span class="chip-ico butter"><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="#5B3B4A"><path d="M16 4h2v6h-2zm-2-2h2v2h-2zm0 2h2v8h-2zM4 8H2v5h2z"/><path d="M4 6h16v2H4zm4 14H6v-6h2zm2 2H8v-2h2zm0-2H8v-8h2zm10-4h2v-5h-2z"/><path d="M20 18H4v-2h16z"/></g></svg></span></span>版本与更新</div><span class="note">只检查，不自动安装</span></div>
-        <div class="ver-row">
-          <div class="ver-block"><span class="lbl">当前版本</span><div class="ver-num">v0.1.1</div><span class="hint">未签名便携版 · 首版不提供自动升级</span></div>
-          <div class="ver-status"><span class="lbl">更新状态</span><div class="vs-line"><span class="ico" style="width:17px;height:17px;color:#96777D"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#96777D" d="M8 5h8v2H8zm0 14h8v2H8zM6 7h2v2H6zm0 10h2v2H6zM16 7h2v2h-2zm0 10h2v2h-2zM4 9h2v8H4zm14 0h2v8h-2zM4 2h2v2H4zm0 17h2v2H4zm14 0h2v2h-2zm0-17h2v2h-2zM2 4h2v2H2zm18 0h2v2h-2zm-9 5h2v4h-2zm2 4h2v2h-2z"/></svg></span><b>尚未检查</b></div><span class="hint">上次检查：—</span></div>
-        </div>
-        <div class="upd-actions"><span class="btn primary"><span class="ico" style="width:14px;height:14px;color:#fff"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="#fff"><path d="M16 4h2v6h-2zm-2-2h2v2h-2zm0 2h2v8h-2zM4 8H2v5h2z"/><path d="M4 6h16v2H4zm4 14H6v-6h2zm2 2H8v-2h2zm0-2H8v-8h2zm10-4h2v-5h-2z"/><path d="M20 18H4v-2h16z"/></g></svg></span>检查更新</span><span class="btn"><span class="ico" style="width:14px;height:14px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M20 22H4v-2h16zM4 20H2v-6h2zm18 0h-2v-6h2zM13 4h2v2h2v2h-4v10h-2V8H7V6h2V4h2V2h2zM9 14H4v-2h5zm11 0h-5v-2h5z"/></svg></span>打开 GitHub 下载页</span></div>
-        <div class="us-strip">
-          <div class="us"><span class="un">1</span><div><b>检查版本</b><span>只读取 Releases 版本号</span></div></div>
-          <span class="uarrow">→</span>
-          <div class="us"><span class="un">2</span><div><b>打开发布页</b><span>由你在浏览器里下载</span></div></div>
-          <span class="uarrow">→</span>
-          <div class="us"><span class="un">3</span><div><b>手动替换</b><span>退出应用、备份后再覆盖</span></div></div>
-        </div>
-        <div class="upd-note">应用不会下载或静默安装更新；下载、替换和回滚都由你手动完成。检查失败时只提示原因，不影响直播。</div>
-        <div class="rel-note">
-          <div class="rel-title">v0.1.1 本版说明 <span class="chip butter" style="font-size:9.5px">首版便携包</span></div>
-          <div class="rel-items">
-            <div class="rel-item"><span class="ico" style="width:13px;height:13px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M10 18H8v-2h2zm-2-2H6v-2h2zm4-2v2h-2v-2zm-6 0H4v-2h2zm8 0h-2v-2h2zm2-2h-2v-2h2zm2-2h-2V8h2zm2-2h-2V6h2z"/></svg></span> Windows x64 便携 ZIP · 未签名</div>
-            <div class="rel-item"><span class="ico" style="width:13px;height:13px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M10 18H8v-2h2zm-2-2H6v-2h2zm4-2v2h-2v-2zm-6 0H4v-2h2zm8 0h-2v-2h2zm2-2h-2v-2h2zm2-2h-2V8h2zm2-2h-2V6h2z"/></svg></span> 原生 Slint 控制台 + SQLite 事件库</div>
-            <div class="rel-item wide"><span class="ico" style="width:13px;height:13px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M10 18H8v-2h2zm-2-2H6v-2h2zm4-2v2h-2v-2zm-6 0H4v-2h2zm8 0h-2v-2h2zm2-2h-2v-2h2zm2-2h-2V8h2zm2-2h-2V6h2z"/></svg></span> DyHub / OBS WebSocket 适配器已接入，真实外部环境联调仍待验收</div>
-          </div>
-        </div>
-      </div>
-      <div class="card backup-card">
-        <div class="card-head"><div class="sec-title"><span class="chip-ico pink"><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z"/></svg></span></span>手动更新前</div><span class="note">先备份，再替换</span></div>
-        <div class="bk-rows">
-        <div class="bk-row"><span class="bn">1</span><div><b>退出托盘里的舟粥电台</b><span>正常退出才会停止服务并给 SQLite WAL 做 checkpoint。</span></div></div>
-        <div class="bk-row"><span class="bn">2</span><div><b>复制整个数据目录</b><span>不要只复制 events.db，正在使用的 WAL / SHM 也要一起保留。</span></div></div>
-        <div class="bk-row"><span class="bn">3</span><div><b>保留旧版程序与数据副本</b><span>新版先用隔离目录验证自己使用的关键流程，再替换日常版本。</span></div></div>
-        </div>
-        <div class="bk-tip"><img src="app-icon-64.png"><div><b>慢慢来，数据最重要</b><span>在发行验收通过前，先保留旧数据和旧版程序。</span></div></div>
-      </div>
-    </div>
-    <div class="about-right">
-      <div class="card data-card">
-        <div class="card-head"><div class="sec-title"><span class="chip-ico mint"><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="#5B3B4A"><path d="M4 14h2v6H4zm6 0h2v6h-2zm-4-2h4v2H6zm0 8h4v2H6zm-4-4h2v2H2zm20-8h-4V6h4z"/><path d="M10 16h12v2H10zm4-8H2V6h12zm6-4v2h-2V4zm0 6V8h-2v2zm-6-8h4v2h-4zm0 10h4v-2h-4zm-2-8h2v2h-2zm0 6h2V8h-2z"/></g></svg></span></span>数据目录</div><span class="note">只保存在这台电脑</span></div>
-        <div class="path-row"><span class="path-box">%LOCALAPPDATA%&#92;舟粥电台&#92;data</span><span class="btn small"><span class="ico" style="width:14px;height:14px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M20 22H4v-2h16zM4 20H2v-6h2zm18 0h-2v-6h2zM13 4h2v2h2v2h-4v10h-2V8H7V6h2V4h2V2h2zM9 14H4v-2h5zm11 0h-5v-2h5z"/></svg></span>打开数据目录</span></div>
-        <div class="hint">SQLite 事件库、曲库、设置与导出都在这里；本地服务只监听 127.0.0.1。完整备份请先正常退出程序，再复制整个目录。</div>
-        <div class="file-chips"><span class="fchip">events.db</span><span class="fchip">settings.json</span><span class="fchip">library.json</span><span class="fchip">exports/</span></div>
-      </div>
-      <div class="card lic-card">
-        <div class="card-head"><div class="sec-title"><span class="chip-ico lilac"><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M4 12h4v2H4zm-2 2h2v4H2zm2 4h4v2H4zM8 6h2v12H8zm10 0h2v12h-2zm-6 8h2v4h-2zm2-2h4v2h-4zm0 6h4v2h-4zM10 4h8v2h-8z"/></svg></span></span>许可与第三方声明</div><span class="note">完整声明随发行包附带</span></div>
-        <div class="lic-rows">
-        <div class="lic-row"><div><b>自有代码</b><span class="ld">MITNC-1.0（MIT + NO CLAUDE）</span></div><span class="btn">查看</span></div>
-        <div class="lic-row"><div><b>旧版代码</b><span class="ld">MIT</span></div><span class="btn">查看</span></div>
-        <div class="lic-row"><div><b>界面框架</b><span class="ld">Slint Royalty-free 2.0 · 致谢与许可</span></div><span class="btn">查看</span></div>
-        <div class="lic-row"><div><b>字体</b><span class="ld">ZCOOL KuaiLe · OFL 1.1（正文为系统字体）</span></div><span class="btn">查看</span></div>
-        <div class="lic-row"><div><b>弹幕 SDK</b><span class="ld">douyin-live-sdk · 独立仓库依赖</span></div><span class="btn">查看</span></div>
-        <div class="lic-row"><div><b>第三方组件</b><span class="ld">THIRD_PARTY_NOTICES.md · assets/licenses</span></div><span class="btn">查看</span></div>
-        </div>
-        <div class="lic-hint">完整声明位于发行包 legal 与 assets/licenses 目录；Slint 的致谢与许可会显示在应用内的「关于 Slint」区域。再分发请保留版权、许可与排除条款。</div>
-      </div>
-    </div>
-  </div>
+<aside class="side"><div class="brand"><span class="brand-icon"><img src="app-icon-64.png"></span><div><b>舟粥电台</b><small>奶油色直播台</small></div></div><div class="side-label">主播台</div><div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M10 2h4v2h-4zM8 4h2v10H8zm2 10h4v2h-4zm4-10h2v10h-2zM4 10h2v6H4zm2 6h2v2H6zm2 2h8v2H8zm8-2h2v2h-2zm2-6h2v6h-2zm-7 10h2v2h-2z"/></svg></span></span><span class="nav-label">总览</span></div><div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M4 2h16v2H4zm2 5h2v2H6zm4 0h8v2h-8zm-4 4h2v2H6zm4 0h8v2h-8zm-4 4h2v2H6zm4 0h8v2h-8zm-6 5h16v2H4zM2 4h2v16H2zm18 0h2v16h-2z"/></svg></span></span><span class="nav-label">点歌队列</span><span class="nav-count">4</span></div><div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M5 20h3v2H3v-6h2zm16 2h-5v-2h3v-4h2zm-11-2H8v-2h2zm6 0h-2v-2h2zm-2-2h-4v-2h4zm-7-2H5v-3h2zm12 0h-2v-3h2zM5 13H3v-2h2zm16 0h-2v-2h2zM9 9H3v2H1V7h8zm14 2h-2V9h-6V7h8zM11 7H9V3h2zm4 0h-2V3h2zm-2-4h-2V1h2z"/></svg></span></span><span class="nav-label">弹幕事件</span></div><div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M8 5h8v2H8zm0 14h8v2H8zM6 7h2v2H6zm0 10h2v2H6zM16 7h2v2h-2zm0 10h2v2h-2zM4 9h2v8H4zm14 0h2v8h-2zM4 2h2v2H4zm0 17h2v2H4zm14 0h2v2h-2zm0-17h2v2h-2zM2 4h2v2H2zm18 0h2v2h-2zm-9 5h2v4h-2zm2 4h2v2h-2z"/></svg></span></span><span class="nav-label">直播管理</span></div><div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M5 20h3v2H3v-6h2zm16 2h-5v-2h3v-4h2zm-11-2H8v-2h2zm6 0h-2v-2h2zm-2-2h-4v-2h4zm-7-2H5v-3h2zm12 0h-2v-3h2zM5 13H3v-2h2zm16 0h-2v-2h2zM9 9H3v2H1V7h8zm14 2h-2V9h-6V7h8zM11 7H9V3h2zm4 0h-2V3h2zm-2-4h-2V1h2z"/></svg></span></span><span class="nav-label">点歌统计</span></div><div class="side-label">配置</div><div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="#5B3B4A"><path d="M4 2h16v2H4zm0 18h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zm-4 8h2v2h-2zm-2 2h2v2h-2zm4 0h2v2h-2zm-8 0h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2z"/><path d="M20 16h2v2h-2zM8 16h2v2H8zm-2 2h2v2H6zM8 6h2v2H8zM6 8h2v2H6zm2 2h2v2H8zm2-2h2v2h-2z"/></g></svg></span></span><span class="nav-label">叠层编辑</span></div><div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M4 6h7v2H4zm0 10h7v2H4zM2 8h2v8H2zm18-2h-7v2h7zm0 10h-7v2h7zm2-8h-2v8h2zM7 11h10v2H7z"/></svg></span></span><span class="nav-label">直播设置</span></div><div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M10 18H8v-2h2zm-2-2H6v-2h2zm4-2v2h-2v-2zm-6 0H4v-2h2zm8 0h-2v-2h2zm2-2h-2v-2h2zm2-2h-2V8h2zm2-2h-2V6h2z"/></svg></span></span><span class="nav-label">点歌规则</span></div><div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M16 2h4v2h-4zm2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2H8zm-2 2h2v2H6zm-2 2h2v2H4zm-2-2h2v4H2zm2-2h2v2H4zm2-2h2v2H6zm2-2h2v2H8zm2-2h2v2h-2zm2-2h2v2h-2zm2-2h2v2h-2zm0 2h2v2h-2zm2-2h2v2h-2zm0 8h2v2h-2zm0 8h2v2h-2zm-4-4h2v2h-2zm8 0h2v2h-2zm-6-2h2v2h-2zm4 0h2v2h-2zm0 4h2v2h-2zm-4 0h2v2h-2zM4 2h2v2H4zM2 4h2v2H2zm2 2h2v2H4zm2-2h2v2H6zm14 6h2v2h-2zM8 20h2v2H8z"/></svg></span></span><span class="nav-label">快捷键</span></div><div class="nav "><span class="nav-ico "><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M4 12h4v2H4zm-2 2h2v4H2zm2 4h4v2H4zM8 6h2v12H8zm10 0h2v12h-2zm-6 8h2v4h-2zm2-2h4v2h-4zm0 6h4v2h-4zM10 4h8v2h-8z"/></svg></span></span><span class="nav-label">本地曲库</span><span class="nav-count">8</span></div><div class="nav active"><span class="nav-ico nav-ico-active"><span class="ico" style="width:17px;height:17px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="#5B3B4A" d="M13 22h-2v-2h2zm-2-2H9v-2h2zm4 0h-2v-2h2zm-6-2H7v-2h2zm8 0h-2v-2h2zM7 16H5v-2h2zm12 0h-2v-2h2zM5 14H3v-2h2zm16 0h-2v-2h2zM3 12H1V6h2zm20 0h-2V6h2zM13 8h-2V6h2zM5 6H3V4h2zm6 0H9V4h2zm4 0h-2V4h2zm6 0h-2V4h2zM9 4H5V2h4zm10 0h-4V2h4z"/></svg></span></span><span class="nav-label">关于与更新</span></div><div class="side-spacer"></div><div class="mascot-tip"><img src="app-icon-64.png"><div><b>今日也要闪闪发光</b><span>一首一首，慢慢唱。</span></div></div><div class="version">v0.1.5 · 未签名</div></aside>
+<main class="main">
+<div class="topbar"><div class="page-title">关于与更新<span class="title-spark"><span class="ico" style="width:20px;height:20px;color:#FF9DBB"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M5 20h3v2H3v-6h2zm16 2h-5v-2h3v-4h2zm-11-2H8v-2h2zm6 0h-2v-2h2zm-2-2h-4v-2h4zm-7-2H5v-3h2zm12 0h-2v-3h2zM5 13H3v-2h2zm16 0h-2v-2h2zM9 9H3v2H1V7h8zm14 2h-2V9h-6V7h8zM11 7H9V3h2zm4 0h-2V3h2zm-2-4h-2V1h2z"/></svg></span></span></div><span class="session">应用信息 · 许可 · 更新</span><span class="top-spacer"></span><span class="status-pill"><span class="ico" style="width:15px;height:15px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z"/></svg></span> v0.1.5 · 未签名</span></div>
+<div class="content"><div class="ab-wrap">
+<section class="ab-card ab-hero">
+<div class="ab-hl"><span class="brand-icon xl"><img src="app-icon-64.png"></span><div>
+<div class="ab-title">舟粥电台 <span class="ab-sub">Windows 原生版</span></div>
+<div class="ab-desc">奶油色直播台 · 点歌、审核、演唱、场次、歌词叠层与更新，都在这一个本地窗口里。</div>
+<div class="ab-chips"><span class="ab-chip butter mono">v0.1.5</span><span class="ab-chip plain">Windows x64 · 便携 ZIP</span><span class="ab-chip rose"><span class="ico" style="width:11px;height:11px;color:#9E355D"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z"/></svg></span> 未签名</span><span class="ab-chip mint"><span class="ico" style="width:11px;height:11px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M13 22h-2v-2h2zm-2-2H9v-2h2zm4 0h-2v-2h2zm-6-2H7v-2h2zm8 0h-2v-2h2zM7 16H5v-2h2zm12 0h-2v-2h2zM5 14H3v-2h2zm16 0h-2v-2h2zM3 12H1V6h2zm20 0h-2V6h2zM13 8h-2V6h2zM5 6H3V4h2zm6 0H9V4h2zm4 0h-2V4h2zm6 0h-2V4h2zM9 4H5V2h4zm10 0h-4V2h4z"/></svg></span> 本地优先 · 数据只写本机</span></div>
+</div></div>
+<div class="ab-hr"><div class="ab-unsigned"><span class="ab-ci butter"><span class="ico" style="width:16px;height:16px;color:#8A5A12"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z"/></svg></span></span><div><b>这是未签名的便携版</b><span class="ub-txt">Windows 可能提示「未知发布者」。请在本仓库 GitHub Releases 核对来源后再下载；自动更新只替换主程序与字体，叠层 / 歌词资产请按手动升级说明处理。</span></div></div>
+<div class="ab-linkline"><span class="ico" style="width:13px;height:13px;color:#96777D"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 6h7v2H4zm0 10h7v2H4zM2 8h2v8H2zm18-2h-7v2h7zm0 10h-7v2h7zm2-8h-2v8h2zM7 11h10v2H7z"/></svg></span><span class="mono">github.com/1225Sakura/zhouzhou-radio-pig/releases</span></div></div>
+</section>
+<div class="ab-cols">
+<div class="ab-left">
+<section class="ab-card ab-upd">
+<div class="ab-chead"><div class="ab-sec"><span class="ab-ci butter"><span class="ico" style="width:16px;height:16px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><path d="M16 4h2v6h-2zm-2-2h2v2h-2zm0 2h2v8h-2zM4 8H2v5h2z"/><path d="M4 6h16v2H4zm4 14H6v-6h2zm2 2H8v-2h2zm0-2H8v-8h2zm10-4h2v-5h-2z"/><path d="M20 18H4v-2h16z"/></g></svg></span></span>版本更新</div><span class="ab-note"><span class="ico" style="width:13px;height:13px;color:#96777D"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5h8v2H8zm0 14h8v2H8zM6 7h2v2H6zm0 10h2v2H6zM16 7h2v2h-2zm0 10h2v2h-2zM4 9h2v8H4zm14 0h2v8h-2zM4 2h2v2H4zm0 17h2v2H4zm14 0h2v2h-2zm0-17h2v2h-2zM2 4h2v2H2zm18 0h2v2h-2zm-9 5h2v4h-2zm2 4h2v2h-2z"/></svg></span> 启动时自动检查 · available 状态示例</span></div>
+<div class="ab-verrow"><div class="ab-verblock"><span class="ab-lbl">当前版本</span><div class="ab-vernum">v0.1.5</div><span class="ab-hint">Windows x64 · 未签名便携 ZIP</span></div>
+<div class="ab-verblock status"><span class="ab-lbl">更新状态</span><div class="ab-vsline"><span class="ab-chip butter">发现新版本</span><b class="mono">v0.1.6</b><span class="ab-chip mint">正式稳定版</span></div><span class="ab-hint">只接受高于 v0.1.5 的正式稳定版；草稿、预发布与非官方来源不会安装。</span></div></div>
+<div class="ab-actions"><span class="ab-btn primary"><span class="ico" style="width:14px;height:14px;color:#fff"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M13 12h6v2h-2v2h-2v2h-2v2h-2v-2H9v-2H7v-2H5v-2h6V4h2z"/></svg></span>下载 v0.1.6</span><a class="ab-btn" href="https://github.com/1225Sakura/zhouzhou-radio-pig/releases"><span class="ico" style="width:14px;height:14px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 6h7v2H4zm0 10h7v2H4zM2 8h2v8H2zm18-2h-7v2h7zm0 10h-7v2h7zm2-8h-2v8h2zM7 11h10v2H7z"/></svg></span>发行说明</a><span class="ab-actions-note">检查 / 下载 / 安装进行中不可重入<br>下载中显示进度百分比，不自动安装</span></div>
+<div class="ab-flow">
+<div class="ab-step done"><span class="ab-sn">1</span><div><b>启动 / 手动检查</b><span class="ab-sd">只读取 Releases 最新正式版</span></div></div><span class="ab-arrow">→</span>
+<div class="ab-step active"><span class="ab-sn">2</span><div><b>下载 v0.1.6</b><span class="ab-sd">下载中 N% · 不自动下载</span></div></div><span class="ab-arrow">→</span>
+<div class="ab-step"><span class="ab-sn">3</span><div><b>校验并解压</b><span class="ab-sd">SHA-256 · 清单 · 字体</span></div></div><span class="ab-arrow">→</span>
+<div class="ab-step"><span class="ab-sn">4</span><div><b>结束直播后重启</b><span class="ab-sd">直播中禁用 · 手动点击</span></div></div>
 </div>
-
-</div></main></div></body></html>
+<div class="ab-branchline"><span class="ico" style="width:12px;height:12px;color:#B0426B"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><path d="M17 5h2v2h-2zM5 17h2v2H5zm6-14h2v6h-2zM9 1h2v8H9zm0 8h2v2H9zm10 8H9v2h10zM5 7H3v10h2z"/><path d="M13 15h-2v6h2zm2-2h-2v8h2zm0 8h-2v2h2zM5 5h10v2H5zm14 12h2V7h-2z"/></g></svg></span><span><b>分支：</b>暂无更高版本 → 已是最新；网络 / 限流 / 404 / SHA-256 / 清单 / 磁盘失败 → 错误，按钮变「重新检查」。所有阶段都可点「发行说明」。</span></div>
+<div class="ab-updnotes">
+<div class="ab-scope"><div class="ab-scope-h"><span class="ico" style="width:12px;height:12px;color:#8A5A12"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M2 10h2v2H2zm0 4h2v-2H2zm20-4h-2v2h2zm0 4h-2v-2h2zM4 8h2v2H4zm0 8h2v-2H4zm16-8h-2v2h2zm0 8h-2v-2h2zM6 6h2v2H6zm0 12h2v-2H6zM18 6h-2v2h2zm0 12h-2v-2h2zM8 4h2v2H8zm0 16h2v-2H8zm8-16h-2v2h2zm0 16h-2v-2h2zM10 2h2v2h-2zm0 20h2v-2h-2zm4-20h-2v2h2zm0 20h-2v-2h2zm-3-5h2v-2h-2zm0-4h2V7h-2z"/></svg></span> 自动更新只替换这些文件</div><div class="ab-files"><code>zhouzhou-radio.exe</code><code>assets/fonts/manifest.json</code><code>清单内字体</code></div><p>不更新 <b>assets/overlay</b>、<b>assets/lyrics-overlay</b>、文档、脚本、许可与其他 assets；需要时用下方手动升级替换。</p></div>
+<div class="ab-rules">
+<div class="ab-rule"><span class="ab-dot mint">✓</span><div><b>校验通过才进入「已备好」</b><span class="ab-rt">显示「v0.1.6 已通过校验，等待安装」；失败重置进度并保留当前版本。</span></div></div>
+<div class="ab-rule"><span class="ab-dot rose">!</span><div><b>直播中不重启</b><span class="ab-rt">「更新已备好，请在结束直播后重启安装。」结束直播的确认独立保留。</span></div></div>
+<div class="ab-rule"><span class="ab-dot butter">↺</span><div><b>安装失败尝试回滚</b><span class="ab-rt">恢复旧版 exe 与字体；回滚异常时保留 .zhouzhou-backup-* 并提示路径，数据目录不动。</span></div></div>
+</div></div>
+</section>
+<div class="ab-scrollhint"><span class="ico" style="width:12px;height:12px;color:#96777D"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M13 12h6v2h-2v2h-2v2h-2v2h-2v-2H9v-2H7v-2H5v-2h6V4h2z"/></svg></span>向下滚动：手动升级与备份 · 数据目录 · 许可与第三方声明</div>
+<section class="ab-card ab-manual">
+<div class="ab-chead"><div class="ab-sec"><span class="ab-ci pink"><span class="ico" style="width:15px;height:15px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M13 22h-2v-2h2zm-2-2H9v-2h2zm4 0h-2v-2h2zm-6-2H7v-2h2zm8 0h-2v-2h2zM7 16H5v-2h2zm12 0h-2v-2h2zM5 14H3v-2h2zm16 0h-2v-2h2zM3 12H1V6h2zm20 0h-2V6h2zM13 8h-2V6h2zM5 6H3V4h2zm6 0H9V4h2zm4 0h-2V4h2zm6 0h-2V4h2zM9 4H5V2h4zm10 0h-4V2h4z"/></svg></span></span>手动升级与备份</div><span class="ab-note">叠层 / 歌词资产不走自动更新</span></div>
+<div class="ab-msteps">
+<div class="ab-mstep"><span class="ab-mn">1</span><div><b>退出托盘程序</b><span class="ab-mt">正常退出后服务停止，SQLite WAL 做 checkpoint。</span></div></div>
+<div class="ab-mstep"><span class="ab-mn">2</span><div><b>备份整个数据目录</b><span class="ab-mt">不要只复制 events.db，WAL / SHM 与 local-lyrics.json 一起保留。</span></div></div>
+<div class="ab-mstep"><span class="ab-mn">3</span><div><b>解压新 ZIP 到新目录</b><span class="ab-mt">先运行 verify-package.ps1；保留旧版目录、旧 ZIP 与 .zip.sha256 以便回退。</span></div></div>
+<div class="ab-mstep"><span class="ab-mn">4</span><div><b>按需手动替换资源</b><span class="ab-mt">叠层 / 歌词资产、文档与许可从新包手动替换；确认稳定前不清理备份。</span></div></div>
+</div>
+<div class="ab-tip"><img src="app-icon-64.png"><div><b>慢慢来，数据最重要</b><span class="ab-tt">回退：退出新版本，运行上一版目录中的 zhouzhou-radio.exe；必要时恢复升级前的数据目录备份。</span></div></div>
+</section>
+</div>
+<div class="ab-right">
+<section class="ab-card ab-data">
+<div class="ab-chead"><div class="ab-sec"><span class="ab-ci mint"><span class="ico" style="width:15px;height:15px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><path d="M4 14h2v6H4zm6 0h2v6h-2zm-4-2h4v2H6zm0 8h4v2H6zm-4-4h2v2H2zm20-8h-4V6h4z"/><path d="M10 16h12v2H10zm4-8H2V6h12zm6-4v2h-2V4zm0 6V8h-2v2zm-6-8h4v2h-4zm0 10h4v-2h-4zm-2-8h2v2h-2zm0 6h2V8h-2z"/></g></svg></span></span>数据目录</div><span class="ab-note">只保存在这台电脑</span></div>
+<div class="ab-pathrow"><span class="ab-path">%LOCALAPPDATA%&#92;舟粥电台&#92;data</span><span class="ab-btn small"><span class="ico" style="width:14px;height:14px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M20 22H4v-2h16zM4 20H2v-6h2zm18 0h-2v-6h2zM13 4h2v2h2v2h-4v10h-2V8H7V6h2V4h2V2h2zM9 14H4v-2h5zm11 0h-5v-2h5z"/></svg></span>打开数据目录</span></div>
+<span class="ab-hint">事件库、设置、曲库、本地歌词与导出都在这里；本地服务只监听 127.0.0.1。完整备份请先正常退出程序，再复制整个目录。</span>
+<div class="ab-filechips"><span>events.db</span><span>settings.json</span><span>library.json</span><span>local-lyrics.json</span><span>exports/</span></div>
+</section>
+<section class="ab-card ab-rel">
+<div class="ab-chead"><div class="ab-sec"><span class="ab-ci lilac"><span class="ico" style="width:15px;height:15px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M5 20h3v2H3v-6h2zm16 2h-5v-2h3v-4h2zm-11-2H8v-2h2zm6 0h-2v-2h2zm-2-2h-4v-2h4zm-7-2H5v-3h2zm12 0h-2v-3h2zM5 13H3v-2h2zm16 0h-2v-2h2zM9 9H3v2H1V7h8zm14 2h-2V9h-6V7h8zM11 7H9V3h2zm4 0h-2V3h2zm-2-4h-2V1h2z"/></svg></span></span>v0.1.5 新版摘要</div><span class="ab-chip mint">当前版本</span></div>
+<div class="ab-rgrid">
+<div class="ab-ri"><span class="ico" style="width:12px;height:12px;color:#4F8E77"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M10 18H8v-2h2zm-2-2H6v-2h2zm4-2v2h-2v-2zm-6 0H4v-2h2zm8 0h-2v-2h2zm2-2h-2v-2h2zm2-2h-2V8h2zm2-2h-2V6h2z"/></svg></span> 队列挂起 / 恢复</div><div class="ab-ri"><span class="ico" style="width:12px;height:12px;color:#4F8E77"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M10 18H8v-2h2zm-2-2H6v-2h2zm4-2v2h-2v-2zm-6 0H4v-2h2zm8 0h-2v-2h2zm2-2h-2v-2h2zm2-2h-2V8h2zm2-2h-2V6h2z"/></svg></span> 歌词查询与本地导入</div>
+<div class="ab-ri"><span class="ico" style="width:12px;height:12px;color:#4F8E77"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M10 18H8v-2h2zm-2-2H6v-2h2zm4-2v2h-2v-2zm-6 0H4v-2h2zm8 0h-2v-2h2zm2-2h-2v-2h2zm2-2h-2V8h2zm2-2h-2V6h2z"/></svg></span> 独立歌词叠层与预设</div><div class="ab-ri"><span class="ico" style="width:12px;height:12px;color:#4F8E77"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M10 18H8v-2h2zm-2-2H6v-2h2zm4-2v2h-2v-2zm-6 0H4v-2h2zm8 0h-2v-2h2zm2-2h-2v-2h2zm2-2h-2V8h2zm2-2h-2V6h2z"/></svg></span> 桌面自更新 + 重启更新</div>
+<div class="ab-ri"><span class="ico" style="width:12px;height:12px;color:#4F8E77"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M10 18H8v-2h2zm-2-2H6v-2h2zm4-2v2h-2v-2zm-6 0H4v-2h2zm8 0h-2v-2h2zm2-2h-2v-2h2zm2-2h-2V8h2zm2-2h-2V6h2z"/></svg></span> 诊断 / 安全修复</div><div class="ab-ri"><span class="ico" style="width:12px;height:12px;color:#4F8E77"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M10 18H8v-2h2zm-2-2H6v-2h2zm4-2v2h-2v-2zm-6 0H4v-2h2zm8 0h-2v-2h2zm2-2h-2v-2h2zm2-2h-2V8h2zm2-2h-2V6h2z"/></svg></span> 便携 ZIP 清单校验</div>
+</div>
+<a class="ab-rellink" href="https://github.com/1225Sakura/zhouzhou-radio-pig/releases"><span class="ico" style="width:13px;height:13px;color:#B0426B"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 6h7v2H4zm0 10h7v2H4zM2 8h2v8H2zm18-2h-7v2h7zm0 10h-7v2h7zm2-8h-2v8h2zM7 11h10v2H7z"/></svg></span> 在本仓库 GitHub Releases 查看发行说明</a>
+</section>
+<section class="ab-card ab-lic">
+<div class="ab-chead"><div class="ab-sec"><span class="ab-ci lilac"><span class="ico" style="width:15px;height:15px;color:#5B3B4A"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><path d="M4 2h16v2H4zm0 18h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zm-4 8h2v2h-2zm-2 2h2v2h-2zm4 0h2v2h-2zm-8 0h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2z"/><path d="M20 16h2v2h-2zM8 16h2v2H8zm-2 2h2v2H6zM8 6h2v2H8zM6 8h2v2H6zm2 2h2v2H8zm2-2h2v2h-2z"/></g></svg></span></span>许可与第三方声明</div><span class="ab-note">完整声明随发行包附带</span></div>
+<div class="ab-licrows">
+<div class="ab-licrow"><div><b>自有代码</b><span class="ab-ld">MITNC-1.0（MIT + NO CLAUDE）</span></div><span class="ab-btn">查看</span></div>
+<div class="ab-licrow"><div><b>旧版代码</b><span class="ab-ld">MIT</span></div><span class="ab-btn">查看</span></div>
+<div class="ab-licrow"><div><b>界面框架</b><span class="ab-ld">Slint Royalty-free 2.0 · 致谢与许可</span></div><span class="ab-btn">查看</span></div>
+<div class="ab-licrow"><div><b>字体</b><span class="ab-ld">ZCOOL KuaiLe · OFL 1.1（正文为系统字体）</span></div><span class="ab-btn">查看</span></div>
+<div class="ab-licrow"><div><b>弹幕 SDK</b><span class="ab-ld">douyin-live-sdk · 独立仓库依赖</span></div><span class="ab-btn">查看</span></div>
+<div class="ab-licrow"><div><b>第三方组件</b><span class="ab-ld">THIRD_PARTY_NOTICES.md · assets/licenses</span></div><span class="ab-btn">查看</span></div>
+</div>
+<div class="ab-lichint">完整声明位于发行包 legal 与 assets/licenses 目录；Slint 的致谢与许可会显示在应用内的「关于 Slint」区域。再分发请保留版权、许可与排除条款。</div>
+</section>
+</div></div></div></div></main></div></body></html>
