@@ -20,3 +20,10 @@
 - `migrate_legacy(source, local_appdata)`：从旧 v1.0.4 `server/data` 只读复制；先完整备份到 `backups/pre-migration-<ms>`，写暂存目录并校验 SHA-256，再换入 `data`；拒绝覆盖已有数据，生成 `migration-v1.json` 清单。
 - 3 个迁移测试通过（临时目录）：内容一致、源目录未改、备份/清单、拒绝覆盖/缺失源。
 - 尚未自动迁移本机真实数据；首次向导接入时再做。
+
+## 第 3 轮：会话日志（已做）
+
+- `zhouzhou-store::sessions`：读 JSONL、续接最近未结束且 2 小时内活跃的场次、归档、上一场/忽略、reset、restore、summary、foldTotalMs。
+- 6 个临时目录测试覆盖：空 init、2h 内续接、过期归档并可恢复、seq/summary、reset keep_last+忽略持久、restore 追加 session_restore。
+- 目前 v2 Rust 测试 27 个通过。
+- 尚未读取 settings/library、尚未接 UI 或真实数据。
