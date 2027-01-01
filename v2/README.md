@@ -27,3 +27,10 @@
 - 6 个临时目录测试覆盖：空 init、2h 内续接、过期归档并可恢复、seq/summary、reset keep_last+忽略持久、restore 追加 session_restore。
 - 目前 v2 Rust 测试 27 个通过。
 - 尚未读取 settings/library、尚未接 UI 或真实数据。
+
+## 第 4 轮：设置/曲库读取（已做）
+
+- `zhouzhou-store::config`：`settings.json` / `library.json` 读取，沿用 v1.0.4 schema；v2 自带我们 v1 的 `settings.default.json`。
+- 新数据目录首次读取写默认设置；缺 hotkeys 时按 defaultHotkeys/{}；空 dyhubSecret 自动生成并持久；已有自定义字段保留。
+- `load_or_init_library`：缺则创建 `{songs:[]}`，已有保留，非法结构报错。
+- 4 个 config 测试；v2 合计 31 个 Rust 测试通过。

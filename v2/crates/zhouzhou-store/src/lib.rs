@@ -275,3 +275,21 @@ pub fn migrate_legacy(
 }
 
 pub mod sessions;
+
+/// 临时文件写完后原子替换（同目录 rename）；失败时清理临时文件。
+pub fn atomic_write_json(path: &Path, value: &serde_json::Value) -> Result<(), std::io::Error> {
+    let tmp = path.with_extension(format!(
+        "{}.tmp",
+        path.extension().and_then(|s| s.to_str()).unwrap_or("json")
+    ));
+    let bytes = serde_json::to_vec_pretty(value).map_err(std::io::Error::other)?;
+    std::fs::write(&tmp, bytes)?;
+    match std::fs::rename(&tmp, path) {
+        Ok(()) => Ok(()),
+        Err(e) => {
+            let _ = std::fs::remove_file(&tmp);
+            Err(e)
+        }
+    }
+}
+pub mod config;
