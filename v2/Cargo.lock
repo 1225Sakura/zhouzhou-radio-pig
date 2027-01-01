@@ -5392,7 +5392,7 @@ dependencies = [
 
 [[package]]
 name = "zhouzhou-core"
-version = "0.1.0"
+version = "2.0.0-alpha.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -5400,7 +5400,7 @@ dependencies = [
 
 [[package]]
 name = "zhouzhou-runtime"
-version = "0.1.0"
+version = "2.0.0-alpha.1"
 dependencies = [
  "getrandom",
  "serde",
@@ -5412,7 +5412,7 @@ dependencies = [
 
 [[package]]
 name = "zhouzhou-store"
-version = "0.1.0"
+version = "2.0.0-alpha.1"
 dependencies = [
  "chrono",
  "getrandom",
@@ -5425,7 +5425,7 @@ dependencies = [
 
 [[package]]
 name = "zhouzhou-ui"
-version = "0.1.0"
+version = "2.0.0-alpha.1"
 dependencies = [
  "serde_json",
  "slint",

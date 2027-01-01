@@ -39,3 +39,8 @@
 - Node.js、AutoHotkey v2、OBS Studio、Microsoft Edge 为独立软件，不随本仓库分发。
 - 以上第三方名称/商标属于各自权利人；本项目不冒充其官方版本。
 
+
+## v2 像素糖果控制台字体
+
+- 缝合像素字体 / Fusion Pixel 12px Proportional zh-Hans：TakWolf / https://github.com/TakWolf/fusion-pixel-font ，SIL OFL 1.1；文件位于 `v2/assets/fonts/FusionPixel12pxProportionalZhHans.ttf`，许可原文随字体目录一并分发。
+- v2 的控制台图标来自本项目 v1 的 `使用/dock/icons` 自有像素图标；应用图标来自本项目 `使用/hotkeys/zhouzhou.ico`。未使用参考仓库 zhouzhou-native 的图标或字体资产。

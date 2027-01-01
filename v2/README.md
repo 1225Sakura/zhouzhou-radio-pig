@@ -108,3 +108,13 @@ cargo run -p zhouzhou-ui -- --data-dir D:\tmp\zhouzhou-v2\data --legacy-data D:\
 - 尚未做：队列项的改名/上移/下移/移除 UI、曲库编辑/删除/批量导入 UI（bulk 运行时方法已有）、待确认列表逐项通过/全部通过、设置页。
 
 截图：[点歌与曲库页](docs/round-09-song-library.png) · [F3 盲盒抽到界面新加的歌](docs/round-09-after-draw.png)
+
+## UI 重构：像素糖果工作台（第 10 轮直接执行）
+
+- 用户确认 1A / 2C / 3A / 5A / 6A / 7A 与新的“可爱风”方向。完整决策、检索来源与分阶段计划见 [重构决策](docs/redesign-decisions.md)。
+- 当前已落地：自有图标（31 个像素 SVG + zhouzhou.ico 生成的多尺寸应用图标）、Fusion Pixel 标题字体、浅色设计令牌、控件库、左侧导航工作台、总览、点歌队列、本地曲库、快捷键只读页和明确占位页面。
+- 原生实测：1380×880 工作台、页面切换、真实队列/待审核数据绑定；54 个 Rust 测试、fmt、Clippy 全过。
+- **尚未完成 2C 数据层**：下一阶段把 JSON/JSONL 持久化替换为参考式 SQLite / 事件存储，并保留 v1 数据迁移导入。
+- 检查更新实现已保存在 git stash，等新 UI / 数据层稳定后重新接入。
+
+截图：[像素糖果工作台总览](docs/round-10-cute-workbench.png)
