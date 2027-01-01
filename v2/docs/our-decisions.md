@@ -7,24 +7,31 @@
 | 编号 | 决策 |
 | --- | --- |
 | L3 | 以 Ling-OuO/zhouzhou-native 的源码为 v2 主线底座，修改其业务/界面，不再以旧自研 v2 四 crate 实现为主线。 |
-| P3（不含旧数据入口） | 使用参考项目式 SQLite + 事件存储；不保留“手动选择旧目录导入”的兼容入口。按用户“可以不保留旧数据一次性导入”，默认旧 v1 数据既不手动也不自动导入。 |
+| P3（不含旧数据入口） | 使用参考项目式 SQLite + 事件存储；不保留“手动选择旧目录导入”的兼容入口。旧 v1 数据既不手动也不自动导入。 |
 | V2 | 产品功能语义以参考项目为主，允许偏离 v1.0.4；旧 UI、旧数据格式与旧数据导入不再要求保留。 |
-| O1 | 先确认静态稿，再实现 Slint 界面，再核对数据层；用户已确认静态稿方向。 |
+| O1 | 先确认静态稿，再实现 Slint 界面，再核对数据层。 |
 | 视觉 | Style B「奶油软糖 Kawaii」；ZCOOL KuaiLe 标题 + Microsoft YaHei UI 正文 + Consolas 数字；自有像素图标。静态目标见 `docs/our-style-b/`。 |
+| I2 | 用全新 Style B Slint 前端替换参考 `crates/desktop-ui/src/ui.rs`；保留参考后端（console/model/backend）与 SQLite。 |
+| S3 | 先补齐所有页面的 Style B 静态稿，静态稿经用户确认后才写 UI 代码。 |
+| T3 | 全部页面都完成 Style B 改造后才切换主界面，过渡期不长期混用旧 Fluent 样式。 |
+| D1-B | 默认数据根改为 `%LOCALAPPDATA%\舟粥电台\data`；CLI/文档/打包脚本同步。 |
+| D2-A | 彻底移除 `configuration` 中不用的旧迁移模块、测试、迁移脚本与相关文档。 |
 
 ## 当前进度
 
-- `v2/` 已用参考项目 tracked 文件替换（309 files，约 88MB；保留其 `LICENSE` MITNC-1.0 与第三方声明）。
+- `v2/` 已用参考项目 tracked 文件替换（309 files；保留 `LICENSE` MITNC-1.0 与第三方声明）。
 - 参考基线 `cargo test --workspace --all-targets`、`cargo fmt --all -- --check`、`cargo clippy --workspace --all-targets -- -D warnings` 通过。
 - 已按 P3 移除 `--migrate-from`、`ZHOUZHOU_MIGRATE_FROM` 启动参数与 bootstrap 旧数据迁移分支。
-- 已按 D2-A 彻底移除 `configuration` crate 的 `migration.rs`、`layout.rs`、`sha256.rs` 与 migration 测试，删掉 `packaging/windows/migrate-from-old.ps1` 及用户指南/打包说明/架构文档中的迁移章节；SQLite 保留为新数据的唯一持久化主库。
-- 已按 D1-B 把默认数据根改为 `%LOCALAPPDATA%\舟粥电台\data`，更新 CLI 帮助、诊断脚本、安装器数据目录说明与主要文档。
-- 视觉仍为参考项目原本的 Fluent 风；Style B 静态稿已完成 4 张，尚未写入 Slint。
-- 旧自研 v2 代码保存在本地备份分支 `pre-l3-v2`（74ce356 及之前历史），不再作为主线。
+- 已按 D2-A 移除 `configuration` 的 `migration.rs`、`layout.rs`、`sha256.rs`、migration 测试、`packaging/windows/migrate-from-old.ps1` 以及文档迁移章节。
+- 已按 D1-B 将默认数据根改为 `%LOCALAPPDATA%\舟粥电台\data`，并更新 CLI 帮助、诊断脚本、安装器说明与主要文档。
+- **Style B 静态稿已全部完成并归档到 `docs/our-style-b/`**：11 个页面主态 + 总览/曲库 2 个空态（共 13 张页面稿），另有 2 张确认/输入弹窗规范板与 `page-spec.md` 规格验收文档；均为 1380×880，版本口径 `v0.1.1`。
+- 产品 Slint UI **尚未改造**：当前运行界面仍是参考项目原本的 Fluent 风格；这符合 S3（静态稿确认后再写 UI 代码）。
+- 旧自研 v2 代码保存在本地/远程备份分支 `pre-l3-v2`（74ce356 及之前历史），不再作为主线。
 
-## 下一阶段（Style B 实现）
+## 下一阶段（等待静态稿确认后）
 
-1. 先移除旧版数据迁移入口（包括首次启动里旧目录选择/自动导入），将首次启动收敛为新数据目录初始化。
-2. 按 `docs/our-style-b/` 实现新 UI：先 `desktop-ui` 的 design tokens/widgets，再逐页替换/改造参考项目 UI。
-3. 数据层以参考项目 `event-store` (SQLite) 为基座核对；P3 的目标不是再写一套 JSONL 后端。
-4. 每页静态稿 → Slint 实现 → 截图验收；未通过不提交为完成。
+1. 用户确认 `docs/our-style-b/` 中的 Style B 静态稿，或指出逐页修改项。
+2. 按 I2 新建 Style B 前端：先 `desktop-ui` 的设计令牌/通用控件，再逐页替换 `ui.rs`；保持 `console.rs`、`model.rs`、`backend.rs` 与 SQLite 主链路。
+3. 静态稿中新增于参考 UI 的控件（如检测连接、保存设置、检查更新等）需映射到真实后端命令；未实现的后端能力不得伪装为可用。
+4. 按 T3，全部页面完成 Style B 并逐页视觉验收后才切换主界面；未切换前不把参考 Fluent 页面当成最终样式。
+5. 数据层继续以参考 `event-store` (SQLite) 为基座核对与验收。
