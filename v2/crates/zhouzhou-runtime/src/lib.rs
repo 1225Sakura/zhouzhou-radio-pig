@@ -41,6 +41,34 @@ fn songs_from_library(v: &Value) -> Vec<Song> {
         .unwrap_or_default()
 }
 
+fn base36(mut n: u64) -> String {
+    const DIGITS: &[u8] = b"0123456789abcdefghijklmnopqrstuvwxyz";
+    if n == 0 {
+        return "0".to_string();
+    }
+    let mut out = Vec::new();
+    while n > 0 {
+        out.push(DIGITS[(n % 36) as usize] as char);
+        n /= 36;
+    }
+    out.iter().rev().collect()
+}
+
+/// 与 v1 nextId 同样的可读结构，便于调试；不用外部随机也能保证同进程/重启后不重复。
+fn make_song_id(count: usize) -> String {
+    let now = zhouzhou_store::now_ms();
+    let random = (os_rand(1usize << 30) as u64) ^ ((std::process::id() as u64) << 8);
+    format!("s_{}_{}_{}", count + 1, base36(now), base36(random))
+}
+fn next_song_id(library: &Value) -> String {
+    let count = library
+        .get("songs")
+        .and_then(Value::as_array)
+        .map(Vec::len)
+        .unwrap_or(0);
+    make_song_id(count)
+}
+
 impl AppRuntime {
     /// 启动：加载设置/曲库，按 v1.0.4 eventLog 规则续接/新旧场次，再折出当前状态。
     pub fn open(data_dir: &Path, now: i64) -> Result<Self, String> {
@@ -171,6 +199,61 @@ impl AppRuntime {
         } else {
             Err(r.error.unwrap_or_else(|| "action-failed".into()))
         }
+    }
+
+    /// 向曲库添加一首歌，沿用 v1 library.json 的字段；写完才更新内存并返回新 id。
+    pub fn add_library_song(&mut self, title: &str, tags: Vec<String>) -> Result<String, String> {
+        let title = title.trim();
+        if title.is_empty() {
+            return Err("empty-title".to_string());
+        }
+        let tags: Vec<String> = tags
+            .into_iter()
+            .map(|tag| tag.trim().to_string())
+            .filter(|tag| !tag.is_empty())
+            .collect();
+        let mut lib = self.library.clone();
+        let id = next_song_id(&lib);
+        let songs = lib
+            .get_mut("songs")
+            .and_then(Value::as_array_mut)
+            .ok_or_else(|| "library.json 缺少 songs 数组".to_string())?;
+        songs.push(json!({
+            "id": id, "title": title, "tags": tags,
+            "artist": "", "lyricist": "", "composer": "", "cue": ""
+        }));
+        save_library(&self.data_dir, &lib).map_err(|e| e.to_string())?;
+        self.library = lib;
+        Ok(id)
+    }
+
+    /// 批量导入：每行“歌名 | 标签1, 标签2”，跳过空行，空标签也可。
+    pub fn add_library_bulk(&mut self, text: &str) -> Result<usize, String> {
+        let parsed = zhouzhou_core::blindbox::parse_bulk(text, 0);
+        if parsed.is_empty() {
+            return Err("empty".to_string());
+        }
+        let mut lib = self.library.clone();
+        let base_count = lib
+            .get("songs")
+            .and_then(Value::as_array)
+            .map(Vec::len)
+            .unwrap_or(0);
+        let added = parsed.len();
+        let songs = lib
+            .get_mut("songs")
+            .and_then(Value::as_array_mut)
+            .ok_or_else(|| "library.json 缺少 songs 数组".to_string())?;
+        for (offset, song) in parsed.into_iter().enumerate() {
+            let id = make_song_id(base_count + offset);
+            songs.push(json!({
+                "id": id, "title": song.title, "tags": song.tags,
+                "artist": "", "lyricist": "", "composer": "", "cue": ""
+            }));
+        }
+        save_library(&self.data_dir, &lib).map_err(|e| e.to_string())?;
+        self.library = lib;
+        Ok(added)
     }
 }
 

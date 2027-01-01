@@ -148,3 +148,45 @@ fn dismiss_last_and_restore_work() {
     act(&mut rt, "dismissRestore", json!({}), 1_000_700);
     assert!(rt.sessions.last.is_none());
 }
+
+#[test]
+fn library_add_and_bulk_persist_unique_ids() {
+    let d = temp();
+    let mut rt = AppRuntime::open(d.path(), 1_000_000).unwrap();
+    assert_eq!(rt.library["songs"].as_array().unwrap().len(), 0);
+    let id1 = rt
+        .add_library_song("晴天", vec!["流行".into(), " 周杰伦 ".into()])
+        .unwrap();
+    let id2 = rt.add_library_song("晴天", vec![]).unwrap();
+    assert!(id1.starts_with("s_"));
+    assert_ne!(id1, id2, "same title must still get a unique song id");
+    assert_eq!(rt.library["songs"][0]["tags"], json!(["流行", "周杰伦"]));
+    assert_eq!(rt.library["songs"][0]["artist"], "");
+    assert_eq!(rt.library["songs"][0]["cue"], "");
+
+    let added = rt
+        .add_library_bulk("听海 | 流行伤感，张惠妹\n\n海阔天空\n")
+        .unwrap();
+    assert_eq!(added, 2);
+    let songs = rt.library["songs"].as_array().unwrap();
+    assert_eq!(songs.len(), 4);
+    assert_eq!(songs[2]["title"], "听海");
+    assert_eq!(songs[2]["tags"], json!(["流行伤感", "张惠妹"]));
+    assert_eq!(songs[3]["title"], "海阔天空");
+    assert_eq!(songs[3]["tags"], json!([]));
+    let mut ids: Vec<&str> = songs.iter().map(|x| x["id"].as_str().unwrap()).collect();
+    ids.sort_unstable();
+    ids.dedup();
+    assert_eq!(ids.len(), 4);
+
+    let saved: Value =
+        serde_json::from_str(&std::fs::read_to_string(d.path().join("library.json")).unwrap())
+            .unwrap();
+    assert_eq!(saved["songs"].as_array().unwrap().len(), 4);
+    let reopened = AppRuntime::open(d.path(), 1_000_100).unwrap();
+    assert_eq!(reopened.library["songs"].as_array().unwrap().len(), 4);
+
+    assert!(rt.add_library_song("   ", vec![]).is_err());
+    assert!(rt.add_library_bulk(" \n ").is_err());
+    assert_eq!(rt.library["songs"].as_array().unwrap().len(), 4);
+}

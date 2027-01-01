@@ -50,16 +50,7 @@ slint::slint! {
         border-radius: 10px;
         border-width: 1px;
         border-color: #e8bfd2;
-        TextInput {
-            x: 12px;
-            y: 0px;
-            width: parent.width - 24px;
-            height: parent.height;
-            color: #4b2d42;
-            font-size: 14px;
-            vertical-alignment: center;
-            text <=> root.text;
-        }
+        // Placeholder must be behind TextInput; otherwise the empty-field hint eats focus clicks.
         if (root.text == "") : Text {
             x: 14px;
             y: 0px;
@@ -70,6 +61,23 @@ slint::slint! {
             font-size: 13px;
             vertical-alignment: center;
             wrap: word-wrap;
+        }
+        ti := TextInput {
+            x: 12px;
+            y: 0px;
+            width: parent.width - 24px;
+            height: parent.height;
+            color: #4b2d42;
+            font-size: 14px;
+            vertical-alignment: center;
+            text <=> root.text;
+        }
+        TouchArea {
+            x: 0px; y: 0px;
+            width: parent.width;
+            height: parent.height;
+            mouse-cursor: MouseCursor.text;
+            clicked => { ti.focus(); }
         }
     }
 

@@ -95,3 +95,16 @@ cargo run -p zhouzhou-ui -- --data-dir D:\tmp\zhouzhou-v2\data --legacy-data D:\
 - 尚未做：热键设置页/运行中重载、托盘与静默最小化自启；当前自启启动会正常显示主窗口。
 
 截图：[F1 原生热键触发后的控制台（登录自启已开启）](docs/round-08-hotkey-autostart.png)
+
+## 第 9 轮：手动点歌、盲盒与曲库输入页（已做）
+
+- 主窗口重构为“控制 / 点歌与曲库”两页，窗口改为紧凑的 590×760；新增我们自己的 InputField、TabButton，统一 Label/start 对齐避免裁切与异常留白。
+- 新增“点歌与曲库”页：手动歌名 → `AppRuntime.action("addSong")`；盲盒标签 → `addBlindbox`；曲库歌名+标签 → `AppRuntime.add_library_song`；曲库页显示总数和前 6 首（含标签）。
+- `zhouzhou-runtime` 增 `add_library_song` / `add_library_bulk`：沿用 v1 song 字段（id/title/tags/artist/lyricist/composer/cue），生成唯一 id，裁整标签并持久化 library.json；空歌名/空内容返回错误。
+- 修了 Slint 输入框两个真实问题：占位文字会挡住后续输入框点击；软件渲染下 TextInput 切换焦点不稳定。占位层移到 TextInput 后面，并加显式 `ti.focus()` 点击层（wizard 同步修）。
+- 控制台显示未抽盲盒为“盲盒 · 标签”，不再显示空标题。
+- 原生实测：真实文本编辑提交到曲库 `TestSongB/pop` 并写入 library.json；手动 `TestSongA` 与盲盒 `pop` 写入会话 queue_add；重启后队列仍显示 Song + 盲盒；F1 两次切到盲盒、F3 抽到刚加入的 TestSongB。
+- v2 目前 **54 个 Rust 测试通过**；fmt、Clippy 通过。
+- 尚未做：队列项的改名/上移/下移/移除 UI、曲库编辑/删除/批量导入 UI（bulk 运行时方法已有）、待确认列表逐项通过/全部通过、设置页。
+
+截图：[点歌与曲库页](docs/round-09-song-library.png) · [F3 盲盒抽到界面新加的歌](docs/round-09-after-draw.png)
