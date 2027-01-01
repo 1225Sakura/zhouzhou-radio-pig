@@ -13,3 +13,10 @@
 - 测试 18 个：14 个从 v1.0.4 reducer 用例逐条翻译 + 4 个盲盒/自动开播用例。
 - `cargo test`、`cargo clippy --all-targets -- -D warnings`、`cargo fmt --check` 通过。
 - 尚未开始：Slint 窗口、持久化/迁移、首次向导、原生热键、OBS 接入。
+
+## 第 2 轮：数据层（已做）
+
+- `zhouzhou-store`：`%LOCALAPPDATA%\舟粥电台\data` 路径。
+- `migrate_legacy(source, local_appdata)`：从旧 v1.0.4 `server/data` 只读复制；先完整备份到 `backups/pre-migration-<ms>`，写暂存目录并校验 SHA-256，再换入 `data`；拒绝覆盖已有数据，生成 `migration-v1.json` 清单。
+- 3 个迁移测试通过（临时目录）：内容一致、源目录未改、备份/清单、拒绝覆盖/缺失源。
+- 尚未自动迁移本机真实数据；首次向导接入时再做。
