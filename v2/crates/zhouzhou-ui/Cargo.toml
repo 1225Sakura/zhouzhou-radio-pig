@@ -1,0 +1,19 @@
+[package]
+name = "zhouzhou-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "zhouzhou-v2"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"
+zhouzhou-core = { path = "../zhouzhou-core" }
+zhouzhou-store = { path = "../zhouzhou-store" }
+zhouzhou-runtime = { path = "../zhouzhou-runtime" }
+slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-2", "renderer-software", "backend-winit"] }
+
+[dev-dependencies]
+tempfile = "3"

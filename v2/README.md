@@ -43,3 +43,22 @@
 - `snapshot(now)` 提供 state/timers/last；盲盒 F3 使用我们自己的 library+blindbox 规则。
 - 5 个 runner 集成测试；v2 合计 37 个 Rust 测试。
 - 发现并修了同一秒 reset 会话 ID 撞文件名会覆盖上一场存档的问题（v2 以 `_2` 后缀避让）。
+
+## 第 6 轮：第一个 Slint 控制台窗口（已做）
+
+- 新增 `zhouzhou-ui` 二进制 `zhouzhou-v2`：我们自己的 Slint 窗口，显示状态、当前歌、计时、队列、待确认和错误提示。
+- 11 个动作按钮调用 `AppRuntime.action`（F1–F7、盲盒、隐藏、开播/结束/重置）；250ms 定时刷新 State/timers。
+- Slint 1.19.1 + winit + 软件渲染；bundle 主题按钮在渲染中不可读，因此改用我们自己的 `ActionButton`（Rectangle + TouchArea）。
+- 已用临时数据目录真实启动：窗口进程存活、标题正确、事件循环稳定；真实鼠标点击 F1 后界面出现“队列为空”，证明 callback → runtime → UI 回写工作。
+- 40 个 Rust 测试通过；`cargo fmt`、`cargo clippy --all-targets -- -D warnings` 通过。
+
+### 开发运行
+
+```
+cd v2
+cargo run -p zhouzhou-ui -- --data-dir D:\tmp\zhouzhou-v2-data
+```
+
+不带 `--data-dir` 时使用 `%LOCALAPPDATA%\舟粥电台\data`。首次向导/旧数据迁移入口尚未接入，因此开发测试请始终带临时目录，避免在真实数据根提前生成空数据。
+
+截图：[第 6 轮窗口（点击 F1 的提示）](docs/round-06-console.png)

@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/zhouzhou-core", "crates/zhouzhou-store", "crates/zhouzhou-runtime"]
+members = ["crates/zhouzhou-core", "crates/zhouzhou-store", "crates/zhouzhou-runtime", "crates/zhouzhou-ui"]
 resolver = "2"
 
 [workspace.package]
