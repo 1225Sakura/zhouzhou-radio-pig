@@ -2,51 +2,11 @@
 // 对应：FR-06/07/08/10/11/15/16 · ADR-005/008
 import { deriveTimers, fmt } from '/shared/reducer.mjs';
 let view = null, manifest = [], decoManifest = [], waveRaf = 0;
-const editPage = new URLSearchParams(location.search).get('edit') === '1';
-let svgTimer = 0, svgRevision = 0, svgPreload = null;
 const $ = (id) => document.getElementById(id);
 const setText = (id, t) => { const el = $(id); if (el && el.textContent !== t) el.textContent = t; };
 const THEMES = ['sakura', 'lavender', 'mint', 'beige'];
-const isEdit = () => editPage || document.body.classList.contains('edit');
+const isEdit = () => document.body.classList.contains('edit');
 const fam = (name) => '"' + (name || 'Microsoft YaHei') + '", "Microsoft YaHei", sans-serif';
-function refreshCanonicalSvg() {
-  clearTimeout(svgTimer);
-  if (isEdit() || !view || !document.body.classList.contains('scene-svg-walkman')) return;
-  const state = view.state;
-  if (state.hidden || document.hidden) return;
-  const layout = state.settings.layout || {};
-  const live = !!state.startedAt && !state.endedAt;
-  const revealing = state.reveal && Date.now() < state.reveal.at + Number(state.settings.revealSeconds ?? 3) * 1000;
-  const animated = revealing || layout.ambient?.on || layout.panel?.decos?.star || (live && state.status === 'singing');
-  const fps = Math.max(15, Math.min(60, Number(layout.renderFps || 30)));
-  const interval = animated ? 1000 / fps : live ? 1000 : 0;
-  const revision = ++svgRevision;
-  const start = performance.now();
-  const svg = $('walkman-svg');
-  const preload = new Image();
-  preload.decoding = 'async';
-  svgPreload = preload;
-  preload.onload = () => {
-    if (revision !== svgRevision) return;
-    svg.src = preload.src;
-    if (!interval) return;
-    svgTimer = setTimeout(refreshCanonicalSvg, Math.max(0, interval - (performance.now() - start)));
-  };
-  preload.onerror = () => {
-    if (revision === svgRevision) svgTimer = setTimeout(refreshCanonicalSvg, 500);
-  };
-  preload.src = '/render/walkman.svg?rev=' + revision;
-}
-function stopCanonicalSvg() {
-  clearTimeout(svgTimer);
-  svgRevision++;
-  svgPreload = null;
-  const svg = $('walkman-svg');
-  svg.onload = svg.onerror = null;
-  svg.hidden = true;
-  svg.removeAttribute('src');
-  document.body.classList.remove('scene-svg-walkman');
-}
 async function loadFonts() { try { manifest = await (await fetch('/fonts/manifest')).json(); } catch { manifest = []; } const st = document.createElement('style'); st.textContent = manifest.map((f) => '@font-face{font-family:"' + f.family + '";src:url("/fonts/' + encodeURIComponent(f.file) + '") format("truetype");font-display:swap;}').join('\n'); document.head.appendChild(st); }
 async function loadDeco() { try { decoManifest = await (await fetch('/deco/manifest')).json(); } catch { decoManifest = []; } }
 (function setU() { const st = $('stage'); const apply = () => st.style.setProperty('--u', (st.getBoundingClientRect().width / 100) + 'px'); apply(); new ResizeObserver(apply).observe(st); window.addEventListener('resize', apply); })();
@@ -55,14 +15,10 @@ async function loadDeco() { try { decoManifest = await (await fetch('/deco/manif
   const q = new URLSearchParams(location.search); const bx = +q.get('bx'), by = +q.get('by'), bw = +q.get('bw'); if (!(bx >= 0) || !(by >= 0) || !(bw > 0)) return; const st = $('stage'); const k = 100 / bw; st.style.width = (1080 * k) + 'vw'; st.style.height = (1920 * k) + 'vw'; st.style.left = (-bx * k) + 'vw'; st.style.top = (-by * k) + 'vw'; st.style.transform = 'none'; st.style.maxWidth = 'none'; })();
 let boundsTimer = null;
 function reportBounds() {
-  clearTimeout(boundsTimer);
-  // Canonical SVG already has a fixed 1080×1920 scene. The legacy DOM
-  // bounds reporter must not inspect hidden HTML nodes or decorative PNGs and
-  // write their bounds back into the layout on every refresh.
-  if (isEdit() || document.body.classList.contains('scene-svg-walkman')) return;
-  boundsTimer = setTimeout(async () => {
+  if (isEdit()) return;
+  clearTimeout(boundsTimer); boundsTimer = setTimeout(async () => {
     try {
-      if (isEdit() || document.body.classList.contains('scene-svg-walkman')) return;
+      await new Promise((r) => setTimeout(r, 800));
       const stage = $('stage').getBoundingClientRect(); if (!stage.width) return;
       if (Math.abs(stage.width - 1080) > 60) return;
       const k = 1080 / stage.width; const r = (el) => { const b = el.getBoundingClientRect(); return { x: (b.left - stage.left) * k, y: (b.top - stage.top) * k, r: (b.right - stage.left) * k, b: (b.bottom - stage.top) * k }; };
@@ -76,7 +32,7 @@ function reportBounds() {
       reportBounds.last = b;
       await fetch('/layout/bounds', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) });
     } catch {}
-  }, 1400);
+  }, 600);
 }
 window.addEventListener('resize', reportBounds); if (document.fonts) document.fonts.ready.then(reportBounds);
 // 队列行位置：默认形态「随身听」移到卡片外独立药丸；其他形态保留原先在卡片内的布局（PROP-18）
@@ -93,34 +49,6 @@ function applyLayout() {
   const theme = [...THEMES, 'custom'].includes(p.theme) ? p.theme : 'sakura'; for (const k of [...THEMES, 'custom']) el.classList.toggle('theme-' + k, k === theme);
   if (theme === 'custom' && p.custom) { const c = p.custom; const hex = (h) => { const m = String(h || '').replace('#', ''); const n = m.length === 3 ? m.split('').map((x) => x + x).join('') : m.padEnd(6, '0'); return [parseInt(n.slice(0, 2), 16), parseInt(n.slice(2, 4), 16), parseInt(n.slice(4, 6), 16)]; }; const rgb = hex(c.bg || '#faf2f7'); el.style.setProperty('--rgb', rgb.join(',')); el.style.setProperty('--ink', c.ink || '#6E5563'); el.style.setProperty('--sub', c.sub || '#A98C9A'); el.style.setProperty('--a1', c.acc || '#E8B4C4'); el.style.setProperty('--a2', c.acc2 || '#C7B5E3'); el.style.setProperty('--a3', c.acc3 || '#F2D3C2'); } else { for (const k of ['--rgb', '--ink', '--sub', '--a1', '--a2', '--a3']) el.style.removeProperty(k); }
   const FORMS = ['walkman', 'list', 'band', 'tall']; const form = FORMS.includes(p.form) ? p.form : 'walkman'; for (const k of FORMS) el.classList.toggle('form-' + k, k === form);
-  // The walkman renderer has one canonical scene model. The browser adapter
-  // only binds the server-provided geometry and never recomputes its layout.
-  const scene = form === 'walkman' && view.render?.walkman?.style === 'walkman' ? view.render.walkman : null;
-  el.classList.toggle('scene-model-walkman', !!scene);
-  const stage = $('stage');
-  const rectKeys = ['panel', 'status', 'art', 'meta', 'progress', 'controls', 'nav', 'brand'];
-  const setScene = (name, rect) => {
-    const r = rect || {};
-    for (const key of ['x', 'y', 'w', 'h']) el.style.setProperty(`--scene-${name}-${key}`, Number(r[key] || 0));
-  };
-  if (scene) {
-    for (const name of rectKeys) setScene(name, scene[name]);
-    el.style.setProperty('--scene-font-em', Number(scene.font_em || 1.85));
-    el.style.setProperty('--scene-inner-padding', Number(scene.inner_padding || 0));
-    el.style.setProperty('--scene-rows-origin-y', Number(scene.rows_origin_y || 0));
-    el.style.setProperty('--scene-row-height', Number(scene.row_height || 0));
-    el.style.setProperty('--scene-row-gap', Number(scene.row_gap || 0));
-    stage.style.setProperty('--scene-panel-x', Number(scene.panel?.x || 0));
-    stage.style.setProperty('--scene-panel-y', Number(scene.panel?.y || 0));
-    stage.style.setProperty('--scene-panel-w', Number(scene.panel?.w || 0));
-    stage.style.setProperty('--scene-panel-h', Number(scene.panel?.h || 0));
-    stage.style.setProperty('--scene-rows-origin-y', Number(scene.rows_origin_y || 0));
-  } else {
-    for (const name of rectKeys) for (const key of ['x', 'y', 'w', 'h']) el.style.removeProperty(`--scene-${name}-${key}`);
-    for (const key of ['font-em', 'inner-padding', 'rows-origin-y', 'row-height', 'row-gap']) el.style.removeProperty(`--scene-${key}`);
-    for (const key of ['x', 'y', 'w', 'h']) stage.style.removeProperty(`--scene-panel-${key}`);
-    stage.style.removeProperty('--scene-rows-origin-y');
-  }
   mountRows(form);
   const decos = p.decos || {}; el.classList.toggle('deco1', !!decos.ribbon); el.classList.toggle('deco2', !!decos.star); el.classList.toggle('deco3', !!decos.ticket); el.classList.toggle('deco4', !!decos.ring);
   el.classList.toggle('hoverable', p.hoverbar !== false);
@@ -137,53 +65,13 @@ function applyLayout() {
   for (const it of (L.deco || [])) { const img = d.querySelector('[data-img="' + it.img + '"]'); if (img) { img.style.setProperty('--x', it.x); img.style.setProperty('--y', it.y); img.style.setProperty('--size', it.size); img.style.setProperty('--rot', it.rot || 0); img.style.setProperty('--opacity', it.opacity ?? 1); } }
   const r = L.reveal || {}; const rv = $('reveal'); rv.style.setProperty('--x', r.x ?? 10); rv.style.setProperty('--y', r.y ?? 52); rv.style.setProperty('--w', r.w ?? 80); rv.style.setProperty('--font', fam(r.font)); rv.style.setProperty('--size', r.size ?? 8); rv.className = 'theme-' + theme;
 }
-let renderTimer = 0;
-function updateView(event) {
-  if (isEdit()) return;
-  view = JSON.parse(event.data);
-  const state = view.state;
-  const form = state.settings.layout?.panel?.form ?? 'walkman';
-  document.body.classList.toggle('overlay-hidden', !!state.hidden);
-  if (form === 'walkman' && view.render?.walkman?.style === 'walkman') {
-    clearInterval(renderTimer);
-    renderTimer = 0;
-    clearTimeout(boundsTimer);
-    clearTimeout(renderRows.timer);
-    wave(false);
-    ambient({ on: false });
-    document.body.classList.add('scene-svg-walkman');
-    $('walkman-svg').hidden = false;
-    refreshCanonicalSvg();
-    return;
-  }
-  if (document.body.classList.contains('scene-svg-walkman')) {
-    stopCanonicalSvg();
-    reportBounds.last = null;
-    render.lastTitle = render.lastItem = undefined;
-    delete $('rows').dataset.ids;
-    delete $('history').dataset.sig;
-  }
-  applyLayout();
-  reportBounds();
-  render();
-  if (!renderTimer) renderTimer = setInterval(render, 250);
-}
-function connect() {
-  const events = new EventSource('/events');
-  events.addEventListener('open', () => { reportBounds.last = null; });
-  events.addEventListener('state', updateView);
-  events.addEventListener('error', () => {
-    if (events.readyState === EventSource.CLOSED) setTimeout(connect, 2000);
-  });
-}
-if (!isEdit()) {
-  connect();
-  document.addEventListener('visibilitychange', refreshCanonicalSvg);
-}
+const es = new EventSource('/events');
+es.addEventListener('open', () => { if (!isEdit()) { reportBounds.last = null; setTimeout(reportBounds, 1500); } });
+es.addEventListener('state', (e) => { view = JSON.parse(e.data); if (!isEdit()) { applyLayout(); reportBounds(); render(); } });
+setInterval(render, 250);
 const PLAY = { play: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>', pause: '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>' };
 function render() {
   if (!view || isEdit()) return;   // 编辑模式显示示例内容（editor.js sample()），不渲染实时状态
-  if (document.body.classList.contains('scene-svg-walkman')) return;
   const s = view.state, now = Date.now(), t = deriveTimers(s, now), st = s.settings || {}, p = st.layout?.panel || {}, texts = st.statusTexts || {}; const cur = s.current;
   document.body.classList.toggle('overlay-hidden', !!s.hidden);
   const panel = $('panel'); panel.classList.toggle('singing', s.status === 'singing');
@@ -249,11 +137,6 @@ function syncRowsTheme(p, theme, famFn) {
 function placeRows() {
   const rb = $('rows'), pn = $('panel'), sr = $('stage').getBoundingClientRect();
   if (rb.parentElement !== $('stage')) { rb.style.visibility = ''; rb.style.removeProperty('--y'); rb.style.fontSize = ''; return; }   // list/tall 仍在卡片内
-  if (pn.classList.contains('scene-model-walkman')) {
-    rb.style.visibility = rb.hidden ? 'hidden' : '';
-    rb.style.fontSize = `calc(var(--u) * ${Number(view?.render?.walkman?.font_em || 1.85)})`;
-    return;
-  }
   const pr = pn.getBoundingClientRect();
   if (!sr.width || rb.hidden) { rb.style.visibility = 'hidden'; return; }
   rb.style.visibility = '';   // 队列为空也保持可见：CSS min-height 预留列表最大范围，approve 时 bounds 不变，不再触发 OBS transform

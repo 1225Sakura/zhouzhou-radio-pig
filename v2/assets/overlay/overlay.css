@@ -6,12 +6,6 @@ body.edit #stage { left: 0; transform: none; top: 36px; }
 body.edit { background: #2b2b33; }
 body.overlay-hidden #stage { opacity: 0; }
 [hidden] { display: none !important; }
-#walkman-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
-body.scene-svg-walkman #ambient,
-body.scene-svg-walkman #deco,
-body.scene-svg-walkman #panel,
-body.scene-svg-walkman #rows,
-body.scene-svg-walkman #reveal { display: none !important; }
 
 /* 主题（くすみパステル） */
 .theme-sakura   { --rgb: 250, 236, 241; --ink: #6E5563; --sub: #6F5061; --a1: #E8B4C4; --a2: #C7B5E3; --a3: #F2D3C2; }
@@ -234,95 +228,6 @@ body.edit #panel .hoverbar { display: flex; opacity: .6; }
 #panel.form-walkman + #rows .rw.cur { background: var(--a1); }
 #panel.form-walkman + #rows .rw .a { font-size: .9em; }
 body.edit #panel.form-walkman + #rows { outline: 2px dashed rgba(255,255,255,.35); outline-offset: 4px; }
-
-/* ===== Canonical walkman scene =====
-   Geometry is supplied by /state.render.walkman. These rules deliberately
-   avoid flex-flow and em-based placement for the scene's major components.
-   --u is one percent of the 9:16 stage width, so scene rectangles map to the
-   same coordinates used by the native editor. */
-#panel.scene-model-walkman {
-  left: calc(var(--scene-panel-x) * 1%);
-  top: calc(var(--scene-panel-y) * 1%);
-  width: calc(var(--scene-panel-w) * 1%);
-  height: calc(var(--scene-panel-h) * var(--u));
-  padding: 0;
-  font-size: calc(var(--u) * var(--scene-font-em));
-}
-#panel.scene-model-walkman .status,
-#panel.scene-model-walkman .art,
-#panel.scene-model-walkman .meta,
-#panel.scene-model-walkman .progress,
-#panel.scene-model-walkman .controls,
-#panel.scene-model-walkman .nav,
-#panel.scene-model-walkman .brand {
-  position: absolute;
-  box-sizing: border-box;
-  margin: 0;
-}
-#panel.scene-model-walkman .status {
-  left: calc(var(--scene-status-x) * var(--u));
-  top: calc(var(--scene-status-y) * var(--u));
-  width: calc(var(--scene-status-w) * var(--u));
-  height: calc(var(--scene-status-h) * var(--u));
-  padding: 0;
-}
-#panel.scene-model-walkman .art {
-  left: calc(var(--scene-art-x) * var(--u));
-  top: calc(var(--scene-art-y) * var(--u));
-  width: calc(var(--scene-art-w) * var(--u));
-  height: calc(var(--scene-art-h) * var(--u));
-  aspect-ratio: auto;
-}
-#panel.scene-model-walkman .meta {
-  left: calc(var(--scene-meta-x) * var(--u));
-  top: calc(var(--scene-meta-y) * var(--u));
-  width: calc(var(--scene-meta-w) * var(--u));
-  height: calc(var(--scene-meta-h) * var(--u));
-  padding: 0;
-}
-#panel.scene-model-walkman .progress {
-  left: calc(var(--scene-progress-x) * var(--u));
-  top: calc(var(--scene-progress-y) * var(--u));
-  width: calc(var(--scene-progress-w) * var(--u));
-  height: calc(var(--scene-progress-h) * var(--u));
-  padding: 0;
-  overflow: visible;
-}
-#panel.scene-model-walkman .controls {
-  left: calc(var(--scene-controls-x) * var(--u));
-  top: calc(var(--scene-controls-y) * var(--u));
-  width: calc(var(--scene-controls-w) * var(--u));
-  height: calc(var(--scene-controls-h) * var(--u));
-  padding: 0;
-}
-#panel.scene-model-walkman .nav {
-  left: calc(var(--scene-nav-x) * var(--u));
-  top: calc(var(--scene-nav-y) * var(--u));
-  width: calc(var(--scene-nav-w) * var(--u));
-  height: calc(var(--scene-nav-h) * var(--u));
-  padding: 0;
-}
-#panel.scene-model-walkman .brand {
-  left: calc(var(--scene-brand-x) * var(--u));
-  top: calc(var(--scene-brand-y) * var(--u));
-  width: calc(var(--scene-brand-w) * var(--u));
-  height: calc(var(--scene-brand-h) * var(--u));
-  padding: 0;
-}
-#panel.scene-model-walkman + #rows {
-  left: calc(var(--scene-panel-x) * 1%);
-  top: calc(var(--scene-panel-y) * 1% + (var(--scene-panel-h) + var(--scene-rows-origin-y)) * var(--u));
-  width: calc(var(--scene-panel-w) * 1%);
-  font-size: calc(var(--u) * var(--scene-font-em));
-  gap: calc(var(--scene-row-gap) * var(--u));
-  min-height: 0;
-}
-#panel.scene-model-walkman + #rows .rw {
-  height: calc(var(--scene-row-height) * var(--u));
-  max-height: none;
-  padding: 0 .8em;
-  border-radius: .9em;
-}
 
 /* 编辑模式：右下角拖拽缩放手柄（OBS 叠层禁用；只用编辑器的 editor.js 接线） */
 #resize-handle { display: none; position: absolute; right: .38em; bottom: .38em; width: 1.9em; height: 1.9em; align-items: center; justify-content: center; z-index: 30; border-radius: .55em; background: rgba(255,255,255,.93); color: #d6336c; border: .08em solid rgba(214,51,108,.38); box-shadow: 0 .15em .5em rgba(70,50,70,.22); font: 800 .95em/1 "Segoe UI","Microsoft YaHei",sans-serif; cursor: nwse-resize; touch-action: none; user-select: none; -webkit-user-select: none; }

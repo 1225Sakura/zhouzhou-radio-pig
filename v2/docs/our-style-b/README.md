@@ -1,11 +1,11 @@
 # 舟粥电台 · Style B 静态稿（全部页面）
 
-> 2027-01-02。状态：**所有页面静态稿已完成，等待用户确认；尚未写入 Slint，产品界面仍为参考项目原 UI。**
+> 2027-01-02。状态：**除叠层外，所有页面静态稿已完成，等待用户确认；尚未写入 Slint，产品界面仍为参考项目原 UI。** 叠层（OBS 浏览器源）及其编辑器沿用我们之前的 `使用/overlay`，不参与本次 Style B 重设计。
 
 ## 已确认的方向
 
 - 视觉：Style B「奶油软糖 Kawaii」。
-- I2：用全新 Style B Slint 前端替换参考项目 `ui.rs`，保留参考后端与 SQLite。
+- I2：用全新 Style B Slint 前端替换参考项目 `ui.rs`，保留参考后端与 SQLite。叠层及其编辑器除外——沿用我们之前的实现，不重设计。
 - S3：所有页面静态稿先完成并确认，之后才开始写 UI 代码。
 - T3：所有页面改造完成前不切换主界面，不混合旧样式。
 - 参考项目原 UI 的 Fluent 风格只保留为当前运行状态，不是目标视觉。
@@ -20,7 +20,6 @@
 | 主播台 | 弹幕事件（四阶段） | [PNG](page-danmaku.png) | [HTML](page-danmaku.html) |
 | 主播台 | 直播管理 | [PNG](page-live-admin.png) | [HTML](page-live-admin.html) |
 | 主播台 | 点歌统计（本场/本周/累计） | [PNG](page-stats.png) | [HTML](page-stats.html) |
-| 配置 | 叠层编辑 | [PNG](page-overlay-editor.png) | [HTML](page-overlay-editor.html) |
 | 配置 | 直播设置 | [PNG](page-live-settings.png) | [HTML](page-live-settings.html) |
 | 配置 | 点歌规则 | [PNG](page-rules.png) | [HTML](page-rules.html) |
 | 配置 | 快捷键 | [PNG](page-hotkeys.png) | [HTML](page-hotkeys.html) |
@@ -28,11 +27,17 @@
 | 配置 | 本地曲库 · 搜索无结果 | [PNG](page-library-empty.png) | [HTML](page-library-empty.html) |
 | 配置 | 关于与更新 | [PNG](page-about.png) | [HTML](page-about.html) |
 
+### 叠层（不重设计）
+
+- 叠层输出与叠层编辑继续使用本项目之前的 `使用/overlay`（v6「随身听」，含原 `editor.js` 与 `?edit=1` 编辑器），不重画、不改版、不为叠层新建 Style B 页面。
+- `v2/assets/overlay/` 已恢复为 `使用/overlay/` 的逐文件同哈希副本（2027-01-02）；当前运行时 OBS 浏览器源输出的就是我们自己的旧叠层。
+- 主窗口侧栏仍保留「叠层编辑」入口，但后续实现只负责打开/连接旧叠层编辑器，不再提供新的叠层样式编辑界面。
+- 先前的 Style B“叠层编辑”静态稿已从交付集撤回/删除；如后续需要旧叠层编辑器的新外壳，需另行确认。
+
 ### 关键截图
 
 ![总览](page-overview.png)
 ![点歌队列](page-queue.png)
-![叠层编辑](page-overlay-editor.png)
 ![本地曲库](page-library.png)
 
 ## 弹窗与反馈规范板

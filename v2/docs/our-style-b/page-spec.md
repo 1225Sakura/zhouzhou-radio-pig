@@ -2,6 +2,8 @@
 
 > 性质：只读源码分析产出的页面规格与验收清单；不是产品实现说明，不修改 `v2/`。  
 > 目标：为 I2（新 Slint 前端替换参考 `ui.rs`、保留参考后端）、S3（所有页面的 Style B 静态稿先行）、T3（全部页面完成再切换）提供静态稿与最终验收的共同依据。  
+> **2027-01-02 用户追加决定**：叠层（OBS 浏览器源）及其叠层编辑沿用本项目既有的 `使用/overlay` 与自带 `editor.js`，不重画、不改版；`v2/assets/overlay` 已恢复为该版本。本文 §1.6 的叠层编辑仅作参考实现记录，**不属于 Style B 新页面与最终 Style B 验收范围**；叠层相关控件不再按新设计实现。
+
 > 阅读范围：`v2/crates/desktop-ui/src/ui.rs`、`console.rs`、`model.rs`、`console/editor.rs`、`editor.slint`、`console/tray.rs`、`backend.rs`、`docs/USER_GUIDE.md`、`docs/ui-refactor-acceptance.md`、`docs/KNOWN_ISSUES.md`、`docs/our-style-b/README.md`，以及 `zz-style-pages/` 下现有 overview、overview-empty、library 和 dialogs 稿。
 
 ## 0. 读法与约束
