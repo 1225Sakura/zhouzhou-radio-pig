@@ -17,6 +17,7 @@ mod tray;
 use slint::{ComponentHandle, Model, ModelRc, VecModel, Weak};
 mod artwork;
 mod editor;
+mod lyrics;
 
 use crate::{
     backend::{unix_time_ms, LibrarySongInput, SettingsInput},
@@ -102,10 +103,18 @@ fn preview_selected(ui: &ConsoleWindow) -> bool {
     ui.get_tab() == 7 || (ui.get_tab() == 0 && ui.get_dock_tab() == 2)
 }
 
-/// Only the overlay editor page animates the preview at 16 ms.
-/// The dock's small preview renders when opened and on state changes, not continuously.
+/// Keep the small preview static unless the visible queue needs to scroll.
 fn preview_animating(ui: &ConsoleWindow) -> bool {
-    ui.get_tab() == 7
+    if ui.get_tab() == 7 {
+        return true;
+    }
+    if !preview_selected(ui) || !ui.get_is_live() || ui.get_overlay_hidden() {
+        return false;
+    }
+    let draft = ui.global::<generated::OverlayDraft>();
+    let rows = draft.get_list_count().parse::<i32>().unwrap_or(5);
+    let limit = if rows == 0 { 5 } else { rows.clamp(3, 5) };
+    draft.get_show_list() && ui.get_queue_count() > limit
 }
 
 fn update_progress(ui: &ConsoleWindow, ms: i64) {
@@ -144,6 +153,7 @@ fn paint_clock(ui: &ConsoleWindow, base: [i32; 4], elapsed: i64) {
 impl ConsoleApp {
     pub fn new(bridge: Arc<dyn ConsoleBridge>) -> Result<Self, DesktopError> {
         let ui = ConsoleWindow::new()?;
+        ui.set_app_version(env!("CARGO_PKG_VERSION").into());
         if let Some((width, height)) = requested_window_size() {
             ui.window().set_size(slint::LogicalSize::new(width, height));
         }
@@ -190,13 +200,32 @@ impl ConsoleApp {
         let preview_shown = Rc::new(Cell::new(false));
         let timer_preview_shown = Rc::clone(&preview_shown);
         let poll = !has_observer;
+        let mut notices = bridge.request_notices();
         let last_poll = Rc::new(Cell::new(None::<Instant>));
         timer.start(
             slint::TimerMode::Repeated,
             Duration::from_millis(100),
             move || {
                 if let Some(ui) = timer_ui.upgrade() {
+                    lyrics::pump(&ui);
                     let active = window_active(&ui);
+                    if let Some(rx) = notices
+                        .as_mut()
+                        .filter(|rx| rx.has_changed().unwrap_or(false))
+                    {
+                        let notice = rx.borrow_and_update();
+                        if active && ui.get_tab() == 0 && !ui.get_overlay_hidden() {
+                            let text =
+                                |field: &str| notice[field].as_str().unwrap_or_default().into();
+                            ui.invoke_request_result(
+                                text("status"),
+                                text("nick"),
+                                text("title"),
+                                text("reason"),
+                                notice["position"].as_i64().unwrap_or(0) as i32,
+                            );
+                        }
+                    }
                     let animating = active && preview_animating(&ui);
                     let interval = Duration::from_millis(if animating { 16 } else { 100 });
                     if let Some(timer) = weak_timer.upgrade() {
@@ -229,6 +258,7 @@ impl ConsoleApp {
                     if !poll && (animating || (preview && !timer_preview_shown.get())) {
                         ui.global::<generated::OverlayDraft>()
                             .invoke_tick_preview(elapsed);
+                        lyrics::tick(&ui, elapsed);
                     }
                     timer_preview_shown.set(preview);
                     let warning = timer_bridge.hotkey_warning().unwrap_or_default();
@@ -301,7 +331,43 @@ fn install_callbacks(
     has_observer: bool,
 ) {
     let refresh_after_dispatch = !has_observer;
+    let song_names = ui.global::<generated::SongNames>();
+    song_names.set_limit(zhouzhou_domain::song_title::LIMIT as i32);
+    song_names.on_length(|value| zhouzhou_domain::song_title::length(&value) as i32);
     let weak = ui.as_weak();
+    song_names.on_copy_title(move |title| {
+        let Some(ui) = weak.upgrade() else { return };
+        let title = title.trim();
+        if title.is_empty() {
+            return;
+        }
+        if clipboard_copy(title) {
+            set_notice(&ui, &format!("已复制歌名《{title}》"), false);
+        } else {
+            set_notice(&ui, "歌名复制失败，请重试", true);
+        }
+    });
+    let weak = ui.as_weak();
+    ui.on_trimmed(|value| value.trim().into());
+    ui.on_preview_danmaku(|text| {
+        use zhouzhou_domain::{
+            danmaku::ItemKindWire, parse_command, parse_hold_command, HoldCommand,
+        };
+        if let Some(hold) = parse_hold_command(&text) {
+            return match hold {
+                HoldCommand::Suspend => "挂起自己的歌曲".into(),
+                HoldCommand::Resume => "恢复到队尾".into(),
+            };
+        }
+        let Some(command) = parse_command(&text) else {
+            return "普通弹幕".into();
+        };
+        let kind = match command.kind {
+            ItemKindWire::Song => "歌曲",
+            ItemKindWire::Blindbox => "盲盒",
+        };
+        format!("{kind} · {}", command.value).into()
+    });
     ui.on_filter_library(|rows, query, tag| {
         let q = query.trim().to_lowercase();
         if q.is_empty() && tag.is_empty() {
@@ -312,9 +378,15 @@ fn install_callbacks(
                 .filter(|song| {
                     (tag.is_empty() || song.tags.split(" / ").any(|t| t == tag.as_str()))
                         && (q.is_empty()
-                            || [&song.title, &song.artist, &song.aliases, &song.tags]
-                                .iter()
-                                .any(|v| v.to_lowercase().contains(&q)))
+                            || [
+                                &song.title,
+                                &song.artist,
+                                &song.aliases,
+                                &song.tags,
+                                &song.credit,
+                            ]
+                            .iter()
+                            .any(|v| v.to_lowercase().contains(&q)))
                 })
                 .collect::<Vec<_>>(),
         ))
@@ -352,7 +424,7 @@ fn install_callbacks(
             handler.as_ref(),
             ConsoleCommand::Reconnect,
             refresh_after_dispatch,
-        )
+        );
     });
     let weak = ui.as_weak();
     let handler = Arc::clone(&bridge);
@@ -362,7 +434,7 @@ fn install_callbacks(
             handler.as_ref(),
             ConsoleCommand::OpenDataDir,
             refresh_after_dispatch,
-        )
+        );
     });
     let weak = ui.as_weak();
     let handler = Arc::clone(&bridge);
@@ -372,7 +444,7 @@ fn install_callbacks(
             handler.as_ref(),
             ConsoleCommand::ClearQueue,
             refresh_after_dispatch,
-        )
+        );
     });
     let weak = ui.as_weak();
     let handler = Arc::clone(&bridge);
@@ -382,7 +454,7 @@ fn install_callbacks(
             handler.as_ref(),
             ConsoleCommand::RestoreSession(id.to_string()),
             refresh_after_dispatch,
-        )
+        );
     });
     let weak = ui.as_weak();
     let handler = Arc::clone(&bridge);
@@ -395,7 +467,7 @@ fn install_callbacks(
                 review_enabled,
             }),
             refresh_after_dispatch,
-        )
+        );
     });
     let weak = ui.as_weak();
     let bridge_for_hotkey = Arc::clone(&bridge);
@@ -404,6 +476,17 @@ fn install_callbacks(
             &weak,
             bridge_for_hotkey.as_ref(),
             ConsoleCommand::Hotkey(key.to_string()),
+            refresh_after_dispatch,
+        );
+    });
+
+    let weak = ui.as_weak();
+    let bridge_for_undo = Arc::clone(&bridge);
+    ui.on_undo_requested(move |token| {
+        execute(
+            &weak,
+            bridge_for_undo.as_ref(),
+            ConsoleCommand::Undo(token.to_string()),
             refresh_after_dispatch,
         );
     });
@@ -438,7 +521,21 @@ fn install_callbacks(
             bridge_for_song.as_ref(),
             ConsoleCommand::AddSong(value.to_string()),
             refresh_after_dispatch,
-        );
+        )
+    });
+
+    let weak = ui.as_weak();
+    let bridge_for_pick = Arc::clone(&bridge);
+    ui.on_queue_library_requested(move |song_id, title| {
+        execute(
+            &weak,
+            bridge_for_pick.as_ref(),
+            ConsoleCommand::QueueLibrarySong {
+                song_id: song_id.to_string(),
+                title: title.to_string(),
+            },
+            refresh_after_dispatch,
+        )
     });
 
     let weak = ui.as_weak();
@@ -449,7 +546,7 @@ fn install_callbacks(
             bridge_for_blindbox.as_ref(),
             ConsoleCommand::AddBlindbox(value.to_string()),
             refresh_after_dispatch,
-        );
+        )
     });
 
     let weak = ui.as_weak();
@@ -500,6 +597,28 @@ fn install_callbacks(
     });
 
     let weak = ui.as_weak();
+    let bridge_for_suspend = Arc::clone(&bridge);
+    ui.on_suspend_queue_requested(move |item_id| {
+        execute(
+            &weak,
+            bridge_for_suspend.as_ref(),
+            ConsoleCommand::SuspendQueueItem(item_id.to_string()),
+            refresh_after_dispatch,
+        );
+    });
+
+    let weak = ui.as_weak();
+    let bridge_for_resume = Arc::clone(&bridge);
+    ui.on_resume_queue_requested(move |item_id| {
+        execute(
+            &weak,
+            bridge_for_resume.as_ref(),
+            ConsoleCommand::ResumeQueueItem(item_id.to_string()),
+            refresh_after_dispatch,
+        );
+    });
+
+    let weak = ui.as_weak();
     let bridge_for_rename = Arc::clone(&bridge);
     ui.on_rename_queue_requested(move |item_id, title| {
         let title = title.trim().to_string();
@@ -507,7 +626,7 @@ fn install_callbacks(
             if let Some(ui) = weak.upgrade() {
                 set_notice(&ui, "歌曲名不能为空", true);
             }
-            return;
+            return false;
         }
         execute(
             &weak,
@@ -517,7 +636,7 @@ fn install_callbacks(
                 title,
             },
             refresh_after_dispatch,
-        );
+        )
     });
 
     let weak = ui.as_weak();
@@ -734,6 +853,7 @@ fn install_callbacks(
     });
 
     editor::install(ui, Arc::clone(&bridge), refresh_after_dispatch);
+    lyrics::install(ui, Arc::clone(&bridge), refresh_after_dispatch);
     let weak = ui.as_weak();
     let revert_bridge = Arc::clone(&bridge);
     ui.on_revert_settings_requested(move || {
@@ -783,7 +903,7 @@ fn execute(
     bridge: &dyn ConsoleBridge,
     command: ConsoleCommand,
     refresh_after_dispatch: bool,
-) {
+) -> bool {
     let now = unix_time_ms();
     let settings = match &command {
         ConsoleCommand::UpdateSettings(input) => Some(match input {
@@ -817,13 +937,26 @@ fn execute(
                     refresh_window(&ui, bridge, false);
                 }
             }
+            true
         }
         Err(error) => {
             if let Some(ui) = weak.upgrade() {
-                set_notice(&ui, &error.diagnostic_text(), true);
+                set_notice(&ui, &error.message, true);
             }
+            false
         }
     }
+}
+
+fn clipboard_copy(text: &str) -> bool {
+    use slint::platform::Clipboard::DefaultClipboard;
+
+    // Slint 1.19 exposes the active platform through its generated-code API.
+    slint::private_unstable_api::ensure_context().is_ok_and(|context| {
+        let platform = context.platform();
+        platform.set_clipboard_text(text, DefaultClipboard);
+        platform.clipboard_text(DefaultClipboard).as_deref() == Some(text)
+    })
 }
 
 fn set_notice(ui: &ConsoleWindow, message: &str, is_error: bool) {
@@ -855,6 +988,8 @@ fn apply_snapshot(ui: &ConsoleWindow, snapshot: &ConsoleSnapshot, hotkey_warning
     ui.set_is_singing(snapshot.is_singing);
     ui.set_paused_song(snapshot.paused_song);
     ui.set_is_break(snapshot.is_break);
+    ui.set_undo_token(snapshot.undo_token.clone().into());
+    ui.set_undo_label(snapshot.undo_label.clone().into());
     ui.set_overlay_hidden(snapshot.overlay_hidden);
     ui.set_locked(snapshot.locked);
     ui.set_pending_count(snapshot.pending_count);
@@ -913,7 +1048,7 @@ fn apply_snapshot(ui: &ConsoleWindow, snapshot: &ConsoleSnapshot, hotkey_warning
     let mut review_skipped = 0_u64;
     for item in &snapshot.workflow.items {
         // 手动 queue_add 事件可能同时缺少来源和请求 ID。
-        if item.source == "manual" || (item.source.is_empty() && item.request_id.is_empty()) {
+        if item.is_manual() {
             continue;
         }
         match item.status_key.as_str() {
@@ -947,7 +1082,7 @@ fn apply_snapshot(ui: &ConsoleWindow, snapshot: &ConsoleSnapshot, hotkey_warning
         snapshot
             .duration_sec
             .map(|sec| format!("{:02}:{:02}", sec / 60, sec % 60))
-            .unwrap_or_else(|| "--:--".into())
+            .unwrap_or_else(|| "未知".into())
             .into(),
     );
     update_progress(ui, snapshot.song_ms);
@@ -956,25 +1091,31 @@ fn apply_snapshot(ui: &ConsoleWindow, snapshot: &ConsoleSnapshot, hotkey_warning
     if let Some(current) = &snapshot.current {
         ui.set_has_current(true);
         ui.set_current_id(current.id.clone().into());
+        ui.set_current_song_id(current.song_id.clone().unwrap_or_default().into());
         ui.set_current_kind(current.kind_label.clone().into());
         ui.set_current_title(current.title.clone().into());
+        ui.set_current_artist(current.artist.as_deref().unwrap_or_default().into());
         ui.set_current_meta(current.meta.clone().into());
         ui.set_current_credit(current.credit.clone().into());
         ui.set_current_cue(current.cue.clone().into());
         ui.set_current_blindbox(current.is_blindbox);
         ui.set_current_drawn(current.is_drawn);
-        ui.set_current_editable(!current.is_blindbox || current.is_drawn);
+        ui.global::<generated::SongNames>()
+            .set_current_copyable(current.has_song_title);
     } else {
         ui.set_has_current(false);
         ui.set_current_id("".into());
+        ui.set_current_song_id("".into());
         ui.set_current_kind("".into());
         ui.set_current_title("队列还是空的".into());
+        ui.set_current_artist("".into());
         ui.set_current_meta("添加歌曲或等待观众点歌".into());
         ui.set_current_credit("".into());
         ui.set_current_cue("".into());
         ui.set_current_blindbox(false);
         ui.set_current_drawn(false);
-        ui.set_current_editable(false);
+        ui.global::<generated::SongNames>()
+            .set_current_copyable(false);
     }
 
     if let Some(restore) = &snapshot.restore {
@@ -993,6 +1134,7 @@ fn apply_snapshot(ui: &ConsoleWindow, snapshot: &ConsoleSnapshot, hotkey_warning
 
     let ModelSignatures {
         queue,
+        suspended,
         pending,
         workflow,
         sung,
@@ -1005,6 +1147,10 @@ fn apply_snapshot(ui: &ConsoleWindow, snapshot: &ConsoleSnapshot, hotkey_warning
     if ui.get_queue_signature() != queue {
         ui.set_queue_model(queue_rows(snapshot));
         ui.set_queue_signature(queue.into());
+    }
+    if ui.get_suspended_signature() != suspended {
+        ui.set_suspended_model(suspended_rows(snapshot));
+        ui.set_suspended_signature(suspended.into());
     }
     if ui.get_pending_signature() != pending {
         ui.set_pending_model(pending_rows(snapshot));
@@ -1026,6 +1172,20 @@ fn apply_snapshot(ui: &ConsoleWindow, snapshot: &ConsoleSnapshot, hotkey_warning
             .collect::<std::collections::BTreeSet<_>>();
         ui.set_library_tag_options(ModelRc::new(VecModel::from(
             tags.into_iter()
+                .map(slint::SharedString::from)
+                .collect::<Vec<_>>(),
+        )));
+        let blindbox_tags = snapshot
+            .library
+            .iter()
+            .filter(|song| song.allow_blindbox)
+            .flat_map(|song| song.tags.split(" / "))
+            .map(str::trim)
+            .filter(|tag| !tag.is_empty() && *tag != "未分类")
+            .collect::<std::collections::BTreeSet<_>>();
+        ui.set_blindbox_tags(ModelRc::new(VecModel::from(
+            blindbox_tags
+                .into_iter()
                 .map(slint::SharedString::from)
                 .collect::<Vec<_>>(),
         )));
@@ -1085,6 +1245,7 @@ fn apply_snapshot(ui: &ConsoleWindow, snapshot: &ConsoleSnapshot, hotkey_warning
     }
 
     editor::sync(ui, snapshot);
+    lyrics::sync(ui, snapshot);
 
     ui.set_hotkey_warning(hotkey_warning.into());
 }
@@ -1097,12 +1258,42 @@ fn queue_rows(snapshot: &ConsoleSnapshot) -> ModelRc<QueueRow> {
             id: item.id.clone().into(),
             index: item.index_label.clone().into(),
             title: item.title.clone().into(),
+            artist: item.artist.clone().into(),
             meta: item.meta.clone().into(),
             detail: item.detail.clone().into(),
             position: item.position,
             can_up: item.can_move_up,
             can_down: item.can_move_down,
             current: item.is_current,
+            status: item.status_label.clone().into(),
+            status_key: item.status_key.clone().into(),
+            duration: item.duration_text.clone().into(),
+            editable: item.editable,
+            blindbox: item.kind_key == "blindbox",
+            drawn: item.kind_key == "blindbox" && item.editable,
+        })
+        .collect::<Vec<_>>();
+    ModelRc::new(VecModel::from(rows))
+}
+
+fn suspended_rows(snapshot: &ConsoleSnapshot) -> ModelRc<QueueRow> {
+    let rows = snapshot
+        .suspended
+        .iter()
+        .map(|item| QueueRow {
+            id: item.id.clone().into(),
+            index: item.index_label.clone().into(),
+            title: item.title.clone().into(),
+            artist: item.artist.clone().into(),
+            meta: item.meta.clone().into(),
+            detail: item.detail.clone().into(),
+            position: item.position,
+            can_up: false,
+            can_down: false,
+            current: false,
+            status: item.status_label.clone().into(),
+            status_key: item.status_key.clone().into(),
+            duration: item.duration_text.clone().into(),
             editable: item.editable,
             blindbox: item.kind_key == "blindbox",
             drawn: item.kind_key == "blindbox" && item.editable,
@@ -1117,6 +1308,7 @@ fn pending_rows(snapshot: &ConsoleSnapshot) -> ModelRc<PendingRow> {
         .iter()
         .map(|item| PendingRow {
             request_id: item.request_id.clone().into(),
+            is_song: item.kind_key == "song",
             kind: item.kind_label.clone().into(),
             title: item.title.clone().into(),
             nick: item.nick.clone().into(),
@@ -1132,50 +1324,91 @@ fn pending_rows(snapshot: &ConsoleSnapshot) -> ModelRc<PendingRow> {
 fn workflow_rows(snapshot: &ConsoleSnapshot) -> ModelRc<WorkflowRow> {
     let mut items = snapshot.workflow.items.clone();
     items.sort_by_key(|item| std::cmp::Reverse(item.updated_at.max(item.requested_at)));
-    let current_id = snapshot.current.as_ref().map(|item| item.id.as_str());
+    let current_id = snapshot
+        .queue
+        .iter()
+        .find(|item| item.is_current)
+        .map(|item| item.id.as_str());
     let rows = items
         .into_iter()
-        .map(|item| WorkflowRow {
-            item_id: item.item_id.clone().into(),
-            title: if item.title.is_empty() {
-                if item.value.is_empty() {
+        .map(|item| {
+            let title = if item.title.is_empty() {
+                &item.value
+            } else {
+                &item.title
+            };
+            let unopened = item.kind_key == "blindbox" && title == &item.value;
+            let manual = item.is_manual();
+            WorkflowRow {
+                item_id: item.item_id.clone().into(),
+                has_title: !unopened && !title.is_empty(),
+                title: if unopened {
+                    format!("盲盒 · {title}").into()
+                } else if title.is_empty() {
                     "未命名点歌".into()
                 } else {
-                    item.value.clone().into()
-                }
-            } else {
-                item.title.clone().into()
-            },
-            nick: if item.nick.is_empty() {
-                "匿名观众".into()
-            } else {
-                item.nick.clone().into()
-            },
-            source: if item.source.is_empty() {
-                "手动或未知来源".into()
-            } else {
-                item.source.clone().into()
-            },
-            status: item.status_label.clone().into(),
-            status_key: item.status_key.clone().into(),
-            reason: item.reason.clone().into(),
-            requested: format_event_time(item.requested_at).into(),
-            updated: format_event_time(item.updated_at.max(item.requested_at)).into(),
-            current: current_id == Some(item.item_id.as_str()),
+                    title.as_str().into()
+                },
+                nick: if !manual && item.nick.is_empty() {
+                    "匿名观众".into()
+                } else {
+                    item.nick.into()
+                },
+                source: if manual {
+                    "手动添加".into()
+                } else if item.source.is_empty() {
+                    "弹幕点歌".into()
+                } else {
+                    crate::model::source_label(&item.source).into()
+                },
+                status: item.status_label.into(),
+                status_key: item.status_key.into(),
+                reason: item.reason.into(),
+                requested: format_event_time(item.requested_at).into(),
+                updated: format_event_time(item.updated_at.max(item.requested_at)).into(),
+                current: current_id == Some(item.item_id.as_str()),
+            }
         })
         .collect::<Vec<_>>();
     ModelRc::new(VecModel::from(rows))
 }
 
 fn sung_rows(snapshot: &ConsoleSnapshot) -> ModelRc<SungRow> {
+    if snapshot.sung.is_empty() {
+        return ModelRc::default();
+    }
+    let by_id: std::collections::HashMap<_, _> = snapshot
+        .library
+        .iter()
+        .map(|song| (song.id.as_str(), song))
+        .collect();
     let rows = snapshot
         .sung
         .iter()
-        .map(|item| SungRow {
-            index: item.index_label.clone().into(),
-            title: item.title.clone().into(),
-            meta: item.meta.clone().into(),
-            duration: item.duration_text.clone().into(),
+        .map(|item| {
+            // A queue-only rename or a deleted recording can still be re-added by title.
+            let recording = by_id.get(item.song_id.as_str()).filter(|song| {
+                !item.song_id.is_empty()
+                    && (song.title == item.title
+                        || zhouzhou_domain::song_title::clip(&song.title) == item.title)
+            });
+            let artist = recording
+                .map(|song| song.artist.as_str())
+                .unwrap_or_default();
+            SungRow {
+                index: item.index_label.clone().into(),
+                song_id: recording
+                    .map(|song| song.id.as_str())
+                    .unwrap_or_default()
+                    .into(),
+                title: item.title.clone().into(),
+                meta: if artist.is_empty() {
+                    item.meta.clone().into()
+                } else {
+                    format!("{artist}  ·  {}", item.meta).into()
+                },
+                duration: item.duration_text.clone().into(),
+            }
         })
         .collect::<Vec<_>>();
     ModelRc::new(VecModel::from(rows))
@@ -1447,6 +1680,7 @@ fn format_event_time(at: i64) -> String {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct ModelSignatures {
     queue: String,
+    suspended: String,
     pending: String,
     workflow: String,
     sung: String,
@@ -1460,6 +1694,7 @@ struct ModelSignatures {
 fn model_signatures(snapshot: &ConsoleSnapshot, selected_id: &str) -> ModelSignatures {
     ModelSignatures {
         queue: queue_signature(snapshot),
+        suspended: suspended_signature(snapshot),
         pending: pending_signature(snapshot),
         workflow: workflow_signature(snapshot),
         sung: sung_signature(snapshot),
@@ -1483,9 +1718,6 @@ fn revision_signature(prefix: &str, revision: u64) -> String {
 }
 
 fn queue_signature(snapshot: &ConsoleSnapshot) -> String {
-    if snapshot.revision != 0 {
-        return revision_signature("q", snapshot.revision);
-    }
     content_signature("q", |hasher| {
         snapshot.queue.len().hash(hasher);
         for item in &snapshot.queue {
@@ -1494,10 +1726,16 @@ fn queue_signature(snapshot: &ConsoleSnapshot) -> String {
     })
 }
 
+fn suspended_signature(snapshot: &ConsoleSnapshot) -> String {
+    content_signature("h", |hasher| {
+        snapshot.suspended.len().hash(hasher);
+        for item in &snapshot.suspended {
+            item.hash(hasher);
+        }
+    })
+}
+
 fn pending_signature(snapshot: &ConsoleSnapshot) -> String {
-    if snapshot.revision != 0 {
-        return revision_signature("p", snapshot.revision);
-    }
     content_signature("p", |hasher| {
         snapshot.pending.len().hash(hasher);
         for item in &snapshot.pending {
@@ -1508,15 +1746,11 @@ fn pending_signature(snapshot: &ConsoleSnapshot) -> String {
 
 fn workflow_signature(snapshot: &ConsoleSnapshot) -> String {
     let current_id = snapshot
-        .current
-        .as_ref()
+        .queue
+        .iter()
+        .find(|item| item.is_current)
         .map(|item| item.id.as_str())
         .unwrap_or("");
-    if snapshot.revision != 0 {
-        let mut hasher = DefaultHasher::new();
-        current_id.hash(&mut hasher);
-        return format!("w:r{}:{:016x}", snapshot.revision, hasher.finish());
-    }
     content_signature("w", |hasher| {
         snapshot.workflow.total_count.hash(hasher);
         snapshot.workflow.pending_count.hash(hasher);
@@ -1534,10 +1768,10 @@ fn workflow_signature(snapshot: &ConsoleSnapshot) -> String {
 }
 
 fn sung_signature(snapshot: &ConsoleSnapshot) -> String {
-    if snapshot.revision != 0 {
-        return revision_signature("s", snapshot.revision);
-    }
     content_signature("s", |hasher| {
+        if snapshot.sung.iter().any(|item| !item.song_id.is_empty()) {
+            snapshot.library_revision.hash(hasher);
+        }
         snapshot.sung.len().hash(hasher);
         for item in &snapshot.sung {
             item.hash(hasher);
@@ -1584,14 +1818,12 @@ fn library_tags_signature(snapshot: &ConsoleSnapshot) -> String {
         snapshot.library.len().hash(hasher);
         for item in snapshot.library.iter() {
             item.tags.hash(hasher);
+            item.allow_blindbox.hash(hasher);
         }
     })
 }
 
 fn danmaku_signature(snapshot: &ConsoleSnapshot) -> String {
-    if snapshot.revision != 0 {
-        return revision_signature("d", snapshot.revision);
-    }
     content_signature("d", |hasher| {
         snapshot.danmaku_events.len().hash(hasher);
         for event in &snapshot.danmaku_events {
@@ -1606,15 +1838,6 @@ fn danmaku_signature(snapshot: &ConsoleSnapshot) -> String {
 
 fn stats_signature(snapshot: &ConsoleSnapshot) -> String {
     let statistics = &snapshot.statistics;
-    if snapshot.revision != 0 {
-        return format!(
-            "st:r{}:{}:{}:{}",
-            snapshot.revision,
-            statistics.week_start_ms,
-            statistics.week_end_ms,
-            statistics.week_label
-        );
-    }
     content_signature("st", |hasher| {
         statistics.week_start_ms.hash(hasher);
         statistics.week_end_ms.hash(hasher);
@@ -1640,9 +1863,6 @@ fn stats_signature(snapshot: &ConsoleSnapshot) -> String {
 }
 
 fn sessions_signature(snapshot: &ConsoleSnapshot) -> String {
-    if snapshot.revision != 0 {
-        return revision_signature("ss", snapshot.revision);
-    }
     content_signature("ss", |hasher| {
         snapshot.sessions.len().hash(hasher);
         for session in &snapshot.sessions {
@@ -1664,6 +1884,7 @@ fn fill_library_form(weak: &Weak<ConsoleWindow>, bridge: &dyn ConsoleBridge, son
             };
             ui.set_library_song_id(song.id.clone().into());
             ui.set_library_title(song.title.clone().into());
+            ui.set_original_library_title(song.title.clone().into());
             ui.set_library_duration(song.duration.clone().into());
             ui.set_library_aliases(song.aliases.clone().into());
             ui.set_library_blindbox(song.allow_blindbox);
@@ -1686,6 +1907,7 @@ fn clear_library_form(ui: &ConsoleWindow) {
     ui.set_library_aliases("".into());
     ui.set_library_blindbox(true);
     ui.set_library_title("".into());
+    ui.set_original_library_title("".into());
     ui.set_library_tags("".into());
     ui.set_library_artist("".into());
     ui.set_library_lyricist("".into());
@@ -1722,9 +1944,124 @@ mod tests {
         let snapshot = build_snapshot(&view, &SongLibrary::default());
         let rows = queue_rows(&snapshot);
         assert_eq!(rows.row_count(), 2);
-        assert!(rows.row_data(0).unwrap().current);
-        assert!(rows.row_data(0).unwrap().can_down);
-        assert!(!rows.row_data(0).unwrap().can_up);
+        let first = rows.row_data(0).unwrap();
+        assert!(!first.current);
+        assert_eq!(first.status, "已入队");
+        assert_eq!(first.status_key, "queued");
+        assert_eq!(first.duration, "未知");
+        assert!(first.can_down);
+        assert!(!first.can_up);
+        let second = rows.row_data(1).unwrap();
+        assert!(!second.current);
+        assert!(second.can_up);
+        assert!(!second.can_down);
+    }
+
+    #[test]
+    fn replay_keeps_the_recording_when_a_legacy_title_was_shortened() {
+        let short = "晚".repeat(20);
+        let original = format!("{short}风");
+        let library: SongLibrary = serde_json::from_value(json!({
+            "songs": [
+                {"id":"old", "title":original, "artist":"原唱"},
+                {"id":"other", "title":short, "artist":"翻唱"}
+            ]
+        }))
+        .unwrap();
+        let view = json!({"state":{"sung":[
+            {"songId":"old", "title":original},
+            {"songId":"old", "title":short},
+            {"songId":"old", "title":"手动改名"},
+            {"title":short}
+        ]}});
+        let snapshot = build_snapshot(&view, &library);
+        let rows = sung_rows(&snapshot);
+        assert!(rows.row_data(0).unwrap().song_id.is_empty());
+        assert!(rows.row_data(1).unwrap().song_id.is_empty());
+        let clipped = rows.row_data(2).unwrap();
+        assert_eq!(clipped.song_id, "old");
+        assert!(clipped.meta.contains("原唱"));
+        assert_eq!(clipped.title.as_str(), short);
+        assert_eq!(rows.row_data(3).unwrap().title.as_str(), original);
+    }
+
+    #[test]
+    fn queue_and_workflow_rows_follow_real_playback_state() {
+        let mut view = json!({
+            "state": {
+                "status": "idle",
+                "queue": [
+                    {"itemId": "q1", "kind": "song", "value": "第一首", "title": "第一首", "durationSec": 269},
+                    {"itemId": "q2", "kind": "song", "value": "第二首", "title": "第二首"}
+                ],
+                "current": {"itemId": "q1", "kind": "song", "value": "第一首", "title": "第一首", "durationSec": 269},
+                "pending": [],
+                "sung": [],
+                "settings": {}
+            },
+            "timers": {"wallMs": 0, "songMs": 0, "totalMs": 0, "breakMs": 0},
+            "workflow": {
+                "items": [
+                    {"itemId": "q1", "title": "第一首", "status": "accepted"},
+                    {"itemId": "q2", "title": "第二首", "status": "accepted"}
+                ]
+            },
+            "last": null,
+            "serverTime": 1
+        });
+        let idle = build_snapshot(&view, &SongLibrary::default());
+        let idle_rows = queue_rows(&idle);
+        let idle_first = idle_rows.row_data(0).unwrap();
+        assert!(!idle_first.current);
+        assert_eq!(idle_first.status, "已入队");
+        assert_eq!(idle_first.duration, "04:29");
+        let idle_workflow = workflow_rows(&idle);
+        assert!(!idle_workflow.row_data(0).unwrap().current);
+        assert_eq!(idle_workflow.row_data(0).unwrap().status, "已入队");
+        let idle_signatures = model_signatures(&idle, "");
+
+        view["state"]["status"] = json!("singing");
+        let singing = build_snapshot(&view, &SongLibrary::default());
+        let singing_rows = queue_rows(&singing);
+        let singing_first = singing_rows.row_data(0).unwrap();
+        assert!(singing_first.current);
+        assert_eq!(singing_first.status, "播放中");
+        assert_eq!(singing_first.status_key, "playing");
+        assert!(!singing_rows.row_data(1).unwrap().current);
+        assert_eq!(singing_rows.row_data(1).unwrap().status, "已入队");
+        let singing_workflow = workflow_rows(&singing);
+        assert!(singing_workflow.row_data(0).unwrap().current);
+        assert_eq!(singing_workflow.row_data(0).unwrap().status, "播放中");
+        assert_eq!(singing_workflow.row_data(0).unwrap().status_key, "playing");
+        assert!(!singing_workflow.row_data(1).unwrap().current);
+        assert_eq!(singing.workflow.playing_count, 1);
+        let singing_signatures = model_signatures(&singing, "");
+        assert_ne!(idle_signatures.queue, singing_signatures.queue);
+        assert_ne!(idle_signatures.workflow, singing_signatures.workflow);
+
+        view["state"]["status"] = json!("break");
+        view["state"]["break"] = json!({"resumeTo": "singing"});
+        let paused = build_snapshot(&view, &SongLibrary::default());
+        let paused_rows = queue_rows(&paused);
+        let paused_first = paused_rows.row_data(0).unwrap();
+        assert!(paused_first.current);
+        assert_eq!(paused_first.status, "已暂停");
+        assert_eq!(paused_first.status_key, "paused");
+        let paused_workflow = workflow_rows(&paused);
+        let paused_item = paused_workflow.row_data(0).unwrap();
+        assert!(paused_item.current);
+        assert_eq!(paused_item.status, "已暂停");
+        assert_eq!(paused_item.status_key, "accepted");
+        assert_eq!(paused.workflow.playing_count, 0);
+        assert_eq!(paused.workflow.accepted_count, 2);
+        assert_ne!(
+            singing_signatures.queue,
+            model_signatures(&paused, "").queue
+        );
+        assert_ne!(
+            singing_signatures.workflow,
+            model_signatures(&paused, "").workflow
+        );
     }
 
     #[test]
@@ -1772,6 +2109,26 @@ mod tests {
         assert_eq!(ticked_signatures.danmaku, changed_signatures.danmaku);
         assert_eq!(ticked_signatures.stats, changed_signatures.stats);
         assert_eq!(ticked_signatures.sessions, changed_signatures.sessions);
+
+        view["state"]["suspended"] = json!([{
+            "itemId": "q9",
+            "kind": "song",
+            "value": "稻香",
+            "title": "稻香"
+        }]);
+        let held = build_snapshot(&view, &SongLibrary::default());
+        let held_signatures = model_signatures(&held, "");
+        assert_ne!(changed_signatures.suspended, held_signatures.suspended);
+        assert_eq!(changed_signatures.queue, held_signatures.queue);
+        let rows = suspended_rows(&held);
+        assert_eq!(rows.row_count(), 1);
+        assert_eq!(rows.row_data(0).unwrap().title, "稻香");
+        assert!(!rows.row_data(0).unwrap().current);
+        assert_eq!(rows.row_data(0).unwrap().status, "已挂起");
+        assert_eq!(rows.row_data(0).unwrap().status_key, "suspended");
+        assert_eq!(rows.row_data(0).unwrap().duration, "未知");
+        assert!(!rows.row_data(0).unwrap().can_up);
+        assert!(!rows.row_data(0).unwrap().can_down);
     }
 
     #[test]
@@ -1893,7 +2250,7 @@ mod tests {
     }
 
     #[test]
-    fn revision_fast_path_rebuilds_only_affected_domains() {
+    fn content_signatures_ignore_revision_and_isolate_domains() {
         let view = json!({
             "revision": 7,
             "libraryRevision": 3,
@@ -1909,7 +2266,7 @@ mod tests {
         });
         let snapshot = build_snapshot(&view, &SongLibrary::default());
         let base = model_signatures(&snapshot, "");
-        assert_eq!(base.queue, "q:r7");
+        assert!(base.queue.starts_with("q:"));
         assert_eq!(base.library_tags, "lt:r3");
 
         let mut same_revision_view = view.clone();
@@ -1918,7 +2275,15 @@ mod tests {
             &build_snapshot(&same_revision_view, &SongLibrary::default()),
             "",
         );
-        assert_eq!(base, same_revision);
+        assert_ne!(base.queue, same_revision.queue);
+        assert_eq!(base.pending, same_revision.pending);
+        assert_eq!(base.workflow, same_revision.workflow);
+        assert_eq!(base.sung, same_revision.sung);
+        assert_eq!(base.danmaku, same_revision.danmaku);
+        assert_eq!(base.stats, same_revision.stats);
+        assert_eq!(base.sessions, same_revision.sessions);
+        assert_eq!(base.library, same_revision.library);
+        assert_eq!(base.library_tags, same_revision.library_tags);
 
         let mut next_revision_view = view.clone();
         next_revision_view["revision"] = json!(8);
@@ -1926,15 +2291,7 @@ mod tests {
             &build_snapshot(&next_revision_view, &SongLibrary::default()),
             "",
         );
-        assert_ne!(base.queue, next_revision.queue);
-        assert_ne!(base.pending, next_revision.pending);
-        assert_ne!(base.workflow, next_revision.workflow);
-        assert_ne!(base.sung, next_revision.sung);
-        assert_ne!(base.danmaku, next_revision.danmaku);
-        assert_ne!(base.stats, next_revision.stats);
-        assert_ne!(base.sessions, next_revision.sessions);
-        assert_eq!(base.library, next_revision.library);
-        assert_eq!(base.library_tags, next_revision.library_tags);
+        assert_eq!(base, next_revision);
 
         let mut next_library_view = view.clone();
         next_library_view["libraryRevision"] = json!(4);

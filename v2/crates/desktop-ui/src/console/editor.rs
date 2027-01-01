@@ -148,8 +148,6 @@ fn form_patch(d: &OverlayDraft<'_>) -> Result<Value, ConsoleError> {
 }
 
 fn copy_url(ui: &ConsoleWindow) {
-    use slint::platform::Clipboard::DefaultClipboard;
-
     let url = ui.global::<OverlayDraft>().get_url();
     let url = url.trim();
     if url.is_empty() {
@@ -157,13 +155,7 @@ fn copy_url(ui: &ConsoleWindow) {
         return;
     }
 
-    // Slint 1.19 exposes the active platform through its generated-code API.
-    let copied = slint::private_unstable_api::ensure_context().is_ok_and(|context| {
-        let platform = context.platform();
-        platform.set_clipboard_text(url, DefaultClipboard);
-        platform.clipboard_text(DefaultClipboard).as_deref() == Some(url)
-    });
-    if copied {
+    if super::clipboard_copy(url) {
         set_notice(ui, "叠层地址已复制", false);
     } else {
         set_notice(ui, "复制失败，请重试", true);
@@ -495,8 +487,8 @@ fn merge_draft(target: &mut Value, patch: Value) {
 }
 
 fn preview_state_key(snapshot: &ConsoleSnapshot) -> u64 {
-    if snapshot.revision != 0 {
-        return snapshot.revision;
+    if snapshot.state_revision != 0 {
+        return snapshot.state_revision;
     }
     let mut hasher = DefaultHasher::new();
     snapshot.overlay.state.hash(&mut hasher);
@@ -674,7 +666,13 @@ fn render_preview(
         let duration = state["settings"]["revealSeconds"].as_f64().unwrap_or(3.0) * 1000.0;
         (now.saturating_sub(start) as f64) < duration
     });
-    let key = scene_key(&layout, state_key, &timers, singing || reveal_active);
+    let moving_rows = zhouzhou_domain::walkman_svg::queue_scroll_active(&layout["panel"], state);
+    let key = scene_key(
+        &layout,
+        state_key,
+        &timers,
+        singing || reveal_active || moving_rows,
+    );
     if draft.get_scene_key() == key {
         return;
     }
@@ -847,20 +845,20 @@ mod tests {
     }
 
     #[test]
-    fn preview_state_key_prefers_revision_and_falls_back_to_state_hash() {
+    fn preview_state_key_prefers_state_revision_and_falls_back_to_state_hash() {
         let view = json!({
             "state": {"status": "idle", "settings": {"layout": {"panel": {"form": "walkman"}}}},
             "timers": {},
             "serverTime": 10000
         });
         let mut snapshot = build_snapshot(&view, &SongLibrary::default());
-        snapshot.revision = 42;
+        snapshot.state_revision = 42;
         let revision_key = preview_state_key(&snapshot);
         assert_eq!(revision_key, 42);
         snapshot.overlay.state["status"] = json!("singing");
         assert_eq!(preview_state_key(&snapshot), revision_key);
 
-        snapshot.revision = 0;
+        snapshot.state_revision = 0;
         let hashed = preview_state_key(&snapshot);
         snapshot.overlay.state["status"] = json!("break");
         assert_ne!(preview_state_key(&snapshot), hashed);
@@ -892,6 +890,20 @@ mod tests {
         fn create_window_adapter(&self) -> Result<Rc<dyn WindowAdapter>, PlatformError> {
             Ok(MinimalSoftwareWindow::new(RepaintBufferType::ReusedBuffer))
         }
+
+        fn set_clipboard_text(&self, text: &str, _clipboard: slint::platform::Clipboard) {
+            *test_clipboard().lock().unwrap() = text.to_string();
+        }
+
+        fn clipboard_text(&self, _clipboard: slint::platform::Clipboard) -> Option<String> {
+            Some(test_clipboard().lock().unwrap().clone())
+        }
+    }
+
+    fn test_clipboard() -> &'static std::sync::Mutex<String> {
+        static CLIPBOARD: std::sync::OnceLock<std::sync::Mutex<String>> =
+            std::sync::OnceLock::new();
+        CLIPBOARD.get_or_init(|| std::sync::Mutex::new(String::new()))
     }
 
     fn preview_window() -> ConsoleWindow {
@@ -1058,7 +1070,7 @@ mod tests {
             "serverTime": 10000
         });
         let mut snapshot = build_snapshot(&view, &SongLibrary::default());
-        snapshot.revision = 9;
+        snapshot.state_revision = 9;
         sync(&ui, &snapshot);
         let source_key = draft.get_preview_source_key();
         assert_eq!(source_key, format!("{:016x}", 9_u64));
@@ -1067,7 +1079,7 @@ mod tests {
         view["timers"]["songMs"] = json!(4000);
         view["serverTime"] = json!(12000);
         let mut updated = build_snapshot(&view, &SongLibrary::default());
-        updated.revision = 9;
+        updated.state_revision = 9;
         sync(&ui, &updated);
         assert_eq!(draft.get_preview_source_key(), source_key);
         draft.invoke_tick_preview(0);

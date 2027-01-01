@@ -29,6 +29,7 @@ pub struct NativeHost {
     handle: Handle,
     core: Arc<AsyncMutex<CoreRuntime>>,
     obs: Option<ObsClient>,
+    obs_discovery_error: Option<String>,
     dyhub: std::sync::Mutex<Option<Arc<DyHubClient<ReqwestTransport>>>>,
     listener_control: std::sync::Mutex<Option<watch::Sender<ListenerCommand>>>,
     listener_task: std::sync::Mutex<Option<tokio::task::JoinHandle<()>>>,
@@ -41,11 +42,15 @@ impl NativeHost {
         overlay_url: impl Into<String>,
     ) -> Self {
         let overlay_url = overlay_url.into();
-        let obs = ObsClient::discover(Some(&overlay_url)).unwrap_or_default();
+        let (obs, obs_discovery_error) = match ObsClient::discover(Some(&overlay_url)) {
+            Ok(obs) => (obs, None),
+            Err(_) => (None, Some("obs-websocket-configuration-error".to_string())),
+        };
         Self {
             handle,
             core,
             obs,
+            obs_discovery_error,
             dyhub: std::sync::Mutex::new(None),
             listener_control: std::sync::Mutex::new(None),
             listener_task: std::sync::Mutex::new(None),
@@ -527,8 +532,10 @@ async fn process_native_event(core: &Arc<AsyncMutex<CoreRuntime>>, event: &Event
         }
         _ => return,
     };
+    let now = event.received_at.max(event.timestamp);
+    let pending_input = domain_input_from_sdk_event(event);
+    let defer_push = pending_input.is_some();
     let mut runtime = core.lock().await;
-    let previous = runtime.danmaku_status().clone();
     if matches!(
         &event.kind,
         EventKind::LiveStatus {
@@ -536,78 +543,73 @@ async fn process_native_event(core: &Arc<AsyncMutex<CoreRuntime>>, event: &Event
             ..
         }
     ) {
-        detail = connected_status_detail(&previous, &detail);
+        detail = connected_status_detail(runtime.danmaku_status(), &detail);
     }
-    let mut status = previous.as_object().cloned().unwrap_or_default();
-    status.insert(
-        "collector".to_string(),
-        Value::String("douyin-sdk".to_string()),
-    );
-    status.insert(
-        "connected".to_string(),
-        Value::Bool(matches!(
-            &event.kind,
-            EventKind::Chat { .. }
-                | EventKind::LiveStatus {
-                    status: LiveStatus::Live,
-                    ..
-                }
-        )),
-    );
-    status.insert(
-        "state".to_string(),
-        Value::String(
-            match &event.kind {
-                EventKind::LiveStatus { status, .. } => match status {
-                    LiveStatus::Live => "live",
-                    LiveStatus::Connecting => "connecting",
-                    LiveStatus::Reconnecting => "reconnecting",
-                    LiveStatus::Stopped => "stopped",
-                    LiveStatus::Ended => "ended",
-                    LiveStatus::Error => "error",
-                    LiveStatus::Unknown => "unknown",
-                },
-                EventKind::Chat { .. } => "live",
-                _ => "unknown",
+    let state_name = match &event.kind {
+        EventKind::LiveStatus { status, .. } => match status {
+            LiveStatus::Live => "live",
+            LiveStatus::Connecting => "connecting",
+            LiveStatus::Reconnecting => "reconnecting",
+            LiveStatus::Stopped => "stopped",
+            LiveStatus::Ended => "ended",
+            LiveStatus::Error => "error",
+            LiveStatus::Unknown => "unknown",
+        },
+        EventKind::Chat { .. } => "live",
+        _ => "unknown",
+    };
+    let connected = matches!(
+        &event.kind,
+        EventKind::Chat { .. }
+            | EventKind::LiveStatus {
+                status: LiveStatus::Live,
+                ..
             }
-            .to_string(),
-        ),
     );
-    status.insert("label".to_string(), Value::String(label.to_string()));
-    status.insert("detail".to_string(), Value::String(detail));
-    if matches!(&event.kind, EventKind::Chat { .. }) {
-        let received = previous
-            .get("received")
-            .and_then(Value::as_u64)
-            .unwrap_or(0)
-            .saturating_add(1);
-        status.insert("received".to_string(), json!(received));
+    let is_chat = matches!(&event.kind, EventKind::Chat { .. });
+    let apply_status = |status: &mut Map<String, Value>| {
         status.insert(
-            "lastAt".to_string(),
-            json!(event.received_at.max(event.timestamp)),
+            "collector".to_string(),
+            Value::String("douyin-sdk".to_string()),
         );
-        status.insert("lastMessage".to_string(), Value::String(message.clone()));
-        let mut recent = previous
-            .get("recentMessages")
-            .and_then(Value::as_array)
-            .cloned()
-            .unwrap_or_default();
-        recent.push(json!({
-            "at": event.received_at.max(event.timestamp),
-            "text": message.clone()
-        }));
-        if recent.len() > 50 {
-            let trim = recent.len() - 50;
-            recent.drain(0..trim);
+        status.insert("connected".to_string(), Value::Bool(connected));
+        status.insert("state".to_string(), Value::String(state_name.to_string()));
+        status.insert("label".to_string(), Value::String(label.to_string()));
+        status.insert("detail".to_string(), Value::String(detail.clone()));
+        if is_chat {
+            let received = status
+                .get("received")
+                .and_then(Value::as_u64)
+                .unwrap_or(0)
+                .saturating_add(1);
+            status.insert("received".to_string(), json!(received));
+            status.insert("lastAt".to_string(), json!(now));
+            status.insert("lastMessage".to_string(), Value::String(message.clone()));
+            let recent = status
+                .entry("recentMessages".to_string())
+                .or_insert_with(|| Value::Array(Vec::new()));
+            if !recent.is_array() {
+                *recent = Value::Array(Vec::new());
+            }
+            if let Some(items) = recent.as_array_mut() {
+                items.push(json!({
+                    "at": now,
+                    "text": message.clone()
+                }));
+                if items.len() > 50 {
+                    let trim = items.len() - 50;
+                    items.drain(0..trim);
+                }
+            }
         }
-        status.insert("recentMessages".to_string(), Value::Array(recent));
+    };
+    if defer_push {
+        runtime.update_danmaku_status_silent(apply_status);
+    } else {
+        runtime.update_danmaku_status(now, apply_status);
     }
-    runtime.set_danmaku_status(
-        Value::Object(status),
-        event.received_at.max(event.timestamp),
-    );
     drop(runtime);
-    if let Some(mut input) = domain_input_from_sdk_event(event) {
+    if let Some(mut input) = pending_input {
         let configured_room = runtime_room_id(core).await;
         if !configured_room.is_empty() {
             input.room_id = Some(Value::String(configured_room));
@@ -643,6 +645,10 @@ async fn process_native_event(core: &Arc<AsyncMutex<CoreRuntime>>, event: &Event
                 .and_then(|item| item.get("requestId"))
                 .and_then(Value::as_str)
                 .unwrap_or_default();
+            let payload_item_id = payload
+                .and_then(|item| item.get("itemId"))
+                .and_then(Value::as_str)
+                .unwrap_or_default();
             let recognized_kind = payload
                 .and_then(|item| item.get("kind"))
                 .and_then(Value::as_str)
@@ -652,37 +658,54 @@ async fn process_native_event(core: &Arc<AsyncMutex<CoreRuntime>>, event: &Event
                 .and_then(Value::as_str)
                 .unwrap_or_default();
             let parsed = zhouzhou_domain::parse_command(&raw_text);
+            let is_hold = matches!(decision, "suspended" | "resumed");
             let is_request = request_kind.is_some() || parsed.is_some();
             // A closed request queue must not turn ordinary chat into a rejected song.
-            let decision = if is_request { decision } else { "ignored" };
+            let decision = if is_request || is_hold {
+                decision
+            } else {
+                "ignored"
+            };
             let label = match request_kind {
                 Some("request_auto") => "自动点歌",
                 Some("request_in") => "待审核点歌",
+                Some("queue_suspend") => "挂起歌曲",
+                Some("queue_resume") => "恢复排队",
                 _ if is_request => "点歌判断",
+                _ if is_hold => "挂起指令",
                 _ => "弹幕",
             };
             let recognition = if recognized_kind.is_empty() {
                 if let Some(command) = parsed {
-                    format!("点歌 · {}", command.value)
+                    let label = match command.kind {
+                        zhouzhou_domain::danmaku::ItemKindWire::Song => "歌曲",
+                        zhouzhou_domain::danmaku::ItemKindWire::Blindbox => "盲盒",
+                    };
+                    format!("{label} · {}", command.value)
+                } else if decision == "suspended" {
+                    "挂起 · 暂离/暂缓".to_string()
+                } else if decision == "resumed" {
+                    "恢复排队".to_string()
                 } else {
                     "普通弹幕".to_string()
                 }
             } else if recognized_value.is_empty() {
                 recognized_kind.to_string()
             } else {
-                format!("{recognized_kind} · {recognized_value}")
+                let kind = match recognized_kind {
+                    "song" => "歌曲",
+                    "blindbox" => "盲盒",
+                    other => other,
+                };
+                format!("{kind} · {recognized_value}")
             };
-            let mut status = runtime
-                .danmaku_status()
-                .as_object()
-                .cloned()
-                .unwrap_or_default();
-            append_recent_event(
-                &mut status,
-                json!({
+            runtime.update_danmaku_status(now, |status| {
+                append_recent_event(
+                    status,
+                    json!({
                     "at": now,
                     "eventId": event.id,
-                    "kind": if is_request { "song_request" } else { "chat" },
+                    "kind": if is_request || is_hold { "song_request" } else { "chat" },
                     "label": label,
                     "text": message,
                     "rawText": raw_text,
@@ -690,14 +713,22 @@ async fn process_native_event(core: &Arc<AsyncMutex<CoreRuntime>>, event: &Event
                     "roomId": room_id,
                     "nick": nick,
                     "requestId": request_id,
-                    "itemId": if request_id.is_empty() { "".to_string() } else { format!("request_{request_id}") },
+                    "itemId": if !payload_item_id.is_empty() {
+                        payload_item_id.to_string()
+                    } else if request_id.is_empty() {
+                        "".to_string()
+                    } else {
+                        format!("request_{request_id}")
+                    },
                     "recognition": recognition,
                     "ruleHit": decision_rule_label(decision),
                     "finalAction": decision_action_label(decision, request_kind),
                     "decision": decision
-                }),
-            );
-            runtime.set_danmaku_status(Value::Object(status), now);
+                    }),
+                );
+            });
+        } else {
+            runtime.flush_danmaku_status(now);
         }
     }
 }
@@ -711,6 +742,8 @@ fn decision_rule_label(decision: &str) -> &'static str {
         "duplicate" => "重复请求限制命中",
         "duplicate-song" => "重复歌曲限制命中",
         "locked" => "队列锁定限制命中",
+        "suspended" => "暂离/暂缓指令命中",
+        "resumed" => "恢复排队指令命中",
         "ignored" => "未命中点歌命令",
         _ => "点歌规则已判断",
     }
@@ -720,8 +753,12 @@ fn decision_action_label(decision: &str, request_kind: Option<&str>) -> &'static
     match request_kind {
         Some("request_auto") => "已自动进入队列",
         Some("request_in") => "进入待处理，等待主播审核",
+        Some("queue_suspend") => "已挂起，等待恢复",
+        Some("queue_resume") => "已恢复到队列末尾",
         _ => match decision {
             "roomBlocked" | "per-user-cap" | "duplicate" | "duplicate-song" | "locked" => "已拦截",
+            "suspended" => "已挂起，等待恢复",
+            "resumed" => "已恢复到队列末尾",
             "ignored" => "保留为普通弹幕",
             _ => "等待后续动作",
         },
@@ -729,17 +766,19 @@ fn decision_action_label(decision: &str, request_kind: Option<&str>) -> &'static
 }
 
 fn append_recent_event(status: &mut Map<String, Value>, entry: Value) {
-    let mut events = status
-        .get("recentEvents")
-        .and_then(Value::as_array)
-        .cloned()
-        .unwrap_or_default();
-    events.push(entry);
-    if events.len() > 100 {
-        let trim = events.len() - 100;
-        events.drain(0..trim);
+    let events = status
+        .entry("recentEvents".to_string())
+        .or_insert_with(|| Value::Array(Vec::new()));
+    if !events.is_array() {
+        *events = Value::Array(Vec::new());
     }
-    status.insert("recentEvents".to_string(), Value::Array(events));
+    if let Some(items) = events.as_array_mut() {
+        items.push(entry);
+        if items.len() > 100 {
+            let trim = items.len() - 100;
+            items.drain(0..trim);
+        }
+    }
 }
 
 async fn runtime_room_id(core: &Arc<AsyncMutex<CoreRuntime>>) -> String {
@@ -877,7 +916,10 @@ impl HostActions for NativeHost {
 
     fn obs_sync_bounds(&self, bounds: &Value) -> Result<Value, String> {
         let Some(obs) = &self.obs else {
-            return Err("obs-websocket-not-configured".to_string());
+            return Err(self
+                .obs_discovery_error
+                .clone()
+                .unwrap_or_else(|| "obs-websocket-not-configured".to_string()));
         };
         let bounds: OverlayBounds = serde_json::from_value(bounds.clone())
             .map_err(|error| format!("invalid-overlay-bounds: {error}"))?;
@@ -889,6 +931,7 @@ impl HostActions for NativeHost {
     fn reconnect_dyhub(&self) -> Value {
         let Some(dyhub) = self.current_dyhub() else {
             return json!({
+                "configured": false,
                 "reachable": false,
                 "status": "not-configured",
                 "error": "dyhub-room-not-configured"
@@ -898,9 +941,10 @@ impl HostActions for NativeHost {
         let mut value = serde_json::to_value(self.block_on(dyhub.probe()))
             .unwrap_or_else(|_| json!({"reachable": false, "error": "dyhub-status-serialization"}));
         if let Some(object) = value.as_object_mut() {
+            object.insert("configured".to_string(), Value::Bool(true));
             object.insert(
                 "baseUrl".to_string(),
-                Value::String(dyhub.config().base_url.clone()),
+                Value::String(sanitize_endpoint_url(&dyhub.config().base_url)),
             );
             object.insert(
                 "roomId".to_string(),
@@ -913,6 +957,7 @@ impl HostActions for NativeHost {
     fn dyhub_status(&self) -> Value {
         let Some(dyhub) = self.current_dyhub() else {
             return json!({
+                "configured": false,
                 "reachable": false,
                 "status": "not-configured",
                 "error": "dyhub-room-not-configured"
@@ -921,9 +966,10 @@ impl HostActions for NativeHost {
         let mut value = serde_json::to_value(self.block_on(dyhub.probe()))
             .unwrap_or_else(|_| json!({"reachable": false, "error": "dyhub-status-serialization"}));
         if let Some(object) = value.as_object_mut() {
+            object.insert("configured".to_string(), Value::Bool(true));
             object.insert(
                 "baseUrl".to_string(),
-                Value::String(dyhub.config().base_url.clone()),
+                Value::String(sanitize_endpoint_url(&dyhub.config().base_url)),
             );
             object.insert(
                 "roomId".to_string(),
@@ -936,15 +982,21 @@ impl HostActions for NativeHost {
     fn obs_status(&self) -> Value {
         let process_running = is_obs_running().unwrap_or(false);
         let Some(obs) = &self.obs else {
+            let error = self
+                .obs_discovery_error
+                .as_deref()
+                .unwrap_or("obs-websocket-not-configured");
             return json!({
+                "configured": self.obs_discovery_error.is_some(),
                 "reachable": false,
                 "processRunning": process_running,
-                "error": "obs-websocket-not-configured"
+                "error": error
             });
         };
         let status = self.block_on(obs.status());
         let mut value = status.to_legacy_json();
         if let Some(object) = value.as_object_mut() {
+            object.insert("configured".to_string(), Value::Bool(true));
             object.insert("processRunning".to_string(), Value::Bool(process_running));
         }
         value
@@ -953,6 +1005,36 @@ impl HostActions for NativeHost {
     fn danmaku_status(&self) -> Value {
         self.block_on(async { self.core.lock().await.danmaku_status().clone() })
     }
+}
+
+fn sanitize_endpoint_url(raw: &str) -> String {
+    let raw = raw.trim();
+    let Some((scheme, rest)) = raw.split_once("://") else {
+        return "<invalid>".to_string();
+    };
+    if !scheme.eq_ignore_ascii_case("http") && !scheme.eq_ignore_ascii_case("https") {
+        return "<invalid>".to_string();
+    }
+    let authority_end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+    let authority = &rest[..authority_end];
+    let host_port = authority
+        .rsplit_once('@')
+        .map(|(_, host_port)| host_port)
+        .unwrap_or(authority);
+    if host_port.is_empty() {
+        return "<invalid>".to_string();
+    }
+    let tail = &rest[authority_end..];
+    let path_end = tail.find(['?', '#']).unwrap_or(tail.len());
+    let path = &tail[..path_end];
+    if host_port
+        .chars()
+        .chain(path.chars())
+        .any(|character| character.is_control() || character.is_whitespace())
+    {
+        return "<invalid>".to_string();
+    }
+    format!("{scheme}://{host_port}{path}")
 }
 
 #[cfg(test)]
@@ -1002,5 +1084,66 @@ mod tests {
             connected_status_detail(&web_rid, "websocket connected"),
             "websocket connected"
         );
+    }
+
+    fn test_host(
+        settings: Value,
+        obs_discovery_error: Option<&str>,
+    ) -> (NativeHost, tokio::runtime::Runtime) {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        let core = Arc::new(AsyncMutex::new(CoreRuntime::fresh(
+            settings,
+            zhouzhou_domain::SongLibrary::default(),
+            1_000,
+        )));
+        let host = NativeHost {
+            handle: runtime.handle().clone(),
+            core,
+            obs: None,
+            obs_discovery_error: obs_discovery_error.map(str::to_string),
+            dyhub: std::sync::Mutex::new(None),
+            listener_control: std::sync::Mutex::new(None),
+            listener_task: std::sync::Mutex::new(None),
+        };
+        (host, runtime)
+    }
+
+    #[test]
+    fn sanitizes_configured_endpoint_credentials() {
+        assert_eq!(
+            sanitize_endpoint_url("http://user:pass@127.0.0.1:8757/base?token=abc#frag"),
+            "http://127.0.0.1:8757/base"
+        );
+        assert_eq!(sanitize_endpoint_url("ftp://127.0.0.1"), "<invalid>");
+        assert_eq!(sanitize_endpoint_url("not-a-url"), "<invalid>");
+    }
+
+    #[test]
+    fn unconfigured_dyhub_status_is_explainable_and_does_not_echo_secret() {
+        let (host, _runtime) = test_host(json!({"dyhubSecret":"top-secret-value"}), None);
+        let status = host.dyhub_status();
+        assert_eq!(status["configured"], false);
+        assert_eq!(status["reachable"], false);
+        assert_eq!(status["status"], "not-configured");
+        assert_eq!(status["error"], "dyhub-room-not-configured");
+        assert!(!status.to_string().contains("top-secret-value"));
+    }
+
+    #[test]
+    fn obs_status_distinguishes_missing_and_invalid_configuration() {
+        let (missing, _runtime) = test_host(json!({}), None);
+        let missing = missing.obs_status();
+        assert_eq!(missing["configured"], false);
+        assert_eq!(missing["reachable"], false);
+        assert_eq!(missing["error"], "obs-websocket-not-configured");
+
+        let (invalid, _runtime) = test_host(json!({}), Some("obs-websocket-configuration-error"));
+        let invalid = invalid.obs_status();
+        assert_eq!(invalid["configured"], true);
+        assert_eq!(invalid["reachable"], false);
+        assert_eq!(invalid["error"], "obs-websocket-configuration-error");
     }
 }

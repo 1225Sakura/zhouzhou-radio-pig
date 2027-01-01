@@ -33,6 +33,15 @@ pub enum Decision {
     Locked,
     PerUserCap,
     DuplicateSong,
+    Suspended,
+    Resumed,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum HoldCommand {
+    Suspend,
+    Resume,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -70,43 +79,290 @@ pub struct DanmakuRouter {
     rid_seq: u64,
 }
 
-fn clip(value: &str) -> String {
-    js::slice_utf16(value.trim(), 40)
+// Match only at the start, and consume one command. Longer forms precede
+// their short forms so an empty "排一首" never turns into a request for "一首".
+const REQUEST_PREFIXES: &[&str] = &[
+    "我想听一首",
+    "我要听一首",
+    "我想听首",
+    "我要听首",
+    "想听一首",
+    "想听首",
+    "再听一首",
+    "排队点一首",
+    "排队点歌",
+    "排队一首",
+    "点歌一首",
+    "点一首",
+    "排一首",
+    "来一首",
+    "求一首",
+    "点一曲",
+    "排一曲",
+    "来一曲",
+    "求一曲",
+    "点个歌",
+    "排个歌",
+    "我想听",
+    "我要听",
+    "点歌",
+    "排队",
+    "排歌",
+    "点首",
+    "排首",
+    "来首",
+    "求首",
+    "点曲",
+    "点播",
+    "求歌",
+    "想听",
+    "点个",
+    "排个",
+    "排",
+    "点",
+];
+const REQUEST_LEAD_INS: &[&str] = &["帮我", "给我", "我想", "我要", "麻烦", "请", "再", "想"];
+const TITLE_QUOTES: &[(char, char)] = &[
+    ('《', '》'),
+    ('「', '」'),
+    ('“', '”'),
+    ('‘', '’'),
+    ('"', '"'),
+    ('\'', '\''),
+];
+
+fn starts_title(text: &str) -> bool {
+    text.starts_with([' ', ':', '：'])
+        || TITLE_QUOTES.iter().any(|&(open, _)| text.starts_with(open))
+}
+
+// Only use the stripped forms to recognize syntax. Punctuation and particles
+// can be part of a literal song title, e.g. 你好吗？ or Hello!.
+fn command_syntax(text: &str) -> &str {
+    text.trim_end_matches([
+        ' ', '?', '？', '!', '！', '。', '.', '~', '～', '…', ',', '，', '、', ';', '；',
+    ])
+    .trim_end_matches([' ', '啦', '吧', '啊', '呀', '哦', '呢', '嘛'])
+}
+
+fn request_parts(text: &str) -> Option<(&'static str, &str)> {
+    let prefix = REQUEST_PREFIXES
+        .iter()
+        .copied()
+        .find(|key| text.starts_with(key))?;
+    let mut rest = &text[prefix.len()..];
+    // A bare 点 would otherwise pick up 点赞、点了关注、点个赞, etc.
+    if matches!(prefix, "点" | "点个" | "排个") && !starts_title(rest) {
+        return None;
+    }
+    if (prefix == "排" && rest.starts_with('骨'))
+        || (prefix == "排" && matches!(command_syntax(rest), "练中" | "练一下"))
+        || (prefix == "排队" && matches!(command_syntax(rest), "成功了" | "成功了吗" | "好久了"))
+        || (matches!(prefix, "排队" | "点歌") && rest.starts_with("的人"))
+    {
+        return None;
+    }
+    // In 点一首歌《晴天》, 歌 belongs to the command. In 点一首歌声与微笑
+    // it is the start of the title.
+    if prefix.ends_with('首') {
+        if let Some(after) = rest
+            .strip_prefix('歌')
+            .filter(|s| starts_title(s) || matches!(command_syntax(s), "" | "吗" | "么"))
+        {
+            rest = after;
+        }
+    }
+    Some((prefix, rest.trim_start_matches([' ', ':', '：'])))
+}
+
+fn request_value(text: &str) -> Option<&str> {
+    let plain = command_syntax(text);
+    let quoted = plain.strip_suffix("可以吗").unwrap_or(plain).trim_end();
+    for &(open, close) in TITLE_QUOTES {
+        if let Some(title) = quoted
+            .strip_prefix(open)
+            .and_then(|s| s.strip_suffix(close))
+        {
+            let title = title.trim();
+            if title.is_empty() || (open != close && title.contains([open, close])) {
+                return None;
+            }
+            return Some(title);
+        }
+    }
+    if plain.starts_with(['《', '》', '「', '」'])
+        || plain.ends_with(['《', '》', '「', '」'])
+        || plain.contains('《') != plain.contains('》')
+    {
+        return None;
+    }
+    // Ignore empty prompts and common questions about the queue. An explicit
+    // 《title》 above still works even when the song has the same name.
+    if matches!(
+        plain,
+        "" | "吗"
+            | "么"
+            | "了"
+            | "中"
+            | "中吗"
+            | "了吗"
+            | "了没"
+            | "一下"
+            | "可以吗"
+            | "可以么"
+            | "怎么点"
+            | "怎么排"
+            | "规则"
+            | "在哪里"
+            | "在哪"
+            | "要多久"
+            | "要排多久"
+            | "要等多久"
+            | "排多久"
+            | "第几了"
+            | "还有多久"
+            | "还要多久"
+            | "多久了"
+            | "多久"
+            | "多少钱"
+            | "还开吗"
+            | "怎么点歌"
+            | "怎么排队"
+            | "怎么弄"
+            | "到我了吗"
+            | "到我了没"
+            | "排到我了吗"
+            | "排到哪了"
+            | "到哪了"
+            | "几首了"
+            | "还有几首"
+            | "什么歌"
+    ) {
+        return None;
+    }
+    Some(text)
 }
 
 pub fn parse_command(text: &str) -> Option<ParsedCommand> {
+    parse_request(text, crate::song_title::clip)
+}
+
+/// Match legacy library titles and aliases before clipping the resolved
+/// or unmatched song title for routing. Blind box tags keep their usual limit.
+pub fn parse_command_for_lookup(text: &str) -> Option<ParsedCommand> {
+    parse_request(text, str::to_owned)
+}
+
+fn parse_request(text: &str, song_value: fn(&str) -> String) -> Option<ParsedCommand> {
     let collapsed = text.split_whitespace().collect::<Vec<_>>().join(" ");
-    let trimmed = collapsed.trim();
-    if trimmed.is_empty() {
+    let mut text = collapsed.trim_start_matches(['!', '！', '/']).trim_start();
+    let (prefix, rest) = loop {
+        if let Some(parts) = request_parts(text) {
+            break parts;
+        }
+        text = REQUEST_LEAD_INS
+            .iter()
+            .find_map(|key| text.strip_prefix(key))?
+            .trim_start();
+    };
+    // The original short "排" always requests a literal song, even when the
+    // title ends in 盲盒. Other forms accept a non-empty blind box tag.
+    let syntax = command_syntax(rest);
+    let (kind, value) = match syntax.strip_suffix("盲盒") {
+        Some(tag) if prefix != "排" => (ItemKindWire::Blindbox, tag.trim_end()),
+        _ => (ItemKindWire::Song, rest),
+    };
+    let value = request_value(value)?;
+    let value = match kind {
+        ItemKindWire::Song => song_value(value),
+        ItemKindWire::Blindbox => js::slice_utf16(value, 40),
+    };
+    Some(ParsedCommand { kind, value })
+}
+
+const HOLD_PREFIXES: &[&str] = &[
+    "我先", "先", "我", "要", "得", "想", "那就", "那", "帮我", "麻烦",
+];
+const HOLD_SUFFIXES: &[&str] = &[
+    "一下下",
+    "一下子",
+    "一下",
+    "一会儿",
+    "一会",
+    "了",
+    "啦",
+    "吧",
+    "哈",
+    "哦",
+    "呀",
+    "啊",
+    "呢",
+];
+const SUSPEND_CORES: &[&str] = &[
+    "暂离",
+    "暂缓",
+    "挂起",
+    "暂时离开",
+    "暂时挂起",
+    "暂停排队",
+    "暂不排队",
+];
+const RESUME_CORES: &[&str] = &[
+    "回来",
+    "恢复挂起",
+    "取消挂起",
+    "恢复排队",
+    "取消暂离",
+    "恢复暂缓",
+    "不挂了",
+    "继续排队",
+];
+
+/// Recognizes short "hold my queued song" phrases such as 暂离 / 暂缓 / 挂起
+/// and the matching "I'm back" phrases. Only the exact phrase (optionally
+/// wrapped in polite prefixes/suffixes) matches, so ordinary chat is ignored.
+pub fn parse_hold_command(text: &str) -> Option<HoldCommand> {
+    let collapsed = text.split_whitespace().collect::<Vec<_>>().join("");
+    let mut value = collapsed
+        .trim_matches(|character: char| {
+            character.is_whitespace()
+                || matches!(
+                    character,
+                    '!' | '！' | '。' | '.' | '~' | '～' | ',' | '，' | '?' | '？'
+                )
+        })
+        .to_string();
+    if value.is_empty() {
         return None;
     }
-    if let Some(after) = trimmed.strip_prefix("排队") {
-        let after = after.trim_start();
-        if let Some(middle) = after.strip_suffix("盲盒") {
-            let middle = middle.trim();
-            if !middle.is_empty() {
-                return Some(ParsedCommand {
-                    kind: ItemKindWire::Blindbox,
-                    value: clip(middle),
-                });
+    loop {
+        if SUSPEND_CORES.contains(&value.as_str()) {
+            return Some(HoldCommand::Suspend);
+        }
+        if RESUME_CORES.contains(&value.as_str()) {
+            return Some(HoldCommand::Resume);
+        }
+        let before = value.len();
+        for prefix in HOLD_PREFIXES {
+            if let Some(rest) = value.strip_prefix(prefix) {
+                if !rest.is_empty() {
+                    value = rest.to_string();
+                    break;
+                }
             }
         }
-        let rest = after.trim();
-        if !rest.is_empty() && rest != "盲盒" {
-            return Some(ParsedCommand {
-                kind: ItemKindWire::Song,
-                value: clip(rest),
-            });
+        if value.len() == before {
+            for suffix in HOLD_SUFFIXES {
+                if let Some(rest) = value.strip_suffix(suffix) {
+                    if !rest.is_empty() {
+                        value = rest.to_string();
+                        break;
+                    }
+                }
+            }
         }
-        return None;
-    }
-    if let Some(after) = trimmed.strip_prefix('排') {
-        let rest = after.trim();
-        if !rest.is_empty() {
-            return Some(ParsedCommand {
-                kind: ItemKindWire::Song,
-                value: clip(rest),
-            });
+        if value.len() == before {
+            break;
         }
     }
     None
@@ -171,6 +427,19 @@ impl DanmakuRouter {
         state: &State,
         now: i64,
     ) -> RouteResult {
+        self.route_parsed(input, parse_command(&input.text), settings, state, now)
+    }
+
+    /// A library alias may be resolved before deduplication. Its canonical
+    /// title is data, never another command to parse.
+    pub fn route_parsed(
+        &mut self,
+        input: &DanmakuInput,
+        command: Option<ParsedCommand>,
+        settings: &Value,
+        state: &State,
+        now: i64,
+    ) -> RouteResult {
         let allowed = setting(settings, "anchor").and_then(|anchor| anchor.get("roomId"));
         if let Some(allowed) = allowed.filter(|value| js::truthy(Some(value))) {
             if let Some(room_id) = input
@@ -186,13 +455,41 @@ impl DanmakuRouter {
                 }
             }
         }
+        if let Some(hold) = parse_hold_command(&input.text) {
+            let nick = js::slice_utf16(input.nick.as_deref().unwrap_or("").trim(), 40);
+            if nick.is_empty() {
+                return RouteResult {
+                    decision: Decision::Ignored,
+                    events: vec![],
+                };
+            }
+            let (items, event_kind, decision) = match hold {
+                HoldCommand::Suspend => (&state.queue, "queue_suspend", Decision::Suspended),
+                HoldCommand::Resume => (&state.suspended, "queue_resume", Decision::Resumed),
+            };
+            let events = items
+                .iter()
+                .filter(|item| item.nick.as_deref().map(str::trim) == Some(nick.as_str()))
+                .map(|item| PendingEvent {
+                    kind: event_kind.to_string(),
+                    p: json!({"itemId": item.item_id, "nick": nick, "by": "danmaku"}),
+                })
+                .collect::<Vec<_>>();
+            if events.is_empty() {
+                return RouteResult {
+                    decision: Decision::Ignored,
+                    events: vec![],
+                };
+            }
+            return RouteResult { decision, events };
+        }
         if state.locked || setting(settings, "acceptRequests") == Some(&Value::Bool(false)) {
             return RouteResult {
                 decision: Decision::Locked,
                 events: vec![],
             };
         }
-        let Some(command) = parse_command(&input.text) else {
+        let Some(command) = command else {
             return RouteResult {
                 decision: Decision::Ignored,
                 events: vec![],
@@ -360,6 +657,165 @@ mod tests {
     }
 
     #[test]
+    fn request_words_accept_direct_titles_separators_and_literal_titles() {
+        for (input, title) in [
+            ("点歌晴天", "晴天"),
+            ("　排队 ： 《晴天》  ", "晴天"),
+            ("点一首: 稻香", "稻香"),
+            ("排一首青花瓷", "青花瓷"),
+            ("点一首歌《稻香》！", "稻香"),
+            ("点一首歌声与微笑", "歌声与微笑"),
+            ("我想听首歌声与微笑", "歌声与微笑"),
+            ("请帮我再点一首《稻香》吧！", "稻香"),
+            ("请给我来一首歌《稻香》", "稻香"),
+            ("我想再排一首 晴天", "晴天"),
+            ("排队点一首《晴天》", "晴天"),
+            ("点歌一首《稻香》", "稻香"),
+            ("我想听《晴天》可以吗？", "晴天"),
+            ("想点一首：晴天", "晴天"),
+            ("再排一首 青花瓷", "青花瓷"),
+            ("点个《晴天》", "晴天"),
+            ("我想听一首《晴天》", "晴天"),
+            ("排首　「青花瓷」", "青花瓷"),
+            ("来一首 “夜曲”", "夜曲"),
+            ("我想听 '晴天'", "晴天"),
+            ("请帮我点一首 \"晴天\"", "晴天"),
+            ("我要点歌：A   B", "A B"),
+            ("！求一首 后来", "后来"),
+            ("点《稻香》", "稻香"),
+            ("排稻香", "稻香"),
+            ("排 古风 盲盒", "古风 盲盒"),
+            ("排 古风盲盒！", "古风盲盒！"),
+            ("排 骨头", "骨头"),
+            ("排练习", "练习"),
+            ("点歌《魔法盲盒》！", "魔法盲盒"),
+            ("点歌 你好吗？", "你好吗？"),
+            ("点歌 Hello!", "Hello!"),
+            ("点歌《晴天！》！", "晴天！"),
+            ("点歌《还有多久》", "还有多久"),
+            ("点歌《盲盒》", "盲盒"),
+            ("排队 一首歌", "一首歌"),
+            ("点歌 点歌的人", "点歌的人"),
+        ] {
+            let parsed = parse_command(input).unwrap_or_else(|| panic!("{input}"));
+            assert_eq!(parsed.kind, ItemKindWire::Song, "{input}");
+            assert_eq!(parsed.value, title, "{input}");
+        }
+        let long = "舟".repeat(41);
+        assert_eq!(
+            parse_command(&format!("点歌《{long}》")).unwrap().value,
+            "舟".repeat(20)
+        );
+        assert_eq!(
+            parse_command(&format!("排队 {long} 盲盒")).unwrap().value,
+            "舟".repeat(40)
+        );
+        for input in [
+            "点歌 古风 盲盒",
+            "点歌 古风盲盒！",
+            "排队：古风 盲盒？！",
+            "点歌《古风》盲盒！",
+            "排队古风盲盒",
+            "点一首：古风盲盒",
+            "排一首 《古风》 盲盒",
+        ] {
+            let parsed = parse_command(input).unwrap_or_else(|| panic!("{input}"));
+            assert_eq!(parsed.kind, ItemKindWire::Blindbox, "{input}");
+            assert_eq!(parsed.value, "古风", "{input}");
+        }
+    }
+
+    #[test]
+    fn library_lookup_preserves_the_full_song_but_not_a_longer_blindbox_tag() {
+        let common = "舟".repeat(20);
+        for suffix in ["甲", "乙"] {
+            let title = format!("{common}{suffix}");
+            let input = format!("请帮我点一首《{title}》！");
+            assert_eq!(parse_command_for_lookup(&input).unwrap().value, title);
+            assert_eq!(parse_command(&input).unwrap().value, common);
+        }
+        let blindbox = format!("点歌 {}盲盒！", "舟".repeat(41));
+        assert_eq!(
+            parse_command_for_lookup(&blindbox),
+            parse_command(&blindbox)
+        );
+    }
+
+    #[test]
+    fn empty_requests_and_ordinary_chat_are_ignored() {
+        for prefix in REQUEST_PREFIXES {
+            assert!(parse_command(prefix).is_none(), "{prefix}");
+        }
+        for input in [
+            "点歌：",
+            "点歌，",
+            "点歌 盲盒！",
+            "排队 盲盒吧！",
+            "点歌 《》盲盒！",
+            "排队《",
+            "排队 》",
+            "点歌《晴天",
+            "点歌 晴《天",
+            "点歌 晴》天",
+            "排队晴天》",
+            "点歌 《《》",
+            "点歌 「晴天》",
+            "点歌 《 》吧",
+            "点一首歌！",
+            "点一首歌吗？",
+            "排一首歌？",
+            "我想听首歌",
+            "我想听一首歌吧",
+            "请帮我再点一首歌！",
+            "排队一下吧",
+            "点歌怎么点啊？",
+            "排队到哪了呀",
+            "排队还要多久啊",
+            "排队要排多久",
+            "排队要等多久呀",
+            "排队第几了",
+            "排队排多久",
+            "排队还有几首呀？",
+            "排队排到我了吗？",
+            "排队多久了？",
+            "排队的人好多",
+            "排队成功了吗",
+            "排队成功了",
+            "排队好久了",
+            "排练中",
+            "排练一下",
+            "排到我了没",
+            "排骨真好吃",
+            "想听什么歌呀",
+            "排队《》",
+            "点一首　",
+            "排一首！",
+            "来一首吧",
+            "排队盲盒",
+            "点歌 盲盒",
+            "点一首歌",
+            "排一首歌",
+            "想听一首歌",
+            "排到我了吗？",
+            "点一首《 》盲盒",
+            "我想点个赞",
+            "点赞",
+            "点了关注",
+            "这首歌真好听",
+            "今天可以点歌吗",
+            "点歌吗？",
+            "排队了吗",
+            "点歌怎么点",
+            "排队中",
+            "排队要多久？",
+            "暂停排队",
+            "恢复排队",
+        ] {
+            assert!(parse_command(input).is_none(), "{input}");
+        }
+    }
+
+    #[test]
     fn routes_fan_club_request_as_auto() {
         let mut router = DanmakuRouter::new();
         let input = DanmakuInput {
@@ -424,7 +880,15 @@ mod tests {
         let result = router.route(&input, &settings, &state, 1000);
         assert_eq!(result.decision, Decision::Auto);
         assert_eq!(result.events[0].kind, "request_auto");
-        let retry = router.route(&input, &settings, &state, 1001);
+        let retry = router.route(
+            &DanmakuInput {
+                text: "点一首：《晴天》".into(),
+                ..input.clone()
+            },
+            &settings,
+            &state,
+            1001,
+        );
         assert_eq!(retry.decision, Decision::Duplicate);
 
         let mut song = queued_song();
@@ -499,5 +963,105 @@ mod tests {
             router.route(&input, &settings, &state, 4000).decision,
             Decision::Pending
         );
+    }
+
+    #[test]
+    fn parses_hold_and_resume_phrases_only() {
+        for phrase in [
+            "暂离",
+            "我先暂离",
+            "暂缓一下吧",
+            "挂起",
+            "先暂离一下",
+            "暂时离开一会儿",
+            "我暂时挂起啦",
+        ] {
+            assert_eq!(
+                parse_hold_command(phrase),
+                Some(HoldCommand::Suspend),
+                "{phrase}"
+            );
+        }
+        for phrase in [
+            "回来",
+            "我回来了",
+            "恢复排队",
+            "取消挂起",
+            "继续排队吧",
+            "先恢复挂起一下",
+            "不挂了",
+            "我先不挂了",
+        ] {
+            assert_eq!(
+                parse_hold_command(phrase),
+                Some(HoldCommand::Resume),
+                "{phrase}"
+            );
+        }
+        for phrase in [
+            "普通聊天",
+            "排队 暂离",
+            "今天天气不错",
+            "暂离是什么意思",
+            "我先去吃饭",
+        ] {
+            assert_eq!(parse_hold_command(phrase), None, "{phrase}");
+        }
+    }
+
+    #[test]
+    fn routes_hold_command_to_matching_viewer_queue_items() {
+        let mut router = DanmakuRouter::new();
+        let mut state = State::initial(json!({}));
+        let mut first = queued_song();
+        first.nick = Some("小舟".into());
+        let mut second = queued_song();
+        second.item_id = "q2".into();
+        second.nick = Some("小舟".into());
+        let mut other = queued_song();
+        other.item_id = "q3".into();
+        other.nick = Some("别人".into());
+        state.queue.extend([first, second, other]);
+
+        let input = DanmakuInput {
+            nick: Some("小舟".into()),
+            text: "我先暂离一下".into(),
+            ..Default::default()
+        };
+        let result = router.route(&input, &json!({}), &state, 1000);
+        assert_eq!(result.decision, Decision::Suspended);
+        assert_eq!(result.events.len(), 2);
+        assert_eq!(result.events[0].kind, "queue_suspend");
+        assert_eq!(result.events[0].p["itemId"], "q1");
+        assert_eq!(result.events[0].p["by"], "danmaku");
+        assert_eq!(result.events[1].p["itemId"], "q2");
+
+        let stranger = DanmakuInput {
+            nick: Some("路人".into()),
+            text: "暂离".into(),
+            ..Default::default()
+        };
+        let result = router.route(&stranger, &json!({}), &state, 1000);
+        assert_eq!(result.decision, Decision::Ignored);
+        assert!(result.events.is_empty());
+
+        let paused = json!({"acceptRequests": false});
+        let result = router.route(&input, &paused, &state, 1000);
+        assert_eq!(result.decision, Decision::Suspended);
+
+        let mut suspended_state = state.clone();
+        let held = suspended_state.queue.remove(0);
+        suspended_state.queue.remove(0);
+        suspended_state.suspended.push(held);
+        let resume = DanmakuInput {
+            nick: Some("小舟".into()),
+            text: "我回来了".into(),
+            ..Default::default()
+        };
+        let result = router.route(&resume, &json!({}), &suspended_state, 1000);
+        assert_eq!(result.decision, Decision::Resumed);
+        assert_eq!(result.events.len(), 1);
+        assert_eq!(result.events[0].kind, "queue_resume");
+        assert_eq!(result.events[0].p["itemId"], "q1");
     }
 }

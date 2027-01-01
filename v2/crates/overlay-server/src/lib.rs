@@ -1,6 +1,8 @@
 pub mod assets;
+mod diagnostics;
 pub mod import;
 pub mod ingress;
+mod lyrics;
 
 use std::{
     convert::Infallible,
@@ -35,6 +37,7 @@ use zhouzhou_domain::{
     js,
     walkman_svg::{cover_uri, render_with_cover_external_assets},
 };
+use zhouzhou_lyrics_provider::{LyricsProvider, ResolvedLyricsProvider, UnavailableLyricsProvider};
 
 use crate::{
     assets::{embedded_response, filesystem_response, AssetSet},
@@ -89,9 +92,12 @@ pub struct ServerContext {
     pub last_bounds: Arc<Mutex<Option<Value>>>,
     pub parser: Arc<dyn DanmakuParser>,
     pub host: Arc<dyn HostActions>,
+    pub lyrics: Arc<dyn LyricsProvider>,
     pub shutdown: Option<watch::Sender<()>>,
     system_fonts: Arc<OnceLock<Vec<String>>>,
     cover: Arc<Mutex<Option<CachedCover>>>,
+    resolve_cache: Arc<lyrics::ResolveCache>,
+    local_lyrics: Arc<lyrics::LocalLyricsStore>,
 }
 
 struct CachedCover {
@@ -106,6 +112,11 @@ const COVER_MAX_BYTES: u64 = 8 * 1024 * 1024;
 
 impl ServerContext {
     pub fn new(runtime: Arc<Mutex<CoreRuntime>>, assets_dir: PathBuf, data_dir: PathBuf) -> Self {
+        let lyrics: Arc<dyn LyricsProvider> = match ResolvedLyricsProvider::from_default_config() {
+            Ok(provider) => Arc::new(provider),
+            Err(error) => Arc::new(UnavailableLyricsProvider::new(format!("{error:?}"))),
+        };
+        let local_lyrics = Arc::new(lyrics::LocalLyricsStore::new(&data_dir));
         Self {
             runtime,
             assets_dir,
@@ -114,9 +125,12 @@ impl ServerContext {
             last_bounds: Arc::new(Mutex::new(None)),
             parser: Arc::new(CompatibleDanmakuParser),
             host: Arc::new(UnavailableHost),
+            lyrics,
             shutdown: None,
             system_fonts: Arc::new(OnceLock::new()),
             cover: Arc::new(Mutex::new(None)),
+            resolve_cache: Arc::new(lyrics::ResolveCache::new()),
+            local_lyrics,
         }
     }
 
@@ -127,6 +141,11 @@ impl ServerContext {
 
     pub fn with_host(mut self, host: Arc<dyn HostActions>) -> Self {
         self.host = host;
+        self
+    }
+
+    pub fn with_lyrics_provider(mut self, lyrics: Arc<dyn LyricsProvider>) -> Self {
+        self.lyrics = lyrics;
         self
     }
 
@@ -184,7 +203,7 @@ async fn cors_middleware(request: Request, next: Next) -> Response {
         );
         headers.insert(
             header::ACCESS_CONTROL_ALLOW_HEADERS,
-            HeaderValue::from_static("content-type,x-dyhub-signature"),
+            HeaderValue::from_static("content-type,x-dyhub-signature,idempotency-key"),
         );
         return response;
     }
@@ -229,9 +248,11 @@ pub fn build_router(context: ServerContext) -> Router {
         .route("/", get(root_entry))
         .route("/dock", any(dock_entry))
         .route("/overlay", any(overlay_entry))
+        .route("/lyrics-overlay", any(lyrics_overlay_entry))
         .route("/bg", any(bg_entry))
         .route("/dock/{*path}", any(dock_asset))
         .route("/overlay/{*path}", any(overlay_asset))
+        .route("/lyrics-overlay/{*path}", any(lyrics_overlay_asset))
         .route("/shared/{*path}", any(shared_asset))
         .route("/deco/{*path}", any(deco_asset))
         .route("/bg/{*path}", any(bg_asset))
@@ -244,6 +265,17 @@ pub fn build_router(context: ServerContext) -> Router {
         .route("/frames", get(frames_list).post(frame_upload))
         .route("/backup", get(backup_get).post(backup_post))
         .route("/health", get(health))
+        .route("/diagnostics", get(diagnostics_get))
+        .route("/lyrics", get(lyrics::lyrics_lookup))
+        .route("/lyrics/current", get(lyrics::lyrics_current))
+        .route(
+            "/lyrics/current/resolve",
+            post(lyrics::lyrics_current_resolve),
+        )
+        .route("/lyrics/config", get(lyrics::lyrics_config))
+        .route("/lyrics/sources", get(lyrics::lyrics_sources))
+        .route("/lyrics/import", post(lyrics::lyrics_import))
+        .route("/lyrics/preview", get(lyrics::lyrics_preview))
         .route("/state", get(state_get))
         .route("/render/walkman.svg", get(walkman_svg))
         .route("/events", get(events_get))
@@ -424,6 +456,10 @@ async fn overlay_entry(uri: Uri) -> Response {
     entry_redirect("overlay", &uri)
 }
 
+async fn lyrics_overlay_entry(uri: Uri) -> Response {
+    entry_redirect("lyrics-overlay", &uri)
+}
+
 async fn bg_entry(uri: Uri) -> Response {
     entry_redirect("bg", &uri)
 }
@@ -442,6 +478,14 @@ async fn overlay_asset(
     headers: HeaderMap,
 ) -> Response {
     embedded_response(AssetSet::Overlay, &path, &headers)
+}
+
+async fn lyrics_overlay_asset(
+    State(_): State<ServerContext>,
+    Path(path): Path<String>,
+    headers: HeaderMap,
+) -> Response {
+    embedded_response(AssetSet::LyricsOverlay, &path, &headers)
 }
 
 async fn shared_asset(
@@ -793,6 +837,9 @@ async fn health(State(context): State<ServerContext>) -> Response {
         StatusCode::OK,
         json!({
             "ok": true,
+            "version": env!("CARGO_PKG_VERSION"),
+            "platform": platform_display(),
+            "diagnosticsEndpoint": "/diagnostics",
             "ahk": false,
             "obs": obs,
             "lastEventAt": last_event_at,
@@ -809,9 +856,161 @@ async fn health(State(context): State<ServerContext>) -> Response {
     )
 }
 
+async fn diagnostics_get(State(context): State<ServerContext>) -> Response {
+    let now = now_ms();
+    let (
+        room_configured,
+        dyhub_secret_configured,
+        proxy_configured,
+        auto_start_on_live,
+        overlay_fit,
+        state_status,
+        queue_count,
+        pending_count,
+        suspended_count,
+        current_present,
+        completed_song_count,
+        danmaku_stats,
+        last_danmaku_at,
+        sensitive_values,
+    ) = {
+        let runtime = context.runtime.lock().await;
+        let settings = runtime.settings();
+        let view = runtime.view(now);
+        let state = view.get("state").cloned().unwrap_or(Value::Null);
+        let room_configured = configured_value_text(settings.pointer("/anchor/roomId")).is_some();
+        let dyhub_secret_configured = settings
+            .get("dyhubSecret")
+            .and_then(Value::as_str)
+            .is_some_and(|value| !value.trim().is_empty());
+        let proxy_configured = proxy_is_configured(settings);
+        let auto_start_on_live = settings
+            .get("autoStartOnLive")
+            .and_then(Value::as_bool)
+            .unwrap_or(true);
+        let overlay_fit = settings
+            .get("overlayFit")
+            .and_then(Value::as_bool)
+            .unwrap_or(true);
+        let state_status = state
+            .get("status")
+            .and_then(Value::as_str)
+            .unwrap_or("unknown")
+            .to_string();
+        let queue_count = array_len(state.get("queue"));
+        let pending_count = array_len(state.get("pending"));
+        let suspended_count = array_len(state.get("suspended"));
+        let current_present = state.get("current").is_some_and(|value| !value.is_null());
+        let completed_song_count = array_len(state.get("sung"));
+        let danmaku_stats = runtime.danmaku_stats();
+        let last_danmaku_at = runtime
+            .last_danmaku_at()
+            .iter()
+            .map(|(source, at)| (source.clone(), *at))
+            .collect();
+        let mut sensitive_values = Vec::new();
+        if let Some(secret) = settings.get("dyhubSecret").and_then(Value::as_str) {
+            if !secret.trim().is_empty() {
+                sensitive_values.push(secret.to_string());
+            }
+        }
+        if let Some(room) = configured_value_text(settings.pointer("/anchor/roomId")) {
+            sensitive_values.push(room);
+        }
+        (
+            room_configured,
+            dyhub_secret_configured,
+            proxy_configured,
+            auto_start_on_live,
+            overlay_fit,
+            state_status,
+            queue_count,
+            pending_count,
+            suspended_count,
+            current_present,
+            completed_song_count,
+            danmaku_stats,
+            last_danmaku_at,
+            sensitive_values,
+        )
+    };
+    let danmaku_status = context.host.danmaku_status();
+    let dyhub_status = context.host.dyhub_status();
+    let obs_status = context.host.obs_status();
+    let diagnostics = diagnostics::build(diagnostics::DiagnosticsInput {
+        now,
+        room_configured,
+        dyhub_secret_configured,
+        proxy_configured,
+        auto_start_on_live,
+        overlay_fit,
+        state_status,
+        queue_count,
+        pending_count,
+        suspended_count,
+        current_present,
+        completed_song_count,
+        danmaku_stats,
+        last_danmaku_at,
+        danmaku_status,
+        dyhub_status,
+        obs_status,
+        sensitive_values,
+    });
+    json_response(StatusCode::OK, diagnostics)
+}
+
+fn platform_display() -> String {
+    format!("{}-{}", std::env::consts::OS, std::env::consts::ARCH)
+}
+
+fn configured_value_text(value: Option<&Value>) -> Option<String> {
+    match value? {
+        Value::String(text) if !text.trim().is_empty() => Some(text.trim().to_string()),
+        Value::Number(number) if number.as_i64() != Some(0) => Some(number.to_string()),
+        _ => None,
+    }
+}
+
+fn proxy_is_configured(settings: &Value) -> bool {
+    configured_value_text(settings.get("proxyUrl")).is_some()
+        || ["ZHOUZHOU_PROXY_URL", "HTTPS_PROXY", "HTTP_PROXY"]
+            .iter()
+            .any(|key| {
+                std::env::var(key)
+                    .ok()
+                    .is_some_and(|value| !value.trim().is_empty())
+            })
+}
+
+fn array_len(value: Option<&Value>) -> usize {
+    value.and_then(Value::as_array).map_or(0, Vec::len)
+}
+
 async fn state_get(State(context): State<ServerContext>) -> Response {
-    let runtime = context.runtime.lock().await;
-    Json(runtime.view(now_ms())).into_response()
+    let view = {
+        let runtime = context.runtime.lock().await;
+        runtime.view(now_ms())
+    };
+    Json(view_with_lyrics_revision(&context.local_lyrics, view)).into_response()
+}
+
+fn view_with_lyrics_revision(local_lyrics: &lyrics::LocalLyricsStore, mut view: Value) -> Value {
+    let session_id = view
+        .get("sessionId")
+        .and_then(Value::as_str)
+        .map(str::to_string);
+    let item_id = view
+        .pointer("/state/current/itemId")
+        .and_then(Value::as_str)
+        .map(str::to_string);
+    let lyrics_revision = local_lyrics.item_revision(session_id.as_deref(), item_id.as_deref());
+    let global_revision = local_lyrics.global_revision();
+    if let Some(object) = view.as_object_mut() {
+        object.insert("lyricsRevision".to_string(), json!(lyrics_revision));
+        object.insert("lyricsGlobalRevision".to_string(), json!(global_revision));
+    }
+    view
 }
 
 struct ClientGuard(Arc<AtomicU64>);
@@ -837,6 +1036,8 @@ async fn events_get(
         let runtime = context.runtime.lock().await;
         (runtime.subscribe(), runtime.view(now_ms()))
     };
+    let initial = view_with_lyrics_revision(&context.local_lyrics, initial);
+    let local_lyrics = Arc::clone(&context.local_lyrics);
     let runtime = context.runtime.clone();
     let guard = ClientGuard::new(context.clients.clone());
     let stream = stream! {
@@ -855,7 +1056,35 @@ async fn events_get(
             };
             match notification {
                 Ok(notification) => {
-                    if let Some(encoded) = notification.encoded {
+                    if notification.event == "state" {
+                        let parsed = notification
+                            .encoded
+                            .as_ref()
+                            .and_then(|encoded| serde_json::from_str::<Value>(encoded).ok())
+                            .unwrap_or_else(|| notification.data.clone());
+                        if parsed.is_object() {
+                            let decorated = view_with_lyrics_revision(&local_lyrics, parsed);
+                            if let Ok(data) = serde_json::to_string(&decorated) {
+                                yield Ok(Event::default().event("state").data(data));
+                                continue;
+                            }
+                        }
+                        if let Some(encoded) = notification.encoded {
+                            yield Ok(Event::default().event("state").data(encoded.as_ref()));
+                        } else if let Ok(data) = serde_json::to_string(&notification.data) {
+                            yield Ok(Event::default().event("state").data(data));
+                        }
+                    } else if notification.event == "lyrics" {
+                        let mut data = notification.data;
+                        if let Some(object) = data.as_object_mut() {
+                            object
+                                .entry("lyricsGlobalRevision".to_string())
+                                .or_insert_with(|| json!(local_lyrics.global_revision()));
+                        }
+                        if let Ok(data) = serde_json::to_string(&data) {
+                            yield Ok(Event::default().event("lyrics").data(data));
+                        }
+                    } else if let Some(encoded) = notification.encoded {
                         yield Ok(Event::default()
                             .event(notification.event)
                             .data(encoded.as_ref()));
@@ -865,6 +1094,7 @@ async fn events_get(
                 }
                 Err(broadcast::error::RecvError::Lagged(_)) => {
                     let view = runtime.lock().await.view(now_ms());
+                    let view = view_with_lyrics_revision(&local_lyrics, view);
                     if let Ok(data) = serde_json::to_string(&view) {
                         yield Ok(Event::default().event("state").data(data));
                     }
@@ -880,7 +1110,11 @@ async fn events_get(
     )
 }
 
-async fn action_post(State(context): State<ServerContext>, body: Bytes) -> Response {
+async fn action_post(
+    State(context): State<ServerContext>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
     let body = match parse_json_body(&body) {
         Ok(body) => body,
         Err(error) => return internal_error(error),
@@ -891,16 +1125,38 @@ async fn action_post(State(context): State<ServerContext>, body: Bytes) -> Respo
         .filter(|value| !value.is_null())
         .cloned()
         .unwrap_or_else(|| json!({}));
+    let header_key = headers
+        .get("idempotency-key")
+        .and_then(|value| value.to_str().ok())
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(str::to_string);
+    let body_key = body
+        .get("idempotencyKey")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(str::to_string);
+    let idempotency_key = header_key.or(body_key);
     let mut runtime = context.runtime.lock().await;
-    match runtime.perform_action(&name, args, now_ms()) {
-        Ok(response) => json_response(
-            if response.ok {
+    match runtime.perform_action_with_idempotency_key(
+        &name,
+        args,
+        now_ms(),
+        idempotency_key.as_deref(),
+    ) {
+        Ok(response) => {
+            let status = if response.ok {
                 StatusCode::OK
+            } else if response.body.get("error").and_then(Value::as_str)
+                == Some("invalid-idempotency-key")
+            {
+                StatusCode::BAD_REQUEST
             } else {
                 StatusCode::CONFLICT
-            },
-            response.body,
-        ),
+            };
+            json_response(status, response.body)
+        }
         Err(error) => internal_error(error),
     }
 }
@@ -1003,7 +1259,8 @@ async fn library_import(State(context): State<ServerContext>, body: Bytes) -> Re
             let mut added = 0usize;
             let mut skipped = 0usize;
             for (title, artist) in &playlist.songs {
-                if title.is_empty() {
+                if zhouzhou_domain::song_title::validate(title).is_err() {
+                    skipped += 1;
                     continue;
                 }
                 let normalized = normalize_title(title);
@@ -1015,7 +1272,7 @@ async fn library_import(State(context): State<ServerContext>, body: Bytes) -> Re
                 let result = runtime.library_op(
                     &json!({
                         "op": "add",
-                        "title": js::slice_utf16(title, 60),
+                        "title": title,
                         "tags": [js::slice_utf16(&playlist.name, 12)],
                         "artist": artist
                     }),
