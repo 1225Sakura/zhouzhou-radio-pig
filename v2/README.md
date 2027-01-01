@@ -1,120 +1,95 @@
-# 舟粥电台 v2 · Rust 核心（从我们自己的 v1.0.4 语义重写）
+# 舟粥电台 · Windows 原生直播控制台
 
-这是我们的原生 v2 工程。产品规格来源是 `E:\dy\舟粥电台` v1.0.4 的文档、状态机、规则和测试，不来自参考仓库。
+[快速上手](快速上手.md) · [详细指南](docs/USER_GUIDE.md) · [下载 Windows x64 便携版 / Download for Windows](https://github.com/Ling-OuO/zhouzhou-native/releases/latest)
 
-- `crates/zhouzhou-core`：我们自己的领域状态、事件回放、动作校验与计时。第一阶段。
-- 后续：Slint 控制台、首次向导、数据迁移到 `%LOCALAPPDATA%\舟粥电台\data`、Rust 原生热键、OBS 接入与安装器。
+完整解压 ZIP，运行 zhouzhou-radio.exe。请保留同目录的 assets 和 legal。首版未签名。
 
-测试：`cargo test`（在 v2 目录）。
+Extract the full ZIP and run zhouzhou-radio.exe. Keep assets and legal next to the executable. This build is unsigned.
 
-## 当前进度（起步）
+## 项目简介 | Overview
 
-- `zhouzhou-core`：状态结构、事件回放、动作生成事件、计时推导、fmt、盲盒匹配/抽取、自动开播规则。
-- 测试 18 个：14 个从 v1.0.4 reducer 用例逐条翻译 + 4 个盲盒/自动开播用例。
-- `cargo test`、`cargo clippy --all-targets -- -D warnings`、`cargo fmt --check` 通过。
-- 尚未开始：Slint 窗口、持久化/迁移、首次向导、原生热键、OBS 接入。
+舟粥电台是一个 Rust + Slint 的 Windows 原生直播点歌控制台，围绕主播的实际工作流组织界面和状态。核心链路是直播连接、接收弹幕、识别点歌、规则核查、进入队列、播放与叠层展示、统计与场次归档。
 
-## 第 2 轮：数据层（已做）
+Zhouzhou Radio is a Windows-native live-stream song-request console built with Rust and Slint. Its information architecture follows the operator workflow: connect to the stream, receive danmaku, recognize song requests, check rules, enqueue requests, play and display overlays, then review statistics and archive sessions.
 
-- `zhouzhou-store`：`%LOCALAPPDATA%\舟粥电台\data` 路径。
-- `migrate_legacy(source, local_appdata)`：从旧 v1.0.4 `server/data` 只读复制；先完整备份到 `backups/pre-migration-<ms>`，写暂存目录并校验 SHA-256，再换入 `data`；拒绝覆盖已有数据，生成 `migration-v1.json` 清单。
-- 3 个迁移测试通过（临时目录）：内容一致、源目录未改、备份/清单、拒绝覆盖/缺失源。
-- 尚未自动迁移本机真实数据；首次向导接入时再做。
+这是旧版 [1225Sakura/zhouzhou-radio-pig](https://github.com/1225Sakura/zhouzhou-radio-pig) 的 Windows 10/11 x64 原生重构工程。本项目源自并替代旧版。
 
-## 第 3 轮：会话日志（已做）
+This project is the Windows-native successor and refactoring of [1225Sakura/zhouzhou-radio-pig](https://github.com/1225Sakura/zhouzhou-radio-pig).
 
-- `zhouzhou-store::sessions`：读 JSONL、续接最近未结束且 2 小时内活跃的场次、归档、上一场/忽略、reset、restore、summary、foldTotalMs。
-- 6 个临时目录测试覆盖：空 init、2h 内续接、过期归档并可恢复、seq/summary、reset keep_last+忽略持久、restore 追加 session_restore。
-- 目前 v2 Rust 测试 27 个通过。
-- 尚未读取 settings/library、尚未接 UI 或真实数据。
+> 本仓库仍处于开发和迁移阶段。发行范围、已知问题和验证结果以 docs 与 CI 为准。
 
-## 第 4 轮：设置/曲库读取（已做）
+## 产品边界
 
-- `zhouzhou-store::config`：`settings.json` / `library.json` 读取，沿用 v1.0.4 schema；v2 自带我们 v1 的 `settings.default.json`。
-- 新数据目录首次读取写默认设置；缺 hotkeys 时按 defaultHotkeys/{}；空 dyhubSecret 自动生成并持久；已有自定义字段保留。
-- `load_or_init_library`：缺则创建 `{songs:[]}`，已有保留，非法结构报错。
-- 4 个 config 测试；v2 合计 31 个 Rust 测试通过。
+控制台覆盖总览、点歌队列、弹幕事件、点歌统计、叠层编辑、直播管理、直播设置和点歌规则。界面按主播工作流组织，队列支持待处理、已接受、播放中、已完成、失败和跳过状态，弹幕事件保留原始事件、识别结果、规则命中和最终动作，叠层编辑同时提供实时预览与样式、内容、装饰设置。
 
-## 第 5 轮：AppRuntime 串联（已做）
+The console covers overview, song queue, danmaku events, request statistics, overlay editing, live-session management, live settings, and request rules. The queue exposes pending, accepted, playing, completed, failed, and skipped states. Danmaku events retain the raw event, recognition result, rule matches, and final action. The overlay editor combines a live preview with style, content, and decoration settings.
 
-- 新 `zhouzhou-runtime`：`AppRuntime::open` 读取设置/曲库、恢复或开新场次，折出 State。
-- `action()` 处理 reset/restore/dismissRestore、结束后新一场重置、事件追加、settings_update 持久化、endStream 的 autoStartBlockedAt。
-- `auto_start()`：v1 自动开播规则；同场 live 不重起，新 live 才可。
-- `snapshot(now)` 提供 state/timers/last；盲盒 F3 使用我们自己的 library+blindbox 规则。
-- 5 个 runner 集成测试；v2 合计 37 个 Rust 测试。
-- 发现并修了同一秒 reset 会话 ID 撞文件名会覆盖上一场存档的问题（v2 以 `_2` 后缀避让）。
+## SDK 依赖
 
-## 第 6 轮：第一个 Slint 控制台窗口（已做）
+抖音直播采集由独立仓库 [Ling-OuO/douyin-live-sdk](https://github.com/Ling-OuO/douyin-live-sdk) 提供。本客户端通过固定 Git revision 依赖 SDK，不复制 SDK 源码。升级 SDK 时需要同步更新 Cargo.lock 并运行完整测试。
 
-- 新增 `zhouzhou-ui` 二进制 `zhouzhou-v2`：我们自己的 Slint 窗口，显示状态、当前歌、计时、队列、待确认和错误提示。
-- 11 个动作按钮调用 `AppRuntime.action`（F1–F7、盲盒、隐藏、开播/结束/重置）；250ms 定时刷新 State/timers。
-- Slint 1.19.1 + winit + 软件渲染；bundle 主题按钮在渲染中不可读，因此改用我们自己的 `ActionButton`（Rectangle + TouchArea）。
-- 已用临时数据目录真实启动：窗口进程存活、标题正确、事件循环稳定；真实鼠标点击 F1 后界面出现“队列为空”，证明 callback → runtime → UI 回写工作。
-- 40 个 Rust 测试通过；`cargo fmt`、`cargo clippy --all-targets -- -D warnings` 通过。
+Douyin live ingestion is provided by the independent [Ling-OuO/douyin-live-sdk](https://github.com/Ling-OuO/douyin-live-sdk) repository. This client uses a pinned Git revision and does not vendor or duplicate the SDK source. Update Cargo.lock and run the full test suite when upgrading it.
 
-### 开发运行
+## 叠层渲染边界
 
-```
-cd v2
-cargo run -p zhouzhou-ui -- --data-dir D:\tmp\zhouzhou-v2-data
+原版 HTML/CSS/JS 叠层继续保留，作为 OBS 浏览器源的兼容输出适配器。原生控制台拥有独立的 Slint 渲染器，编辑时不依赖 OBS 或浏览器截图。两种渲染器读取同一份直播状态和布局文档。
+
+The legacy HTML/CSS/JS overlay remains the compatibility output for OBS browser sources. The native console has its own Slint renderer. Both renderers read the same live state and layout document.
+
+## 构建要求 | Build requirements
+
+- Windows 10/11 x64
+- Rust 1.85 or newer
+- MSVC build tools, or a matching MinGW toolchain
+- A C compiler for bundled SQLite during build
+
+```powershell
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace --all-targets
+cargo build --workspace --release
 ```
 
-不带 `--data-dir` 时使用 `%LOCALAPPDATA%\舟粥电台\data`。首次向导已接入（见第 7 轮）；开发测试仍建议带临时目录，避免误操作真实数据根。
+GNU 工具链需要把 MinGW 的 bin 目录加入 PATH。示例使用占位路径，避免把开发机路径写入文档。
 
-截图：[第 6 轮窗口（点击 F1 的提示）](docs/round-06-console.png)
+For GNU builds, add the MinGW bin directory to PATH. The example intentionally uses a placeholder instead of a developer-machine path.
 
-## 第 7 轮：首次向导 + 旧数据迁移入口（已做）
+## 开发期运行 | Development
 
-- 新增 `zhouzhou-runtime::first_run`：首次运行判定、旧 v1.0.4 数据探测（`--legacy-data` / `ZHOUZHOU_LEGACY_DATA` / 从 exe 和工作目录向上找 `使用/server/data`）、直播间链接提取 10–16 位房间号。
-- 新增 Slint `WizardWindow`：显示检测结果、可修正旧数据路径、重新检测、编辑直播间链接与名称；提供“迁移旧数据并进入”和“从空白开始”两条路。
-- 启动顺序改为：**先向导，后创建数据**。空白开始才初始化默认设置/曲库；迁移先备份旧数据并校验，再打开运行时，避免预先建空目录导致迁移被拒绝。
-- 完成后写 `setup-v2.json`（mode=fresh/migrated、legacySource）；迁移还写 `migration-v1.json` 和 `backups/pre-migration-<ms>`。
-- 原生实测（合成旧数据，不碰真实数据）：迁移路径 → 备份/清单生成 → 自动切主控制台，旧目录所有文件哈希前后一致；空白路径 → 只生成新数据与 fresh 标记，不生成迁移清单。
-- v2 目前 **47 个 Rust 测试通过**；`cargo fmt`、`cargo clippy --all-targets -- -D warnings` 通过。
-- 运行时房间号来自用户输入/旧设置；后续“设置页修改”与热键仍待做。
+启动桌面控制台 / Launch the desktop console
 
-### 隔离开发运行首次向导
+    cargo run --locked -p zhouzhou-native
 
+F1 开始或完成演唱，F5 跳过后下一首保持待命，F9 切换叠层。
+
+F1 starts or finishes a song. F5 skips and leaves the next request on standby. F9 toggles the overlay.
+
+独立服务模式 / Headless service · [OBS](http://127.0.0.1:8790/overlay) · [健康检查 / Health](http://127.0.0.1:8790/health)
+
+```powershell
+cargo run -p zhouzhou-native -- --headless --no-hotkeys --data-dir .\dev-data --port 8790
 ```
-cd v2
-cargo run -p zhouzhou-ui -- --data-dir D:\tmp\zhouzhou-v2\data --legacy-data D:\tmp\zhouzhou-old\使用\server\data
-```
 
-不带 `--data-dir` 时使用 `%LOCALAPPDATA%\舟粥电台\data` 并自动探测旧数据；确认要迁移真实旧数据时才这样运行。
+服务默认只监听回环地址。普通启动会创建 Slint 原生控制台窗口，支持系统托盘、全局快捷键和 OBS 叠层服务。关闭窗口会隐藏到托盘，托盘左键恢复窗口，右键提供恢复和退出操作。
 
-截图：[首次设置向导](docs/round-07-wizard.png) · [迁移完成后的主控制台](docs/round-07-console-after-migration.png)
+The service listens on loopback by default. Normal startup creates the Slint console and supports the system tray, global hotkeys, and OBS overlay service. Closing the window hides it in the tray. Left-click restores the console and right-click provides restore and quit actions.
 
-## 第 8 轮：登录自启 + Rust 原生全局热键（已做）
+## 数据与隐私 | Data and privacy
 
-- `zhouzhou-ui::autostart`：当前用户 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`，值名 `ZhouzhouRadioV2`；命令为带双引号的 exe 路径 + `--autostart`。主窗口新增“登录自启”开关，启动时只读状态，只有用户点击才写/删注册表。
-- `zhouzhou-ui::hotkeys`：独立 Win32 线程 `RegisterHotKey` + 消息循环，把 `WM_HOTKEY` 放入线程安全动作队列，UI 80ms 轮询执行 `AppRuntime.action`。
-- 热键配置沿用 v1 schema：先 `defaultHotkeys` 后 `hotkeys` 覆盖；设置键映射到运行时 `F1..F7` / `toggleHidden`；支持 F1–F24 与 v1 的 `^`(Ctrl) `!`(Alt) `#`(Win) `+`(Shift) 前缀；重复/非法/注册冲突给出中文提示但不影响应用启动。
-- 原生烟测（真实窗口、独立启动项名）：开启后 Run 值正确写入；关闭后删除；发送系统级 F1 后界面从“待唱”变为“唱歌中”并开始计时；关闭窗口进程优雅退出。
-- 真实生产启动项 `ZhouzhouRadioV2` 未被创建；测试用孤立值已清理。
-- v2 目前 **53 个 Rust 测试通过**；`cargo fmt`、`cargo clippy --all-targets -- -D warnings` 通过。
-- 尚未做：热键设置页/运行中重载、托盘与静默最小化自启；当前自启启动会正常显示主窗口。
+仓库不提交运行数据库、日志、缓存、生成目录、真实账号、Cookie、签名、私钥或本机绝对路径。默认运行数据存放在系统用户数据目录，可通过 `--data-dir` 隔离。迁移旧版数据前请先备份，并使用只读迁移入口。
 
-截图：[F1 原生热键触发后的控制台（登录自启已开启）](docs/round-08-hotkey-autostart.png)
+The repository excludes runtime databases, logs, caches, generated directories, real accounts, cookies, signatures, private keys, and absolute local paths. Runtime data uses the system user-data directory by default and can be isolated with `--data-dir`. Back up legacy data before migration and use the read-only migration entry point.
 
-## 第 9 轮：手动点歌、盲盒与曲库输入页（已做）
+## 文档与许可证 | Documentation and license
 
-- 主窗口重构为“控制 / 点歌与曲库”两页，窗口改为紧凑的 590×760；新增我们自己的 InputField、TabButton，统一 Label/start 对齐避免裁切与异常留白。
-- 新增“点歌与曲库”页：手动歌名 → `AppRuntime.action("addSong")`；盲盒标签 → `addBlindbox`；曲库歌名+标签 → `AppRuntime.add_library_song`；曲库页显示总数和前 6 首（含标签）。
-- `zhouzhou-runtime` 增 `add_library_song` / `add_library_bulk`：沿用 v1 song 字段（id/title/tags/artist/lyricist/composer/cue），生成唯一 id，裁整标签并持久化 library.json；空歌名/空内容返回错误。
-- 修了 Slint 输入框两个真实问题：占位文字会挡住后续输入框点击；软件渲染下 TextInput 切换焦点不稳定。占位层移到 TextInput 后面，并加显式 `ti.focus()` 点击层（wizard 同步修）。
-- 控制台显示未抽盲盒为“盲盒 · 标签”，不再显示空标题。
-- 原生实测：真实文本编辑提交到曲库 `TestSongB/pop` 并写入 library.json；手动 `TestSongA` 与盲盒 `pop` 写入会话 queue_add；重启后队列仍显示 Song + 盲盒；F1 两次切到盲盒、F3 抽到刚加入的 TestSongB。
-- v2 目前 **54 个 Rust 测试通过**；fmt、Clippy 通过。
-- 尚未做：队列项的改名/上移/下移/移除 UI、曲库编辑/删除/批量导入 UI（bulk 运行时方法已有）、待确认列表逐项通过/全部通过、设置页。
+更多内容见 docs、packaging/windows 和 THIRD_PARTY_NOTICES.md。自有代码采用 [MITNC-1.0](LICENSE)，第三方资源按各自许可证分发。
 
-截图：[点歌与曲库页](docs/round-09-song-library.png) · [F3 盲盒抽到界面新加的歌](docs/round-09-after-draw.png)
+See docs, packaging/windows, and THIRD_PARTY_NOTICES.md for more information. Original code is released under the [MITNC-1.0](LICENSE), while third-party resources retain their own licenses.
 
-## UI 重构：像素糖果工作台（第 10 轮直接执行）
+原版代码及兼容资产保留 [1225Sakura 的 MIT 许可](assets/licenses/UPSTREAM-LICENSE)。
 
-- 用户确认 1A / 2C / 3A / 5A / 6A / 7A 与新的“可爱风”方向。完整决策、检索来源与分阶段计划见 [重构决策](docs/redesign-decisions.md)。
-- 当前已落地：自有图标（31 个像素 SVG + zhouzhou.ico 生成的多尺寸应用图标）、Fusion Pixel 标题字体、浅色设计令牌、控件库、左侧导航工作台、总览、点歌队列、本地曲库、快捷键只读页和明确占位页面。
-- 原生实测：1380×880 工作台、页面切换、真实队列/待审核数据绑定；54 个 Rust 测试、fmt、Clippy 全过。
-- **尚未完成 2C 数据层**：下一阶段把 JSON/JSONL 持久化替换为参考式 SQLite / 事件存储，并保留 v1 数据迁移导入。
-- 检查更新实现已保存在 git stash，等新 UI / 数据层稳定后重新接入。
+Legacy code and compatibility assets retain [1225Sakura’s MIT license](assets/licenses/UPSTREAM-LICENSE).
 
-截图：[像素糖果工作台总览](docs/round-10-cute-workbench.png)
+[MITNC-1.0](https://github.com/the-shop/mitnc/blob/main/versions/MITNC-1.0/LICENSE)（MIT + NO CLAUDE）适用于本版本的自有部分。再分发须保留版权、许可及第 2 节的排除条款。此前按 MIT 发布的版本仍适用当时的许可。
+
+MIT + NO CLAUDE applies to original work in this revision. Redistributions must preserve the copyright, permission notice and Section 2 exclusion. Earlier MIT releases retain their original terms. Third-party licenses remain unchanged.

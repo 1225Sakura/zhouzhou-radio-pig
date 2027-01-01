@@ -1,0 +1,26 @@
+[
+  {
+    "name": "star",
+    "title": "星星",
+    "file": "star.png",
+    "source": "https://github.com/microsoft/fluentui-emoji/blob/main/assets/Star/3D/star_3d.png"
+  },
+  {
+    "name": "heart",
+    "title": "爱心",
+    "file": "heart.png",
+    "source": "https://github.com/microsoft/fluentui-emoji/blob/main/assets/Red%20heart/3D/red_heart_3d.png"
+  },
+  {
+    "name": "note",
+    "title": "音符",
+    "file": "note.png",
+    "source": "https://github.com/microsoft/fluentui-emoji/blob/main/assets/Musical%20note/3D/musical_note_3d.png"
+  },
+  {
+    "name": "crown",
+    "title": "皇冠",
+    "file": "crown.png",
+    "source": "https://github.com/microsoft/fluentui-emoji/blob/main/assets/Crown/3D/crown_3d.png"
+  }
+]

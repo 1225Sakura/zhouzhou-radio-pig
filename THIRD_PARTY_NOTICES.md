@@ -40,7 +40,8 @@
 - 以上第三方名称/商标属于各自权利人；本项目不冒充其官方版本。
 
 
-## v2 像素糖果控制台字体
+## v2 原生重构基线（L3/V2）
 
-- 缝合像素字体 / Fusion Pixel 12px Proportional zh-Hans：TakWolf / https://github.com/TakWolf/fusion-pixel-font ，SIL OFL 1.1；文件位于 `v2/assets/fonts/FusionPixel12pxProportionalZhHans.ttf`，许可原文随字体目录一并分发。
-- v2 的控制台图标来自本项目 v1 的 `使用/dock/icons` 自有像素图标；应用图标来自本项目 `使用/hotkeys/zhouzhou.ico`。未使用参考仓库 zhouzhou-native 的图标或字体资产。
+- `v2/` 目前以 Ling-OuO/zhouzhou-native 项目的源码为重构底座（参考仓库自有代码按 MIT + NO CLAUDE License / MITNC-1.0 分发，许可证原文见 `v2/LICENSE`，第三方声明见 `v2/THIRD_PARTY_NOTICES.md` 与 `v2/assets/licenses/`）。
+- v2 中的参考项目代码保留原许可；本仓库 v1 自有代码仍按根 `LICENSE` 的 MIT。后续 Style B UI 自写部分与参考代码的来源会在各文件保留说明。
+- 当前 v2 `docs/our-style-b/` 保存用户选定的 Style B 奶油软糖 Kawaii 静态稿，作为后续 UI 实现的视觉验收目标；静态稿中的图标为自有图标，标题字体为 ZCOOL KuaiLe（SIL OFL 1.1，参考项目 assets 中已带许可证）。
