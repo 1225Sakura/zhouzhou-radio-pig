@@ -43,7 +43,6 @@ struct Cli {
     data_dir: PathBuf,
     assets_dir: PathBuf,
     port: u16,
-    migrate_from: Option<PathBuf>,
     headless: bool,
     open_editor: bool,
     editor_preview: bool,
@@ -59,7 +58,6 @@ fn print_help() {
   --data-dir <目录>        指定数据目录（默认 %LOCALAPPDATA%\\ZhouzhouRadio）\n\
   --assets-dir <目录>      指定静态素材目录\n\
   --port <端口>            本地控制服务端口（默认 8787，仅监听 127.0.0.1）\n\
-  --migrate-from <目录>    从原版 server/data 只读迁移配置、曲库、会话与布局\n\
   --headless               不启动桌面窗口（用于诊断或自动化）\n\
   --open-editor            打开原生控制台并进入叠层编辑页\n\
   --editor-preview         独立预览窗口，须指定非默认目录和端口，不注册全局快捷键\n\
@@ -91,10 +89,6 @@ fn parse_cli() -> Result<Option<Cli>, String> {
         .ok()
         .and_then(|value| value.parse().ok())
         .unwrap_or(DEFAULT_PORT);
-    let mut migrate_from = std::env::var("ZHOUZHOU_MIGRATE_FROM")
-        .ok()
-        .filter(|value| !value.trim().is_empty())
-        .map(PathBuf::from);
     let mut headless = false;
     let mut open_editor = false;
     let mut editor_preview = false;
@@ -125,12 +119,6 @@ fn parse_cli() -> Result<Option<Cli>, String> {
                         .ok_or_else(|| "--assets-dir requires a path".to_string())?,
                 );
             }
-            "--migrate-from" => {
-                migrate_from =
-                    Some(PathBuf::from(args.next().ok_or_else(|| {
-                        "--migrate-from requires a path".to_string()
-                    })?));
-            }
             "--port" => {
                 port = args
                     .next()
@@ -145,12 +133,8 @@ fn parse_cli() -> Result<Option<Cli>, String> {
         return Err("--port must not be 0".to_string());
     }
     if editor_preview {
-        if headless
-            || data_dir == default_data_dir()
-            || port == DEFAULT_PORT
-            || migrate_from.is_some()
-        {
-            return Err("独立预览需要不同的 --data-dir 和 --port，不能同时迁移或无界面运行".into());
+        if headless || data_dir == default_data_dir() || port == DEFAULT_PORT {
+            return Err("独立预览需要不同的 --data-dir 和 --port，且不能以无界面模式运行".into());
         }
         no_hotkeys = true;
         open_editor = true;
@@ -159,7 +143,6 @@ fn parse_cli() -> Result<Option<Cli>, String> {
         data_dir,
         assets_dir,
         port,
-        migrate_from,
         headless,
         open_editor,
         editor_preview,
@@ -391,14 +374,8 @@ async fn run() -> Result<(), String> {
     }
     let _data_guard = lock_data_directory(&directory)?;
     let now = now_ms();
-    let bootstrapped = bootstrap(
-        &cli.data_dir,
-        BootstrapOptions {
-            raw_data: cli.migrate_from.clone(),
-            now,
-        },
-    )
-    .map_err(|error| error.to_string())?;
+    let bootstrapped =
+        bootstrap(&cli.data_dir, BootstrapOptions { now }).map_err(|error| error.to_string())?;
 
     let store = Arc::new(
         EventStore::open(database_path(&cli.data_dir)).map_err(|error| error.to_string())?,
@@ -445,15 +422,6 @@ async fn run() -> Result<(), String> {
             cli.port
         ),
     );
-    if let Some(message) = bootstrapped.migration_message {
-        log_line(&cli.data_dir, &format!("数据迁移: {message}"));
-    }
-    if bootstrapped.imported_files > 0 {
-        log_line(
-            &cli.data_dir,
-            &format!("检测到 {} 个原版会话文件", bootstrapped.imported_files),
-        );
-    }
     let (warning_tx, warning_rx) = watch::channel(String::new());
     let (recording_tx, recording_rx) = watch::channel(false);
     let (feedback_tx, mut feedback_rx) = mpsc::unbounded_channel();

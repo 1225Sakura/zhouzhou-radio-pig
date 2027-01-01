@@ -16,6 +16,7 @@
 
 - `v2/` 已用参考项目 tracked 文件替换（309 files，约 88MB；保留其 `LICENSE` MITNC-1.0 与第三方声明）。
 - 参考基线 `cargo test --workspace --all-targets`、`cargo fmt --all -- --check`、`cargo clippy --workspace --all-targets -- -D warnings` 通过。
+- 已按 P3 移除 `--migrate-from`、`ZHOUZHOU_MIGRATE_FROM` 启动参数与 bootstrap 旧数据迁移分支；旧 `configuration` crate 的迁移库代码仍可供未来显式工具参考/移除，但应用不再暴露任何导入入口。
 - 视觉仍为参考项目原本的 Fluent 风；Style B 静态稿已完成 4 张，尚未写入 Slint。
 - 旧自研 v2 代码保存在本地备份分支 `pre-l3-v2`（74ce356 及之前历史），不再作为主线。
 

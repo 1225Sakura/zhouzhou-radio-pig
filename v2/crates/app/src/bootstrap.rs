@@ -6,7 +6,7 @@ use std::{
 
 use serde_json::Value;
 use zhouzhou_application::SessionSummary;
-use zhouzhou_configuration::{ConfigurationStore, MigrationOptions, MigrationStatus};
+use zhouzhou_configuration::ConfigurationStore;
 use zhouzhou_domain::{js, SongLibrary, StoredEvent};
 use zhouzhou_event_store::EventStore;
 
@@ -41,12 +41,9 @@ pub struct Bootstrapped {
     pub events: Vec<StoredEvent>,
     pub session_id: String,
     pub last: Option<LastSession>,
-    pub imported_files: usize,
-    pub migration_message: Option<String>,
 }
 
 pub struct BootstrapOptions {
-    pub raw_data: Option<PathBuf>,
     pub now: i64,
 }
 
@@ -184,49 +181,8 @@ fn finish_settings(mut settings: Value) -> Value {
     settings
 }
 
-fn configured_raw_data(raw: &Path) -> Option<PathBuf> {
-    zhouzhou_configuration::detect_raw_data(raw)
-        .ok()
-        .map(|layout| layout.root)
-}
-
-fn configure_and_migrate(
-    data_dir: &Path,
-    raw_data: Option<PathBuf>,
-    now: i64,
-) -> Result<(Value, Value, SongLibrary, Option<String>, usize), BootstrapError> {
+fn configure_data(data_dir: &Path) -> Result<(Value, Value, SongLibrary), BootstrapError> {
     let store = ConfigurationStore::open(data_dir)?;
-    let mut message = None;
-    if let Some(ref raw) = raw_data {
-        let status = zhouzhou_configuration::inspect_migration(data_dir)
-            .map_err(|error| BootstrapError::Configuration(error.to_string()))?;
-        match status {
-            MigrationStatus::NotMigrated => {
-                let options = MigrationOptions {
-                    migration_id: None,
-                    created_at_ms: Some(now),
-                };
-                let report =
-                    zhouzhou_configuration::migrate_from_raw_with_options(raw, data_dir, &options)?;
-                message = Some(format!(
-                    "migrated {} files and {} sessions",
-                    report.files_copied, report.sessions_copied
-                ));
-            }
-            MigrationStatus::Migrated(marker) => {
-                message = Some(format!(
-                    "existing migration {} ({})",
-                    marker.migration_id, marker.source_fingerprint
-                ));
-            }
-            MigrationStatus::TargetNotEmpty(_) => {
-                message = Some(
-                    "existing data directory retained; raw data was not overwritten".to_string(),
-                );
-            }
-        }
-        let _ = store;
-    }
     let defaults = store
         .load_default_settings()?
         .map(|document| document.into_value())
@@ -242,29 +198,7 @@ fn configure_and_migrate(
         .unwrap_or_else(|| serde_json::json!({"songs": []}));
     let library: SongLibrary = serde_json::from_value(library_value)
         .map_err(|error| BootstrapError::Configuration(error.to_string()))?;
-    let imported_files = if raw_data.is_some() {
-        count_files(&data_dir.join("sessions"))
-    } else {
-        0
-    };
-    Ok((settings, defaults, library, message, imported_files))
-}
-
-fn count_files(directory: &Path) -> usize {
-    fs::read_dir(directory)
-        .map(|entries| {
-            entries
-                .flatten()
-                .map(|entry| {
-                    if entry.path().is_dir() {
-                        count_files(&entry.path())
-                    } else {
-                        1
-                    }
-                })
-                .sum()
-        })
-        .unwrap_or(0)
+    Ok((settings, defaults, library))
 }
 
 pub fn parse_jsonl_events(path: &Path) -> Vec<StoredEvent> {
@@ -521,9 +455,7 @@ pub fn bootstrap(
     options: BootstrapOptions,
 ) -> Result<Bootstrapped, BootstrapError> {
     fs::create_dir_all(data_dir)?;
-    let raw_data = options.raw_data.as_deref().and_then(configured_raw_data);
-    let (settings, defaults, library, migration_message, imported_files) =
-        configure_and_migrate(data_dir, raw_data, options.now)?;
+    let (settings, defaults, library) = configure_data(data_dir)?;
     ensure_shutdown_marker(data_dir)?;
     let (events, session_id, _) =
         bootstrap_database(data_dir, settings.clone(), library.clone(), options.now)?;
@@ -536,7 +468,5 @@ pub fn bootstrap(
         events,
         session_id,
         last,
-        imported_files,
-        migration_message,
     })
 }
