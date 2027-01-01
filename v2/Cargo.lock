@@ -5430,6 +5430,7 @@ dependencies = [
  "serde_json",
  "slint",
  "tempfile",
+ "windows",
  "zhouzhou-core",
  "zhouzhou-runtime",
  "zhouzhou-store",

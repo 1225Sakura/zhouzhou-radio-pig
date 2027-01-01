@@ -11,6 +11,8 @@ use zhouzhou_runtime::first_run;
 use zhouzhou_runtime::AppRuntime;
 use zhouzhou_store::default_data_dir;
 
+mod autostart;
+mod hotkeys;
 mod wizard;
 
 slint::slint! {
@@ -43,7 +45,7 @@ slint::slint! {
 
     export component MainWindow inherits Window {
         title: "舟粥电台 · 控制台 v2";
-        width: 590px; height: 900px;
+        width: 590px; height: 962px;
         background: #fff5fa;
         default-font-family: "Microsoft YaHei";
 
@@ -55,7 +57,9 @@ slint::slint! {
         in property <string> queue-text: "";
         in property <string> pending-text: "暂无待确认";
         in property <string> notice-text: "";
+        in property <string> autostart-label: "登录自启：已关闭（点击开启）";
         callback act(string);
+        callback toggle-autostart;
 
         VerticalBox {
             padding: 22px; spacing: 12px;
@@ -104,6 +108,10 @@ slint::slint! {
                 ActionButton { label: "开始开播（新一场）"; clicked => { root.act("startStream"); } }
                 ActionButton { label: "结束开播"; clicked => { root.act("endStream"); } }
                 ActionButton { label: "重置本场"; clicked => { root.act("reset"); } }
+            }
+            HorizontalBox {
+                spacing: 8px;
+                ActionButton { label: root.autostart-label; clicked => { root.toggle-autostart(); } }
             }
             Text { text: root.notice-text; font-size: 13px; color: #a23c62; wrap: word-wrap; }
         }
@@ -240,11 +248,89 @@ fn read_legacy_arg(args: &[String]) -> Option<PathBuf> {
         .map(PathBuf::from)
 }
 
+fn startup_value_name() -> String {
+    std::env::var("ZHOUZHOU_STARTUP_VALUE_NAME")
+        .ok()
+        .map(|value| value.trim().to_string())
+        .filter(|value| !value.is_empty())
+        .unwrap_or_else(|| autostart::DEFAULT_VALUE_NAME.to_string())
+}
+
+fn autostart_label(enabled: bool) -> &'static str {
+    if enabled {
+        "登录自启：已开启（点击关闭）"
+    } else {
+        "登录自启：已关闭（点击开启）"
+    }
+}
+
 fn run_console(runtime: AppRuntime) -> Result<(), Box<dyn std::error::Error>> {
     let now = zhouzhou_store::now_ms() as i64;
     let runtime = Rc::new(RefCell::new(runtime));
     let ui = MainWindow::new()?;
     refresh_ui(&ui, &runtime.borrow(), now);
+
+    let mut startup_notices = Vec::new();
+    let startup = match autostart::AutoStart::new(startup_value_name()) {
+        Ok(value) => value,
+        Err(error) => {
+            startup_notices.push(format!("登录自启名称无效：{error}"));
+            autostart::AutoStart::system()
+        }
+    };
+    let startup = Rc::new(startup);
+    let startup_enabled = match startup.is_enabled() {
+        Ok(enabled) => enabled,
+        Err(error) => {
+            startup_notices.push(format!("读取登录自启状态失败：{error}"));
+            false
+        }
+    };
+    ui.set_autostart_label(autostart_label(startup_enabled).into());
+
+    let (hotkey_service, hotkey_warnings) =
+        hotkeys::HotkeyService::start(&runtime.borrow().settings);
+    if !hotkey_warnings.is_empty() {
+        startup_notices.push(format!("全局热键：{}", hotkey_warnings.join("；")));
+    }
+    if !startup_notices.is_empty() {
+        ui.set_notice_text(startup_notices.join("；").into());
+    }
+
+    let ui_toggle = ui.as_weak();
+    let startup_toggle = Rc::clone(&startup);
+    ui.on_toggle_autostart(move || {
+        let Some(ui) = ui_toggle.upgrade() else {
+            return;
+        };
+        let currently = match startup_toggle.is_enabled() {
+            Ok(value) => value,
+            Err(error) => {
+                ui.set_notice_text(format!("读取登录自启状态失败：{error}").into());
+                return;
+            }
+        };
+        let want = !currently;
+        let result = std::env::current_exe()
+            .map_err(|error| format!("找不到当前程序路径：{error}"))
+            .and_then(|exe| startup_toggle.set_enabled(want, &exe));
+        match result {
+            Ok(()) => {
+                ui.set_autostart_label(autostart_label(want).into());
+                ui.set_notice_text(
+                    if want {
+                        "已开启登录自启：下次登录 Windows 会自动启动舟粥电台。"
+                    } else {
+                        "已关闭登录自启。"
+                    }
+                    .into(),
+                );
+            }
+            Err(error) => {
+                ui.set_notice_text(format!("登录自启设置失败：{error}").into());
+            }
+        }
+    });
 
     let ui_handle = ui.as_weak();
     let rt_handle = Rc::clone(&runtime);
@@ -266,13 +352,30 @@ fn run_console(runtime: AppRuntime) -> Result<(), Box<dyn std::error::Error>> {
 
     let ui_timer = ui.as_weak();
     let rt_timer = Rc::clone(&runtime);
+    let hotkey_service = hotkey_service;
     let timer = slint::Timer::default();
     timer.start(
         slint::TimerMode::Repeated,
-        std::time::Duration::from_millis(250),
+        std::time::Duration::from_millis(80),
         move || {
             if let Some(ui) = ui_timer.upgrade() {
-                refresh_ui(&ui, &rt_timer.borrow(), zhouzhou_store::now_ms() as i64);
+                let now = zhouzhou_store::now_ms() as i64;
+                let actions = hotkey_service.drain_actions();
+                let handled = !actions.is_empty();
+                let mut last_error = None;
+                let mut rt = rt_timer.borrow_mut();
+                for action in actions {
+                    let outcome = rt.action(&action, json!({}), now);
+                    if !outcome.ok {
+                        last_error = outcome.error;
+                    }
+                }
+                if let Some(error) = last_error {
+                    ui.set_notice_text(chinese_error(&error).into());
+                } else if handled {
+                    ui.set_notice_text("".into());
+                }
+                refresh_ui(&ui, &rt, now);
             }
         },
     );

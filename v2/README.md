@@ -83,3 +83,15 @@ cargo run -p zhouzhou-ui -- --data-dir D:\tmp\zhouzhou-v2\data --legacy-data D:\
 不带 `--data-dir` 时使用 `%LOCALAPPDATA%\舟粥电台\data` 并自动探测旧数据；确认要迁移真实旧数据时才这样运行。
 
 截图：[首次设置向导](docs/round-07-wizard.png) · [迁移完成后的主控制台](docs/round-07-console-after-migration.png)
+
+## 第 8 轮：登录自启 + Rust 原生全局热键（已做）
+
+- `zhouzhou-ui::autostart`：当前用户 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`，值名 `ZhouzhouRadioV2`；命令为带双引号的 exe 路径 + `--autostart`。主窗口新增“登录自启”开关，启动时只读状态，只有用户点击才写/删注册表。
+- `zhouzhou-ui::hotkeys`：独立 Win32 线程 `RegisterHotKey` + 消息循环，把 `WM_HOTKEY` 放入线程安全动作队列，UI 80ms 轮询执行 `AppRuntime.action`。
+- 热键配置沿用 v1 schema：先 `defaultHotkeys` 后 `hotkeys` 覆盖；设置键映射到运行时 `F1..F7` / `toggleHidden`；支持 F1–F24 与 v1 的 `^`(Ctrl) `!`(Alt) `#`(Win) `+`(Shift) 前缀；重复/非法/注册冲突给出中文提示但不影响应用启动。
+- 原生烟测（真实窗口、独立启动项名）：开启后 Run 值正确写入；关闭后删除；发送系统级 F1 后界面从“待唱”变为“唱歌中”并开始计时；关闭窗口进程优雅退出。
+- 真实生产启动项 `ZhouzhouRadioV2` 未被创建；测试用孤立值已清理。
+- v2 目前 **53 个 Rust 测试通过**；`cargo fmt`、`cargo clippy --all-targets -- -D warnings` 通过。
+- 尚未做：热键设置页/运行中重载、托盘与静默最小化自启；当前自启启动会正常显示主窗口。
+
+截图：[F1 原生热键触发后的控制台（登录自启已开启）](docs/round-08-hotkey-autostart.png)
