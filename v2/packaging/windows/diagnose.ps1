@@ -47,7 +47,7 @@ function Get-FileInventory {
 
 if ([string]::IsNullOrWhiteSpace($DataDir)) {
     if (-not [string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) {
-        $DataDir = Join-Path $env:LOCALAPPDATA "ZhouzhouRadio"
+        $DataDir = Join-Path (Join-Path $env:LOCALAPPDATA "舟粥电台") "data"
     }
     else {
         $DataDir = Join-Path (Get-Location) "data"

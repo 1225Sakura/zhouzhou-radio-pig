@@ -101,5 +101,5 @@ Section "Uninstall"
   RMDir "$INSTDIR"
   DeleteRegKey HKCU "${APP_KEY}"
   DeleteRegKey HKCU "Software\ZhouzhouRadio"
-  ; 用户数据保留在 %LOCALAPPDATA%\ZhouzhouRadio（不随卸载删除）
+  ; 用户数据保留在 %LOCALAPPDATA%\舟粥电台\data（不随卸载删除）
 SectionEnd

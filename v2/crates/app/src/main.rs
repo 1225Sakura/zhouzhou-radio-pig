@@ -55,7 +55,7 @@ fn print_help() {
 \n\
 用法: zhouzhou-radio [选项]\n\
 \n\
-  --data-dir <目录>        指定数据目录（默认 %LOCALAPPDATA%\\ZhouzhouRadio）\n\
+  --data-dir <目录>        指定数据目录（默认 %LOCALAPPDATA%\\舟粥电台\\data）\n\
   --assets-dir <目录>      指定静态素材目录\n\
   --port <端口>            本地控制服务端口（默认 8787，仅监听 127.0.0.1）\n\
   --headless               不启动桌面窗口（用于诊断或自动化）\n\
@@ -75,7 +75,7 @@ fn default_data_dir() -> PathBuf {
     }
     if let Ok(local) = std::env::var("LOCALAPPDATA") {
         if !local.trim().is_empty() {
-            return PathBuf::from(local).join("ZhouzhouRadio");
+            return PathBuf::from(local).join("舟粥电台").join("data");
         }
     }
     PathBuf::from("data")

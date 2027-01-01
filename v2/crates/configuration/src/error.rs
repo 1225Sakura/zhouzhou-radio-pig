@@ -4,8 +4,6 @@ use std::path::PathBuf;
 
 use thiserror::Error;
 
-use crate::migration::MigrationMarker;
-
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum DataFileKind {
     Settings,
@@ -14,8 +12,6 @@ pub enum DataFileKind {
     LibraryLog,
     SessionLog,
     DismissedMarker,
-    MigrationMarker,
-    BackupManifest,
 }
 
 impl fmt::Display for DataFileKind {
@@ -27,18 +23,13 @@ impl fmt::Display for DataFileKind {
             Self::LibraryLog => "library log",
             Self::SessionLog => "session log",
             Self::DismissedMarker => "dismissed-session marker",
-            Self::MigrationMarker => "migration marker",
-            Self::BackupManifest => "backup manifest",
         })
     }
 }
 
 #[derive(Debug, Error)]
 pub enum ConfigurationError {
-    #[error("raw data directory not found from {0}")]
-    RawDataNotFound(PathBuf),
-
-    #[error("raw settings file is missing: {0}")]
+    #[error("settings file is missing: {0}")]
     MissingSettings(PathBuf),
 
     #[error("invalid {kind} at {path}{}: {source}", self.line_suffix())]
@@ -66,53 +57,11 @@ pub enum ConfigurationError {
         source: io::Error,
     },
 
-    #[error("migration target is inside the raw data directory: {target}")]
-    TargetInsideSource { target: PathBuf },
-
-    #[error("raw data directory is inside the migration target: {raw}")]
-    SourceInsideTarget { raw: PathBuf },
-
-    #[error("migration target already contains data without a migration marker: {0}")]
-    TargetNotEmpty(PathBuf),
-
-    #[error("migration target is not a directory: {0}")]
-    TargetNotDirectory(PathBuf),
-
-    #[error("migration target contains a migration for a different source or version: {0}")]
-    MigrationMarkerMismatch(PathBuf),
-
-    #[error("raw data changed after the existing migration: {0}")]
-    SourceChangedSinceMigration(PathBuf),
-
-    #[error("raw data changed while the migration was being copied: {0}")]
-    SourceChangedDuringMigration(PathBuf),
-
-    #[error("invalid migration marker at {path}: {message}")]
-    InvalidMigrationMarker { path: PathBuf, message: String },
-
-    #[error("source data has already been migrated")]
-    AlreadyMigrated(Box<MigrationMarker>),
-
-    #[error("invalid migration options: {0}")]
-    InvalidMigrationOptions(String),
-
-    #[error("raw data contains a path reserved by the native application: {0}")]
-    ReservedPath(PathBuf),
-
-    #[error("unsupported filesystem entry in raw data (expected file or directory): {0}")]
-    UnsupportedEntry(PathBuf),
-
     #[error("settings document must be a JSON object")]
     SettingsNotObject,
 
-    #[error("library document must be a JSON object with a 'songs' array of objects")]
+    #[error("library document must be a JSON object with a songs array of objects")]
     InvalidLibraryShape,
-
-    #[error("migration staging directory already exists: {0}")]
-    StagingExists(PathBuf),
-
-    #[error("failed to finalize migration atomically: {message}")]
-    FinalizeMigration { message: String },
 
     #[error("JSON serialization error: {0}")]
     Serialization(#[from] serde_json::Error),

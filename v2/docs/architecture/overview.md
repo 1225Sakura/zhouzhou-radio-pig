@@ -60,15 +60,15 @@ reducer 做差分测试。
 | --- | --- | --- |
 | `domain` | 事件折叠、动作校验与生成、撤销、盲盒、弹幕命令解析、自动开播条件、复盘格式 | 落盘、广播、启动进程 |
 | `application` | 把动作、曲库、配置、备份、弹幕决策和会话恢复编排成运行时用例 | HTTP 解包、Win32、SQLite 细节 |
-| `configuration` | 配置/曲库加载、原版数据检测、源哈希与备份、迁移后校验 | 用户业务状态机 |
-| `event-store` | 会话、事件、设置、曲库、快照的 SQLite 持久化；迁移、WAL、完整性检查、备份 | 业务规则 |
+| `configuration` | 配置/曲库加载与持久化文档 | 用户业务状态机 |
+| `event-store` | 会话、事件、设置、曲库、快照的 SQLite 持久化；schema 版本迁移、WAL、完整性检查、备份 | 业务规则 |
 | `danmaku-interface` | Collector 状态、统一事件模型、订阅/接收契约 | 抖音协议、网络实现 |
 | `dyhub-adapter` | DyHub 已有契约的验签、归一化、探测和兼容传输 | 将 DyHub 源码或协议复制进主程序 |
 | `obs-client` | OBS WebSocket 握手、请求、超时、场景/源状态与裁切贴合 | 捆绑 OBS 或驱动 OBS 推流内部实现 |
 | `overlay-server` | 回环 HTTP/SSE、嵌入静态资源、输入边界和兼容响应 | 启动桌面窗口或直接访问系统托盘 |
 | `platform-windows` | 单实例、全局热键、托盘、DPI、窗口置顶、DPAPI、开机自启等系统原语 | 业务状态与网络协议 |
 | `desktop-ui` | Slint 视图、可观察模型、动作桥接和许可署名入口 | 直接把 SQLite/HTTP 细节写进视图 |
-| `app` | 参数解析、数据迁移、装配、服务监听、热键生命周期、退出清理 | 可被库复用的纯业务逻辑 |
+| `app` | 参数解析、装配、服务监听、热键生命周期、退出清理 | 可被库复用的纯业务逻辑 |
 
 ## 3. 核心数据流
 
@@ -84,7 +84,7 @@ Slint / HTTP / 热键
 
 状态由事件回放获得，事件日志是业务真相源；`settings.json`、`library.json`
 是可读导出/兼容文件，SQLite 中另有对应持久化副本。快照用于恢复加速，不替代
-事件审计链。原版 JSONL 会话在迁移期被解析导入，原始文件进入受校验备份。
+事件审计链。事件日志保存在 SQLite 中，并保留可诊断的快照与导出。
 
 跨重启恢复、重复提交与崩溃恢复以会话内事件序号 `(session_id, seq)` 为幂等键。
 业务动作取 409/等价错误时不得产生半截事件。
@@ -127,14 +127,14 @@ Axum 提供嵌入或数据目录中的 HTML/CSS/JS 资源；OBS 浏览器源加�
 
 ## 4. 持久化
 
-数据根默认是 `%LOCALAPPDATA%\ZhouzhouRadio`：
+数据根默认是 `%LOCALAPPDATA%\舟粥电台\data`：
 
 | 文件/目录 | 含义 |
 | --- | --- |
 | `events.db`，及 WAL/SHM 伴随文件 | 事件、会话、快照、设置/曲库副本 |
 | `settings.json`、`settings.default.json` | 兼容可读配置；敏感字段不应进入诊断包 |
 | `library.json` | 兼容可读曲库 |
-| `sessions/`、`sessions/archive/` | 迁移保留或兼容导入的原始/导出 JSONL |
+| `sessions/`、`sessions/archive/` | 兼容导入/导出的 JSONL，不是主事件库 |
 | `frames/` | 用户上传叠层边框，不进入公开发行包 |
 | `backups/<migration-id>/` | 迁移前受哈希校验的原始备份与清单 |
 | `.migration-v1.json` | 迁移完成标记、源指纹与产物清单 |

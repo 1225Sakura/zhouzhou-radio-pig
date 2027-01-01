@@ -6,12 +6,18 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use serde_json::Value;
 
 use crate::error::{ConfigurationError, DataFileKind};
-use crate::layout::strip_verbatim_prefix;
-use crate::migration::{
-    inspect_migration, migrate_from_raw, migrate_from_raw_with_options, MigrationMarker,
-    MigrationOptions, MigrationReport, MigrationStatus,
-};
 use crate::settings::{empty_library, validate_library, AppConfig, SettingsDocument};
+
+fn strip_verbatim_prefix(path: PathBuf) -> PathBuf {
+    let text = path.to_string_lossy();
+    if let Some(rest) = text.strip_prefix(r"\\?\UNC\") {
+        return PathBuf::from(format!(r"\\{rest}"));
+    }
+    if let Some(rest) = text.strip_prefix(r"\\?\") {
+        return PathBuf::from(rest);
+    }
+    path
+}
 
 static TEMP_COUNTER: AtomicU64 = AtomicU64::new(0);
 
@@ -56,33 +62,6 @@ impl ConfigurationStore {
 
     pub fn library_path(&self) -> PathBuf {
         self.root.join("library.json")
-    }
-
-    pub fn migrate_from_raw(
-        &self,
-        raw_dir: impl AsRef<Path>,
-    ) -> Result<MigrationReport, ConfigurationError> {
-        migrate_from_raw(raw_dir, &self.root)
-    }
-
-    pub fn migrate_from_raw_with_options(
-        &self,
-        raw_dir: impl AsRef<Path>,
-        options: &MigrationOptions,
-    ) -> Result<MigrationReport, ConfigurationError> {
-        migrate_from_raw_with_options(raw_dir, &self.root, options)
-    }
-
-    pub fn migration_status(&self) -> Result<MigrationStatus, ConfigurationError> {
-        inspect_migration(&self.root)
-    }
-
-    pub fn migration_marker(&self) -> Result<Option<MigrationMarker>, ConfigurationError> {
-        match self.migration_status()? {
-            MigrationStatus::NotMigrated => Ok(None),
-            MigrationStatus::Migrated(marker) => Ok(Some(marker)),
-            MigrationStatus::TargetNotEmpty(path) => Err(ConfigurationError::TargetNotEmpty(path)),
-        }
     }
 
     pub fn load_settings(&self) -> Result<SettingsDocument, ConfigurationError> {

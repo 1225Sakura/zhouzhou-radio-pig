@@ -1,6 +1,6 @@
 # 舟粥电台 Windows 原生版详细指南
 
-第一次使用请先读[快速上手](../快速上手.md)。本页还包含开发调试、数据迁移和兼容接口说明。
+第一次使用请先读[快速上手](../快速上手.md)。本页还包含开发调试、备份与兼容接口说明。
 
 ## 1. 启动方式
 
@@ -16,7 +16,7 @@ zhouzhou-radio.exe --headless --no-hotkeys `
 `--data-dir` 建议用于测试或并行预览，避免把实验数据混入默认目录。
 `--assets-dir` 可省略；程序会先找可执行文件旁或工作区中的 `assets`。
 
-默认数据目录为 `%LOCALAPPDATA%\ZhouzhouRadio`。服务只监听
+默认数据目录为 `%LOCALAPPDATA%\舟粥电台\data`。服务只监听
 `127.0.0.1`。如果 8787 已被原版 Node 服务占用，必须显式换一个 `--port`；
 不要让旧服务和新服务争用同一端口。
 
@@ -64,7 +64,7 @@ zhouzhou-radio.exe --headless --no-hotkeys `
 
 - “新建直播场次”会归档当前场次并创建一个空白场次；当前场次仍会保留在列表中。
 - “导出”会把所选场次的完整事件、摘要和 Markdown 复盘写入数据目录下的
-  `exports` 文件夹（默认 `%LOCALAPPDATA%\ZhouzhouRadio\exports`）。
+  `exports` 文件夹（默认 `%LOCALAPPDATA%\舟粥电台\data\exports`）。
 - “复制”会把当前场次归档，并以任意历史场次为来源创建一个新的当前场次；统计会
   按复制链去重，不会因为复制而重复计算。底层 HTTP 兼容接口仍保留 `/restore` 路径。
 - “删除”只允许删除非当前场次，并会同时删除该场次的事件与快照；界面会先弹出
@@ -128,40 +128,7 @@ DyHub 由用户自行安装。主应用已通过其已有房间列表、连接�
 原生抖音采集 SDK 由独立工作线提供；本工程只接统一 `danmaku-interface`
 契约，不自行抓取抖音协议。不要把第三方采集器或其登录数据复制到安装目录。
 
-## 5. 从原版迁移数据
-
-推荐先关闭原版服务，并始终使用独立的新数据目录。旧目录只读，不要求改名或
-清空。
-
-直接调用：
-
-```powershell
-zhouzhou-radio.exe `
-  --migrate-from "E:\Old\zhouzhou-radio-pig" `
-  --data-dir "E:\New\ZhouzhouRadio" `
-  --headless --no-hotkeys --port 8790
-```
-
-脚本会启动临时服务完成首次迁移、等待健康、调用 `/shutdown`，随后比对旧目录
-迁移前后的哈希清单：
-
-```powershell
-.\packaging\windows\migrate-from-old.ps1 `
-  -SourceRoot "E:\Old\zhouzhou-radio-pig" `
-  -TargetDataDir "E:\New\ZhouzhouRadio"
-```
-
-迁移成功后可看到：
-
-- `backups\<migration-id>\raw\` 原始文件副本；
-- `backups\<migration-id>\manifest.json` 大小与 SHA-256 清单；
-- `.migration-v1.json` 完成标记、源指纹和备份位置；
-- 新数据目录中的 `events.db`、配置及曲库。
-
-若目标目录已有数据，迁移器不会覆盖；脚本会报错，需要另选目录或先自行归档。
-无论脚本是否成功，都不应通过删除旧数据来“解决冲突”。
-
-## 6. 备份与恢复
+## 5. 备份与恢复
 
 当前必须区分两种备份：
 
@@ -173,7 +140,7 @@ zhouzhou-radio.exe `
 `events.db-wal` / `events.db-shm`。遇到损坏库或较新 schema 时程序应拒绝继续，
 不要手工改 schema 版本。
 
-## 7. 诊断包
+## 6. 诊断包
 
 ```powershell
 .\packaging\windows\diagnose.ps1 -Port 8790
@@ -191,7 +158,7 @@ zhouzhou-radio.exe `
 `dyhubSecret`。如排障确需日志，可显式加 `-IncludeRawLogs`；日志可能包含房间
 信息或昵称，发出前应人工检查。不要为了“方便”直接上传整个数据目录。
 
-## 8. 安全退出
+## 7. 安全退出
 
 开发期可用：
 
@@ -204,7 +171,7 @@ Invoke-RestMethod -Method Post -ContentType 'application/json' `
 直接结束进程或断电会留下 `.running`，下次启动会记录异常退出线索并依靠已提交
 事件与 SQLite 恢复；不要用强制结束作为日常关闭方式。
 
-## 9. 当前不可用或未验收事项
+## 8. 当前不可用或未验收事项
 
 公开安装器、自动更新、代码签名、开机自启界面、OBS/DyHub
 实机全链路和 168 小时稳定性均不能视为已经交付。原生桌面窗口与业务桥接已在开发构建

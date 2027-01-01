@@ -16,7 +16,7 @@ Zhouzhou Radio is a Windows-native live-stream song-request console built with R
 
 This project is the Windows-native successor and refactoring of [1225Sakura/zhouzhou-radio-pig](https://github.com/1225Sakura/zhouzhou-radio-pig).
 
-> 本仓库仍处于开发和迁移阶段。发行范围、已知问题和验证结果以 docs 与 CI 为准。
+> 本仓库仍处于开发阶段。发行范围、已知问题和验证结果以 docs 与 CI 为准。
 
 ## 产品边界
 
@@ -76,7 +76,7 @@ The service listens on loopback by default. Normal startup creates the Slint con
 
 ## 数据与隐私 | Data and privacy
 
-仓库不提交运行数据库、日志、缓存、生成目录、真实账号、Cookie、签名、私钥或本机绝对路径。默认运行数据存放在系统用户数据目录，可通过 `--data-dir` 隔离。迁移旧版数据前请先备份，并使用只读迁移入口。
+仓库不提交运行数据库、日志、缓存、生成目录、真实账号、Cookie、签名、私钥或本机绝对路径。默认运行数据存放在系统用户数据目录，可通过 `--data-dir` 隔离。旧版数据迁移入口与旧数据导入已移除。
 
 The repository excludes runtime databases, logs, caches, generated directories, real accounts, cookies, signatures, private keys, and absolute local paths. Runtime data uses the system user-data directory by default and can be isolated with `--data-dir`. Back up legacy data before migration and use the read-only migration entry point.
 

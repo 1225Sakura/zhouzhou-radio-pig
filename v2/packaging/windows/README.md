@@ -1,4 +1,4 @@
-# Windows 构建、诊断与迁移脚本
+# Windows 构建与诊断说明
 
 本目录脚本只供开发、构建与排障使用。它们是工程工具，不是主程序运行依赖；
 不得让 `zhouzhou-radio.exe` 启动 PowerShell/AHK/Node 才能工作。
@@ -64,28 +64,6 @@ the working set in MiB. Two SVG samples must differ while minimized. Leave the w
 密钥或房间 ID。`-IncludeRawLogs` 是显式选项，只额外复制三个诊断日志并写入
 醒目警告；日志仍可能包含房间/观众信息，分享前必须人工检查。
 
-## 原版数据迁移
-
-```powershell
-.\packaging\windows\migrate-from-old.ps1 `
-  -SourceRoot "E:\Old\zhouzhou-radio-pig" `
-  -TargetDataDir "E:\New\ZhouzhouRadio"
-```
-
-脚本执行以下闭环：
-
-1. 记录旧目录所有文件的相对路径、大小和 SHA-256；
-2. 用独立数据目录和端口启动 `--headless --no-hotkeys --migrate-from ...`；
-3. 等待 `/health`，调用 `/shutdown` 并确认正常退出；
-4. 校验 `.migration-v1.json`、备份目录与备份清单存在；
-5. 重新哈希旧目录并确认迁移未修改源文件；
-6. 把前后清单与结果保存到 `migration-reports/run-*`。
-
-目标目录与旧目录不能互相包含，目标已有数据时应用会拒绝覆盖，脚本会失败而
-不会清理它。源目录只读策略仍要求用户先自行关闭原版服务，避免迁移期间文件
-持续变动。此脚本验证的是文件哈希和迁移产物存在；真实旧库的业务回放仍需按
-迁移验收用例逐项检查。
-
 ## CI
 
 `.github/workflows/ci.yml` 在 `windows-latest` 上运行格式、Clippy、全 workspace
@@ -99,7 +77,7 @@ the working set in MiB. Two SVG samples must differ while minimized. Leave the w
 - 安装器/卸载、代码签名、版本升级/回滚策略；
 - 完整传递依赖许可清单、SBOM 和 `cargo-deny` 或等效检查；
 - 解决 Dock 图标、站酷字体、装饰与 Slint 署名的阻断项；
-- 原生桌面/OBS/DyHub/迁移实测及性能、长稳报告；
+- 原生桌面/OBS/DyHub 实测及性能、长稳报告；
 - 发行包白名单扫描，确认不含用户数据、密钥或开发标记。
 
 ## 便携发行包 / Portable release
