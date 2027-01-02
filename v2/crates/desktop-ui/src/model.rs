@@ -156,6 +156,28 @@ pub struct FanStatEntry {
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ReviewSnapshot {
+    pub total: u64,
+    pub completed: u64,
+    pub open: u64,
+    pub rejected: u64,
+    pub failed: u64,
+    pub skipped: u64,
+    pub terminal_total: u64,
+    pub completion_rate: Option<u64>,
+    pub removed: u64,
+    pub cleared: u64,
+    pub technical_failed: u64,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct StatisticsErrorSnapshot {
+    pub code: String,
+    pub message: String,
+    pub at: i64,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct StatisticsSnapshot {
     pub generated_at: i64,
     pub week_start_ms: i64,
@@ -169,6 +191,13 @@ pub struct StatisticsSnapshot {
     pub weekly_hottest: Vec<StatEntry>,
     pub songs: Vec<StatEntry>,
     pub fans: Vec<FanStatEntry>,
+    pub review: ReviewSnapshot,
+    pub current_review: ReviewSnapshot,
+    /// True once at least one real statistics read has succeeded.
+    pub has_data: bool,
+    /// Present when the latest statistics read failed; field values then hold
+    /// the last valid snapshot (when `has_data` is true).
+    pub error: Option<StatisticsErrorSnapshot>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -948,6 +977,23 @@ fn stat_text(value: &Value, key: &str, fallback: &str) -> String {
 }
 
 #[cfg(test)]
+fn parse_review_snapshot(value: &Value) -> ReviewSnapshot {
+    ReviewSnapshot {
+        total: stat_count(value, "total"),
+        completed: stat_count(value, "completed"),
+        open: stat_count(value, "open"),
+        rejected: stat_count(value, "rejected"),
+        failed: stat_count(value, "failed"),
+        skipped: stat_count(value, "skipped"),
+        terminal_total: stat_count(value, "terminalTotal"),
+        completion_rate: value.get("completionRate").and_then(Value::as_u64),
+        removed: stat_count(value, "removed"),
+        cleared: stat_count(value, "cleared"),
+        technical_failed: stat_count(value, "technicalFailed"),
+    }
+}
+
+#[cfg(test)]
 pub(crate) fn parse_statistics(value: &Value) -> StatisticsSnapshot {
     let weekly_hottest = value
         .get("weeklyHottest")
@@ -1016,6 +1062,26 @@ pub(crate) fn parse_statistics(value: &Value) -> StatisticsSnapshot {
         weekly_hottest,
         songs,
         fans,
+        review: parse_review_snapshot(value.get("review").unwrap_or(&Value::Null)),
+        current_review: parse_review_snapshot(value.get("currentReview").unwrap_or(&Value::Null)),
+        has_data: !value.is_null(),
+        error: None,
+    }
+}
+
+fn review_entry(review: &zhouzhou_domain::ReviewStatistics) -> ReviewSnapshot {
+    ReviewSnapshot {
+        total: review.total,
+        completed: review.completed,
+        open: review.open,
+        rejected: review.rejected,
+        failed: review.failed,
+        skipped: review.skipped,
+        terminal_total: review.terminal_total,
+        completion_rate: review.completion_rate,
+        removed: review.removed,
+        cleared: review.cleared,
+        technical_failed: review.technical_failed,
     }
 }
 
@@ -1058,6 +1124,10 @@ pub(crate) fn snapshot_statistics(statistics: &Statistics) -> StatisticsSnapshot
                 weekly_sung: entry.weekly_sung,
             })
             .collect(),
+        review: review_entry(&statistics.review),
+        current_review: review_entry(&statistics.current_review),
+        has_data: true,
+        error: None,
     }
 }
 
@@ -2215,6 +2285,11 @@ mod tests {
         assert!(empty.weekly_hottest.is_empty());
         assert!(empty.songs.is_empty());
         assert!(empty.fans.is_empty());
+        assert!(!empty.has_data);
+        assert!(empty.error.is_none());
+        assert_eq!(empty.review, ReviewSnapshot::default());
+        assert_eq!(empty.current_review, ReviewSnapshot::default());
+        assert!(empty.review.completion_rate.is_none());
 
         let statistics = parse_statistics(&json!({
             "generatedAt": 1_800_000_000_000i64,
@@ -2235,7 +2310,17 @@ mod tests {
             ],
             "fans": [
                 {"nick": "小舟", "requests": 5, "sung": 3, "weeklyRequests": 4, "weeklySung": 2}
-            ]
+            ],
+            "review": {
+                "total": 6, "completed": 2, "open": 1, "rejected": 1, "failed": 2,
+                "skipped": 0, "terminalTotal": 5, "completionRate": 40,
+                "removed": 1, "cleared": 0, "technicalFailed": 1
+            },
+            "currentReview": {
+                "total": 1, "completed": 0, "open": 1, "rejected": 0, "failed": 0,
+                "skipped": 0, "terminalTotal": 0, "completionRate": null,
+                "removed": 0, "cleared": 0, "technicalFailed": 0
+            }
         }));
         assert_eq!(statistics.week_label, "2026-12-29 ~ 2027-01-04");
         assert_eq!(statistics.session_count, 3);
@@ -2250,6 +2335,93 @@ mod tests {
         assert_eq!(statistics.songs[0].sung, 4);
         assert_eq!(statistics.fans[0].nick, "小舟");
         assert_eq!(statistics.fans[0].weekly_requests, 4);
+        assert!(statistics.has_data);
+        assert!(statistics.error.is_none());
+        assert_eq!(statistics.review.total, 6);
+        assert_eq!(statistics.review.completed, 2);
+        assert_eq!(statistics.review.open, 1);
+        assert_eq!(statistics.review.rejected, 1);
+        assert_eq!(statistics.review.failed, 2);
+        assert_eq!(statistics.review.skipped, 0);
+        assert_eq!(statistics.review.terminal_total, 5);
+        assert_eq!(statistics.review.completion_rate, Some(40));
+        assert_eq!(statistics.review.removed, 1);
+        assert_eq!(statistics.review.cleared, 0);
+        assert_eq!(statistics.review.technical_failed, 1);
+        assert_eq!(statistics.current_review.total, 1);
+        assert_eq!(statistics.current_review.open, 1);
+        assert_eq!(statistics.current_review.terminal_total, 0);
+        assert_eq!(statistics.current_review.completion_rate, None);
+    }
+
+    #[test]
+    fn statistics_without_review_fields_default_to_zero_and_none_rate() {
+        let statistics = parse_statistics(&json!({"generatedAt": 1, "totalRequests": 2}));
+        assert_eq!(statistics.review, ReviewSnapshot::default());
+        assert_eq!(statistics.current_review, ReviewSnapshot::default());
+        assert_eq!(statistics.review.total, 0);
+        assert_eq!(statistics.review.completion_rate, None);
+        assert!(statistics.has_data);
+    }
+
+    #[test]
+    fn snapshot_statistics_maps_review_and_marks_data_present() {
+        let statistics = Statistics {
+            generated_at: 1_800_000_000_000,
+            week_start_ms: 1_798_848_000_000,
+            week_end_ms: 1_799_452_800_000,
+            week_label: "2026-12-29 ~ 2027-01-04".to_string(),
+            session_count: 2,
+            total_requests: 3,
+            total_sung: 2,
+            weekly_requests: 1,
+            weekly_sung: 1,
+            weekly_hottest: Vec::new(),
+            songs: Vec::new(),
+            fans: Vec::new(),
+            review: zhouzhou_domain::ReviewStatistics {
+                total: 4,
+                completed: 2,
+                open: 1,
+                rejected: 1,
+                failed: 0,
+                skipped: 0,
+                terminal_total: 3,
+                completion_rate: Some(66),
+                removed: 0,
+                cleared: 0,
+                technical_failed: 0,
+            },
+            current_review: zhouzhou_domain::ReviewStatistics {
+                total: 2,
+                completed: 0,
+                open: 1,
+                rejected: 1,
+                failed: 0,
+                skipped: 0,
+                terminal_total: 1,
+                completion_rate: Some(0),
+                removed: 0,
+                cleared: 0,
+                technical_failed: 0,
+            },
+        };
+        let snapshot = snapshot_statistics(&statistics);
+        assert!(snapshot.has_data);
+        assert!(snapshot.error.is_none());
+        assert_eq!(snapshot.generated_at, 1_800_000_000_000);
+        assert_eq!(snapshot.review.total, 4);
+        assert_eq!(snapshot.review.completed, 2);
+        assert_eq!(snapshot.review.open, 1);
+        assert_eq!(snapshot.review.rejected, 1);
+        assert_eq!(snapshot.review.failed, 0);
+        assert_eq!(snapshot.review.terminal_total, 3);
+        assert_eq!(snapshot.review.completion_rate, Some(66));
+        assert_eq!(snapshot.current_review.total, 2);
+        assert_eq!(snapshot.current_review.completed, 0);
+        assert_eq!(snapshot.current_review.rejected, 1);
+        assert_eq!(snapshot.current_review.open, 1);
+        assert_eq!(snapshot.current_review.completion_rate, Some(0));
     }
 
     #[test]

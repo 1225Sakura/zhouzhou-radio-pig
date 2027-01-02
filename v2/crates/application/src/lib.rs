@@ -3418,7 +3418,7 @@ impl CoreRuntime {
 mod tests {
     use super::*;
     use std::sync::atomic::{AtomicUsize, Ordering};
-    use zhouzhou_domain::{Badge, ItemKind, Status};
+    use zhouzhou_domain::{Badge, ItemKind, ReviewStatistics, Status};
 
     #[test]
     fn partial_layout_preserves_nested_fields_and_broadcasts_after_a_legacy_action() {
@@ -4876,6 +4876,306 @@ mod tests {
         runtime.set_persistence(Box::new(replacement));
         runtime.statistics(20_000).unwrap();
         assert_eq!(replacement_calls.load(Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn statistics_review_aggregates_history_and_invalidates_on_new_requests() {
+        let history_calls = std::sync::Arc::new(AtomicUsize::new(0));
+        let persistence = CountingPersistence {
+            history_calls: history_calls.clone(),
+            history: vec![SessionSlice {
+                session_id: "old".into(),
+                events: vec![
+                    StoredEvent {
+                        seq: 1,
+                        t: 100,
+                        kind: "session_new".into(),
+                        p: json!({"sessionId":"old"}),
+                    },
+                    StoredEvent {
+                        seq: 2,
+                        t: 110,
+                        kind: "request_auto".into(),
+                        p: json!({"requestId":"h1","nick":"小舟","kind":"song","value":"晴天"}),
+                    },
+                    StoredEvent {
+                        seq: 3,
+                        t: 120,
+                        kind: "song_start".into(),
+                        p: json!({"itemId":"q_2"}),
+                    },
+                    StoredEvent {
+                        seq: 4,
+                        t: 130,
+                        kind: "song_finish".into(),
+                        p: json!({"itemId":"q_2"}),
+                    },
+                    StoredEvent {
+                        seq: 5,
+                        t: 140,
+                        kind: "request_in".into(),
+                        p: json!({"requestId":"h2","nick":"小美","kind":"song","value":"稻香"}),
+                    },
+                    StoredEvent {
+                        seq: 6,
+                        t: 150,
+                        kind: "request_reject".into(),
+                        p: json!({"requestId":"h2"}),
+                    },
+                    StoredEvent {
+                        seq: 7,
+                        t: 160,
+                        kind: "request_in".into(),
+                        p: json!({"requestId":"h3","nick":"阿星","kind":"song","value":"夜曲"}),
+                    },
+                ],
+            }],
+            ..Default::default()
+        };
+        let mut runtime = CoreRuntime::from_parts(
+            json!({"acceptRequests": true, "reviewEnabled": true, "autoApproveLevel": 99}),
+            json!({}),
+            SongLibrary::default(),
+            vec![StoredEvent {
+                seq: 1,
+                t: 1_000,
+                kind: "session_new".into(),
+                p: json!({"sessionId":"s1","startedAt":1_000}),
+            }],
+            "s1".into(),
+            None,
+            Box::new(SequenceRandom::new(vec![0, 0, 0, 0])),
+            Some(Box::new(persistence)),
+        );
+
+        let first = runtime.statistics(10_000).unwrap();
+        assert_eq!(history_calls.load(Ordering::SeqCst), 1);
+        assert_eq!(first.review.total, 3);
+        assert_eq!(first.review.completed, 1);
+        assert_eq!(first.review.rejected, 1);
+        assert_eq!(first.review.open, 1);
+        assert_eq!(first.review.failed, 0);
+        assert_eq!(first.review.completion_rate, Some(50));
+        assert_eq!(first.current_review, ReviewStatistics::default());
+
+        let cached = runtime.statistics(11_000).unwrap();
+        assert_eq!(history_calls.load(Ordering::SeqCst), 1);
+        assert_eq!(cached.generated_at, 11_000);
+        assert_eq!(cached.review, first.review);
+        assert_eq!(cached.current_review, first.current_review);
+
+        let input = DanmakuInput {
+            nick: Some("新观众".into()),
+            text: "排队 青花瓷".into(),
+            source: "dyhub".into(),
+            ..Default::default()
+        };
+        let result = runtime.ingest_danmaku("dyhub", &input, 12_000).unwrap();
+        assert_eq!(result["decision"], "pending");
+        let after = runtime.statistics(13_000).unwrap();
+        assert_eq!(history_calls.load(Ordering::SeqCst), 2);
+        assert_eq!(after.review.total, 4);
+        assert_eq!(after.review.open, 2);
+        assert_eq!(after.review.completed, 1);
+        assert_eq!(after.review.rejected, 1);
+        assert_eq!(after.review.failed, 0);
+        assert_eq!(after.review.terminal_total, 2);
+        assert_eq!(after.review.completion_rate, Some(50));
+        assert_eq!(after.current_review.total, 1);
+        assert_eq!(after.current_review.open, 1);
+        assert_eq!(after.current_review.completion_rate, None);
+    }
+
+    #[test]
+    fn current_review_matches_workflow_derived_review_counts() {
+        let events = vec![
+            StoredEvent {
+                seq: 1,
+                t: 1_000,
+                kind: "session_new".into(),
+                p: json!({"sessionId":"s1"}),
+            },
+            StoredEvent {
+                seq: 2,
+                t: 1_100,
+                kind: "request_in".into(),
+                p: json!({"requestId":"r1","nick":"A","kind":"song","value":"晴天"}),
+            },
+            StoredEvent {
+                seq: 3,
+                t: 1_200,
+                kind: "request_approve".into(),
+                p: json!({"requestId":"r1"}),
+            },
+            StoredEvent {
+                seq: 4,
+                t: 1_300,
+                kind: "song_start".into(),
+                p: json!({"itemId":"q_3"}),
+            },
+            StoredEvent {
+                seq: 5,
+                t: 1_400,
+                kind: "song_finish".into(),
+                p: json!({"itemId":"q_3"}),
+            },
+            StoredEvent {
+                seq: 6,
+                t: 1_500,
+                kind: "request_in".into(),
+                p: json!({"requestId":"r2","nick":"B","kind":"song","value":"稻香"}),
+            },
+            StoredEvent {
+                seq: 7,
+                t: 1_600,
+                kind: "request_reject".into(),
+                p: json!({"requestId":"r2"}),
+            },
+            StoredEvent {
+                seq: 8,
+                t: 1_700,
+                kind: "request_in".into(),
+                p: json!({"requestId":"r3","nick":"C","kind":"song","value":"夜曲"}),
+            },
+            StoredEvent {
+                seq: 9,
+                t: 1_800,
+                kind: "request_approve".into(),
+                p: json!({"requestId":"r3"}),
+            },
+            StoredEvent {
+                seq: 10,
+                t: 1_900,
+                kind: "queue_remove".into(),
+                p: json!({"itemId":"q_9"}),
+            },
+            StoredEvent {
+                seq: 11,
+                t: 2_000,
+                kind: "request_auto".into(),
+                p: json!({"requestId":"r4","nick":"D","kind":"song","value":"七里香"}),
+            },
+            StoredEvent {
+                seq: 12,
+                t: 2_100,
+                kind: "song_start".into(),
+                p: json!({"itemId":"q_11"}),
+            },
+            StoredEvent {
+                seq: 13,
+                t: 2_200,
+                kind: "song_skip".into(),
+                p: json!({"itemId":"q_11"}),
+            },
+            StoredEvent {
+                seq: 14,
+                t: 2_300,
+                kind: "request_in".into(),
+                p: json!({"requestId":"r5","nick":"E","kind":"song","value":"青花瓷"}),
+            },
+            StoredEvent {
+                seq: 15,
+                t: 2_400,
+                kind: "queue_add".into(),
+                p: json!({"kind":"song","value":"手动歌"}),
+            },
+            StoredEvent {
+                seq: 16,
+                t: 2_500,
+                kind: "song_start".into(),
+                p: json!({"itemId":"q_15"}),
+            },
+            StoredEvent {
+                seq: 17,
+                t: 2_600,
+                kind: "song_finish".into(),
+                p: json!({"itemId":"q_15"}),
+            },
+            StoredEvent {
+                seq: 18,
+                t: 2_700,
+                kind: "request_auto".into(),
+                p: json!({"requestId":"r6","nick":"F","kind":"song","value":"简单爱"}),
+            },
+            StoredEvent {
+                seq: 19,
+                t: 2_800,
+                kind: "queue_failed".into(),
+                p: json!({"itemId":"q_18","reason":"网络错误"}),
+            },
+            StoredEvent {
+                seq: 20,
+                t: 2_900,
+                kind: "request_in".into(),
+                p: json!({"requestId":"r7","nick":"G","kind":"song","value":"搁浅"}),
+            },
+            StoredEvent {
+                seq: 21,
+                t: 3_000,
+                kind: "request_approve".into(),
+                p: json!({"requestId":"r7"}),
+            },
+            StoredEvent {
+                seq: 22,
+                t: 3_100,
+                kind: "queue_clear".into(),
+                p: json!({"itemIds":["q_21"]}),
+            },
+        ];
+        let runtime = CoreRuntime::from_parts(
+            json!({}),
+            json!({}),
+            SongLibrary::default(),
+            events,
+            "s1".into(),
+            None,
+            Box::new(SequenceRandom::new(vec![])),
+            None,
+        );
+        let now = 20_000;
+        let workflow = runtime.workflow_status(now);
+        let mut completed = 0_u64;
+        let mut rejected = 0_u64;
+        let mut failed = 0_u64;
+        let mut skipped = 0_u64;
+        let mut open = 0_u64;
+        for item in &workflow.items {
+            // Same manual exclusion as the console's review derivation.
+            if item.source == "manual" || (item.source.is_empty() && item.request_id.is_none()) {
+                continue;
+            }
+            match item.status.as_str() {
+                "completed" => completed += 1,
+                "failed" if item.reason.as_deref().unwrap_or("").contains("拒绝") => {
+                    rejected += 1
+                }
+                "failed" => failed += 1,
+                "skipped" => skipped += 1,
+                _ => open += 1,
+            }
+        }
+        let terminal = completed + rejected + failed + skipped;
+        let review = runtime.statistics(now).unwrap().current_review;
+        assert_eq!(review.completed, completed);
+        assert_eq!(review.rejected, rejected);
+        assert_eq!(review.failed, failed);
+        assert_eq!(review.skipped, skipped);
+        assert_eq!(review.open, open);
+        assert_eq!(review.terminal_total, terminal);
+        assert_eq!(review.total, terminal + open);
+        assert_eq!(
+            review.completion_rate,
+            completed.saturating_mul(100).checked_div(terminal)
+        );
+        // The fixture must actually exercise every bucket except manual rows.
+        assert_eq!(
+            (completed, rejected, failed, skipped, open),
+            (1, 1, 3, 1, 1)
+        );
+        assert_eq!(review.removed, 1);
+        assert_eq!(review.cleared, 1);
+        assert_eq!(review.technical_failed, 1);
+        assert_eq!(review.completion_rate, Some(16));
     }
 
     #[test]

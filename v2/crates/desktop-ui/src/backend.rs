@@ -25,7 +25,7 @@ use crate::lyrics::{
 };
 use crate::model::{
     build_library_items, build_snapshot_from_view, snapshot_sessions, snapshot_statistics,
-    ConsoleSnapshot, LibraryItemData, SnapshotView,
+    ConsoleSnapshot, LibraryItemData, SnapshotView, StatisticsErrorSnapshot, StatisticsSnapshot,
 };
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -208,6 +208,9 @@ pub struct ConsoleBackend {
     url_opener: Arc<dyn ExternalUrlOpener>,
     host_warning: Option<tokio::sync::watch::Receiver<String>>,
     library_cache: Arc<RwLock<Option<CachedLibrary>>>,
+    /// The last successfully read statistics snapshot. On a failed read the
+    /// backend clones this value, attaches an error, and leaves the cache clean.
+    last_good_statistics: Arc<Mutex<Option<StatisticsSnapshot>>>,
 }
 
 impl ConsoleBackend {
@@ -237,6 +240,7 @@ impl ConsoleBackend {
             lyrics_short_timeout: LYRICS_SHORT_TIMEOUT,
             lyrics_query_timeout: LYRICS_QUERY_TIMEOUT,
             library_cache: Arc::new(RwLock::new(None)),
+            last_good_statistics: Arc::new(Mutex::new(None)),
         }
     }
 
@@ -772,7 +776,7 @@ impl ConsoleBackend {
                 } else {
                     Some(Arc::new(runtime.library().clone()))
                 };
-                let statistics = runtime.statistics(now_ms).ok();
+                let statistics_result = runtime.statistics(now_ms);
                 let sessions = runtime
                     .managed_sessions(now_ms)
                     .unwrap_or_else(|_| vec![runtime.current_session(now_ms)]);
@@ -781,7 +785,7 @@ impl ConsoleBackend {
                     library,
                     runtime.danmaku_stats(),
                     runtime.last_danmaku_at().clone(),
-                    statistics,
+                    statistics_result,
                     sessions,
                     library_revision,
                     undo_preview(runtime),
@@ -840,9 +844,37 @@ impl ConsoleBackend {
             cached_library.library.as_ref(),
             Arc::clone(&cached_library.items),
         );
-        if let Some(statistics) = statistics {
-            snapshot.statistics = snapshot_statistics(&statistics);
-        }
+        snapshot.statistics = match statistics {
+            Ok(statistics) => {
+                let next = snapshot_statistics(&statistics);
+                if let Ok(mut slot) = self.last_good_statistics.lock() {
+                    *slot = Some(next.clone());
+                }
+                next
+            }
+            Err(message) => {
+                let error = StatisticsErrorSnapshot {
+                    code: "statistics-read-failed".to_string(),
+                    message,
+                    at: now_ms,
+                };
+                match self
+                    .last_good_statistics
+                    .lock()
+                    .ok()
+                    .and_then(|slot| slot.clone())
+                {
+                    Some(mut previous) => {
+                        previous.error = Some(error);
+                        previous
+                    }
+                    None => StatisticsSnapshot {
+                        error: Some(error),
+                        ..StatisticsSnapshot::default()
+                    },
+                }
+            }
+        };
         snapshot.sessions = snapshot_sessions(&sessions);
         if let Some((token, label)) = undo {
             snapshot.undo_token = token;
@@ -1695,8 +1727,10 @@ pub fn parse_tags(raw: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use zhouzhou_application::SystemRandom;
-    use zhouzhou_domain::{DanmakuInput, StoredEvent};
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    use zhouzhou_application::{LastSession, RuntimePersistence, SystemRandom};
+    use zhouzhou_domain::{DanmakuInput, SessionSlice, StoredEvent};
 
     fn test_backend() -> (tokio::runtime::Runtime, ConsoleBackend) {
         let runtime = tokio::runtime::Builder::new_multi_thread()
@@ -1771,6 +1805,249 @@ mod tests {
         assert!(snapshot.statistics.week_start_ms > 0);
         assert!(snapshot.statistics.week_end_ms > snapshot.statistics.week_start_ms);
         assert!(snapshot.statistics.week_label.contains('–'));
+        assert!(snapshot.statistics.has_data);
+        assert!(snapshot.statistics.error.is_none());
+        assert_eq!(
+            snapshot.statistics.review,
+            crate::model::ReviewSnapshot::default()
+        );
+        assert_eq!(snapshot.statistics.current_review.completion_rate, None);
+    }
+
+    struct ToggleHistoryPersistence {
+        failing: Arc<AtomicBool>,
+        history: Vec<SessionSlice>,
+    }
+
+    impl RuntimePersistence for ToggleHistoryPersistence {
+        fn append_events(
+            &mut self,
+            _session_id: &str,
+            _events: &[StoredEvent],
+        ) -> Result<(), String> {
+            Ok(())
+        }
+
+        fn replace_session(
+            &mut self,
+            _session_id: &str,
+            _events: &[StoredEvent],
+        ) -> Result<(), String> {
+            Ok(())
+        }
+
+        fn set_last(&mut self, _last: Option<&LastSession>) -> Result<(), String> {
+            Ok(())
+        }
+
+        fn dismiss_last(&mut self, _session_id: &str) -> Result<(), String> {
+            Ok(())
+        }
+
+        fn save_settings(&mut self, _settings: &Value) -> Result<(), String> {
+            Ok(())
+        }
+
+        fn save_library(&mut self, _library: &SongLibrary) -> Result<(), String> {
+            Ok(())
+        }
+
+        fn history_sessions(&self) -> Result<Vec<SessionSlice>, String> {
+            if self.failing.load(Ordering::SeqCst) {
+                Err("history unavailable".to_string())
+            } else {
+                Ok(self.history.clone())
+            }
+        }
+    }
+
+    fn review_history() -> Vec<SessionSlice> {
+        vec![SessionSlice {
+            session_id: "history-1".to_string(),
+            events: vec![
+                StoredEvent {
+                    seq: 1,
+                    t: 100,
+                    kind: "session_new".into(),
+                    p: json!({"sessionId":"history-1"}),
+                },
+                StoredEvent {
+                    seq: 2,
+                    t: 110,
+                    kind: "request_auto".into(),
+                    p: json!({"requestId":"h1","nick":"小舟","kind":"song","value":"晴天"}),
+                },
+                StoredEvent {
+                    seq: 3,
+                    t: 120,
+                    kind: "song_start".into(),
+                    p: json!({"itemId":"q_2"}),
+                },
+                StoredEvent {
+                    seq: 4,
+                    t: 130,
+                    kind: "song_finish".into(),
+                    p: json!({"itemId":"q_2"}),
+                },
+                StoredEvent {
+                    seq: 5,
+                    t: 140,
+                    kind: "request_in".into(),
+                    p: json!({"requestId":"h2","nick":"小美","kind":"song","value":"稻香"}),
+                },
+                StoredEvent {
+                    seq: 6,
+                    t: 150,
+                    kind: "request_reject".into(),
+                    p: json!({"requestId":"h2"}),
+                },
+                StoredEvent {
+                    seq: 7,
+                    t: 160,
+                    kind: "request_in".into(),
+                    p: json!({"requestId":"h3","nick":"阿星","kind":"song","value":"夜曲"}),
+                },
+            ],
+        }]
+    }
+
+    fn backend_with_history(
+        runtime: &tokio::runtime::Runtime,
+        failing: Arc<AtomicBool>,
+        history: Vec<SessionSlice>,
+    ) -> ConsoleBackend {
+        let now = 1_800_000_000_000i64;
+        let persistence = ToggleHistoryPersistence { failing, history };
+        let core = CoreRuntime::from_parts(
+            json!({}),
+            json!({}),
+            SongLibrary::default(),
+            vec![StoredEvent {
+                seq: 1,
+                t: now,
+                kind: "session_new".into(),
+                p: json!({"sessionId":"s1","startedAt":now}),
+            }],
+            "s1".into(),
+            None,
+            Box::new(SystemRandom),
+            Some(Box::new(persistence)),
+        );
+        ConsoleBackend::new(Arc::new(AsyncMutex::new(core)), runtime.handle().clone())
+    }
+
+    fn test_runtime() -> tokio::runtime::Runtime {
+        tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(2)
+            .enable_all()
+            .build()
+            .unwrap()
+    }
+
+    #[test]
+    fn snapshot_keeps_last_good_statistics_on_history_failure() {
+        let runtime = test_runtime();
+        let failing = Arc::new(AtomicBool::new(false));
+        let now = 1_800_000_000_000i64;
+        let backend = backend_with_history(&runtime, failing.clone(), review_history());
+
+        let first = backend.snapshot_at(now).unwrap();
+        assert!(first.statistics.has_data);
+        assert!(first.statistics.error.is_none());
+        assert_eq!(first.statistics.generated_at, now);
+        assert_eq!(first.statistics.session_count, 1);
+        assert_eq!(first.statistics.total_requests, 3);
+        assert_eq!(first.statistics.total_sung, 1);
+        assert_eq!(first.statistics.review.total, 3);
+        assert_eq!(first.statistics.review.completed, 1);
+        assert_eq!(first.statistics.review.rejected, 1);
+        assert_eq!(first.statistics.review.open, 1);
+        assert_eq!(first.statistics.review.terminal_total, 2);
+        assert_eq!(first.statistics.review.completion_rate, Some(50));
+        assert_eq!(first.statistics.current_review.total, 0);
+        assert_eq!(first.statistics.current_review.completion_rate, None);
+
+        // A cache hit still refreshes the last-good read time.
+        let cached = backend.snapshot_at(now + 1_000).unwrap();
+        assert!(cached.statistics.error.is_none());
+        assert_eq!(cached.statistics.generated_at, now + 1_000);
+        assert_eq!(cached.statistics.review, first.statistics.review);
+
+        failing.store(true, Ordering::SeqCst);
+        let next_week = now + 8 * 24 * 60 * 60 * 1_000;
+        let stale = backend.snapshot_at(next_week).unwrap();
+        assert!(stale.statistics.has_data);
+        let error = stale.statistics.error.as_ref().expect("statistics error");
+        assert_eq!(error.code, "statistics-read-failed");
+        assert_eq!(error.message, "history unavailable");
+        assert_eq!(error.at, next_week);
+        let mut expected = cached.statistics.clone();
+        expected.error = stale.statistics.error.clone();
+        assert_eq!(stale.statistics, expected);
+        assert_eq!(stale.statistics.generated_at, now + 1_000);
+        assert_eq!(stale.statistics.review.total, 3);
+        assert_eq!(
+            stale.statistics.week_start_ms,
+            cached.statistics.week_start_ms
+        );
+        // Other snapshot regions keep refreshing while statistics stays stale.
+        assert_eq!(stale.workflow.generated_at, next_week);
+
+        // Failing again refreshes the error time but keeps the clean cached value.
+        let later = next_week + 1_000;
+        let stale_again = backend.snapshot_at(later).unwrap();
+        assert_eq!(stale_again.statistics.error.as_ref().unwrap().at, later);
+        let mut expected_again = cached.statistics.clone();
+        expected_again.error = stale_again.statistics.error.clone();
+        assert_eq!(stale_again.statistics, expected_again);
+
+        // Once reads recover, the error clears and the new week window is used.
+        failing.store(false, Ordering::SeqCst);
+        let recovered = backend.snapshot_at(later + 1_000).unwrap();
+        assert!(recovered.statistics.has_data);
+        assert!(recovered.statistics.error.is_none());
+        assert_eq!(recovered.statistics.generated_at, later + 1_000);
+        assert_eq!(recovered.statistics.total_requests, 3);
+        assert_eq!(recovered.statistics.review, cached.statistics.review);
+        assert_ne!(
+            recovered.statistics.week_start_ms,
+            cached.statistics.week_start_ms
+        );
+        drop(runtime);
+    }
+
+    #[test]
+    fn snapshot_without_last_good_marks_statistics_unavailable() {
+        let runtime = test_runtime();
+        let failing = Arc::new(AtomicBool::new(true));
+        let now = 1_800_000_000_000i64;
+        let backend = backend_with_history(&runtime, failing, Vec::new());
+        let snapshot = backend.snapshot_at(now).unwrap();
+        assert!(!snapshot.statistics.has_data);
+        let error = snapshot
+            .statistics
+            .error
+            .as_ref()
+            .expect("statistics error");
+        assert_eq!(error.code, "statistics-read-failed");
+        assert_eq!(error.message, "history unavailable");
+        assert_eq!(error.at, now);
+        assert_eq!(snapshot.statistics.generated_at, 0);
+        assert_eq!(snapshot.statistics.week_label, "");
+        assert_eq!(snapshot.statistics.week_start_ms, 0);
+        assert!(snapshot.statistics.songs.is_empty());
+        assert_eq!(
+            snapshot.statistics.review,
+            crate::model::ReviewSnapshot::default()
+        );
+        assert_eq!(
+            snapshot.statistics.current_review,
+            crate::model::ReviewSnapshot::default()
+        );
+        // Other snapshot regions still refresh.
+        assert_eq!(snapshot.workflow.generated_at, now);
+        assert_eq!(snapshot.session_id, "s1");
+        drop(runtime);
     }
 
     #[test]
