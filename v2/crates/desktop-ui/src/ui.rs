@@ -564,7 +564,7 @@
             root.keys-dirty = true;
             
         }
-        private property <int> settings-section: 0;
+        in-out property <int> settings-section: 0;
         private property <int> stats-song-range: 0;
         private property <[StatRow]> stats-ranked-songs: root.stats-song-range == 0
             ? root.stats-weekly-hottest-model : root.stats-songs-model;
@@ -2227,7 +2227,12 @@
                         min-height: 0px;
                         spacing: 12px;
 
-                        if root.tab != 11 : VerticalLayout {
+                        if root.tab != 11 : ScrollView {
+                            vertical-stretch: 1;
+                            min-height: 0px;
+                            horizontal-scrollbar-policy: always-off;
+                            content-width: self.visible-width;
+                            VerticalLayout {
                             spacing: 12px;
                             Rectangle {
                                 height: 38px;
@@ -2403,8 +2408,7 @@
                                 }
                             }
                             HorizontalLayout {
-                                vertical-stretch: 1;
-                                min-height: 0px;
+                                height: max(284px, root.height - 430px);
                                 spacing: 14px;
                                 Rectangle {
                                     horizontal-stretch: 1;
@@ -2575,6 +2579,7 @@
                                     }
                                 }
                             }
+                        }
                         }
 
                         if root.tab == 11 : VerticalLayout {

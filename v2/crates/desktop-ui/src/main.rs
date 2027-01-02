@@ -461,6 +461,10 @@ mod tests {
         ui.set_rename_queue_title("晴天".into());
         capture("dialog-rename")?;
         ui.set_rename_queue_id("".into());
+        ui.set_tab(4);
+        ui.set_settings_section(1);
+        capture("settings-lyrics")?;
+        ui.set_settings_section(0);
         ui.set_tab(3);
         ui.set_library_dialog("import".into());
         ui.set_bulk_import_text("青花瓷|古风,抒情\n晴天|流行".into());
