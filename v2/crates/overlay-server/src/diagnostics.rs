@@ -220,6 +220,8 @@ fn normalize_obs(raw: &Value, input: &DiagnosticsInput) -> Value {
         "configured": configured,
         "reachable": reachable,
         "processRunning": bool_field(object, "processRunning").unwrap_or(false),
+        "port": object.and_then(|object| object.get("port")).and_then(Value::as_u64).filter(|port| (1..=65535).contains(port)),
+        "passwordConfigured": bool_field(object, "passwordConfigured").unwrap_or(false),
         "protocol": "obs-websocket-v5",
         "scene": scene,
         "overlay": bool_field(object, "overlay").unwrap_or(false),

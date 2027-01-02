@@ -55,6 +55,8 @@ pub struct ObsClient {
     rpc: Arc<dyn ObsRpc>,
     timeout: std::time::Duration,
     overlay_url: String,
+    port: u16,
+    password_configured: bool,
     last_applied: Arc<Mutex<Option<String>>>,
 }
 
@@ -62,11 +64,15 @@ impl ObsClient {
     pub fn new(config: ObsClientConfig) -> Self {
         let timeout = config.request_timeout;
         let overlay_url = config.overlay_url.clone();
+        let port = config.port;
+        let password_configured = config.password.is_some();
         let rpc = WebSocketObsRpc::new(config);
         Self {
             rpc: Arc::new(rpc),
             timeout,
             overlay_url,
+            port,
+            password_configured,
             last_applied: Arc::new(Mutex::new(None)),
         }
     }
@@ -80,8 +86,16 @@ impl ObsClient {
             rpc,
             timeout,
             overlay_url: overlay_url.into(),
+            port: crate::config::DEFAULT_OBS_PORT,
+            password_configured: false,
             last_applied: Arc::new(Mutex::new(None)),
         }
+    }
+
+    /// Non-sensitive connection metadata for host status cards. The password
+    /// itself never leaves this client.
+    pub fn connection_metadata(&self) -> (u16, bool) {
+        (self.port, self.password_configured)
     }
 
     pub fn discover(overlay_url: Option<&str>) -> Result<Option<Self>, ObsError> {

@@ -939,7 +939,7 @@ impl ServerContext {
         let danmaku_status = self.host.danmaku_status();
         let dyhub_status = self.host.dyhub_status();
         let obs_status = self.host.obs_status();
-        let diagnostics = diagnostics::build(diagnostics::DiagnosticsInput {
+        diagnostics::build(diagnostics::DiagnosticsInput {
             now,
             room_configured,
             dyhub_secret_configured,
@@ -958,8 +958,7 @@ impl ServerContext {
             dyhub_status,
             obs_status,
             sensitive_values,
-        });
-        diagnostics
+        })
     }
 
     /// Re-applies the latest OBS overlay bounds. Unlike the legacy HTTP route,

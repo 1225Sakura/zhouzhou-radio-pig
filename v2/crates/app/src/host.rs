@@ -996,8 +996,14 @@ impl HostActions for NativeHost {
         let status = self.block_on(obs.status());
         let mut value = status.to_legacy_json();
         if let Some(object) = value.as_object_mut() {
+            let (port, password_configured) = obs.connection_metadata();
             object.insert("configured".to_string(), Value::Bool(true));
             object.insert("processRunning".to_string(), Value::Bool(process_running));
+            object.insert("port".to_string(), Value::from(u64::from(port)));
+            object.insert(
+                "passwordConfigured".to_string(),
+                Value::Bool(password_configured),
+            );
         }
         value
     }
