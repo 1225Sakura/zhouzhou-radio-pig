@@ -76,7 +76,7 @@
     import { DesignTokens } from "design-tokens.slint";
     import { SongNames, SongTitle, TitleCount } from "widgets.slint";
     export { SongNames }
-    import { ActionButton, NavButton, SideNavButton, MetricCard, TextField, ToggleField, SectionTitle, Label, Hint, Card, SaveRow, Field } from "widgets.slint";
+    import { ActionButton, NavButton, SideNavButton, PillTab, MetricCard, TextField, ToggleField, SectionTitle, Label, Hint, Card, SaveRow, Field } from "widgets.slint";
     import { OverlayEditor, DockPreview, LyricsSettingsCard } from "editor.slint";
     export { OverlayDraft, SceneRect, Sticker } from "draft.slint";
 
@@ -716,7 +716,7 @@
                                     ActionButton { label: "忽略"; quiet: true; compact: true; clicked => { root.dismiss-restore-requested(); } }
                                 }
                                 player := Rectangle {
-                                    property <bool> compact: self.width < 610px;
+                                    property <bool> compact: root.narrow;
                                     property <bool> needs-draw: root.current-blindbox && !root.current-drawn && !root.is-singing && !root.is-ended;
                                     property <bool> can-sing: root.has-current && !root.is-ended;
                                     property <string> action-label: root.is-ended ? root.start-button-label
@@ -726,103 +726,124 @@
                                         : root.is-live ? "添加歌曲" : root.start-button-label;
                                     property <string> action-key: root.is-ended ? "" : root.is-break ? root.active-key-f2
                                         : self.needs-draw ? root.active-key-f3 : self.can-sing ? root.active-key-f1 : "";
-                                    height: root.short-rail ? 146px : 166px;
-                                    border-radius: 14px;
-                                    background: DesignTokens.surface;
-                                    border-color: DesignTokens.line;
-                                    border-width: 1px;
+                                    property <string> hint-text: root.is-ended ? "本场记录已保存，可查看场次详情。"
+                                        : !root.is-live ? "待开播：开始直播后可继续点歌与演唱。"
+                                        : !root.has-current ? "队列还是空的：添加歌曲或等待观众点歌。"
+                                        : self.needs-draw ? "盲盒待揭晓：按 " + root.active-key-f3 + " 揭晓后开唱。"
+                                        : root.is-break ? "休息中：继续后恢复演唱。"
+                                        : root.is-singing ? "演唱中：按 " + root.active-key-f1 + " 完成本首；下一首不会自动开唱。"
+                                        : "当前歌曲待开唱：按 " + root.active-key-f1 + " 开始演唱。";
+                                    height: root.short-rail ? 198px : 222px;
+                                    border-radius: 26px;
+                                    border-width: 2px;
+                                    border-color: DesignTokens.cocoa;
+                                    background: DesignTokens.paper;
+                                    drop-shadow-offset-y: 5px;
+                                    drop-shadow-blur: 0px;
+                                    drop-shadow-color: DesignTokens.cocoa;
                                     VerticalLayout {
-                                        x: 0px;
-                                        y: 0px;
-                                        width: player.width;
-                                        height: player.height;
-                                        padding: player.compact || root.short-rail ? 14px : 20px;
-                                        spacing: 8px;
+                                        padding-left: 20px;
+                                        padding-right: 20px;
+                                        padding-top: 13px;
+                                        padding-bottom: 11px;
+                                        spacing: 6px;
                                         HorizontalLayout {
-                                            spacing: 10px;
+                                            height: 28px;
+                                            spacing: 8px;
                                             Rectangle {
-                                                width: status-caption.preferred-width + 18px;
-                                                height: 25px;
-                                                border-radius: 7px;
-                                                background: root.is-ended ? DesignTokens.subtle : root.is-break ? #fff4dc
-                                                    : root.is-singing ? #def8ee : DesignTokens.selected;
+                                                width: status-caption.preferred-width + 26px;
+                                                height: 28px;
+                                                border-radius: 14px;
+                                                border-width: 2px;
+                                                border-color: DesignTokens.cocoa;
+                                                background: root.is-ended ? DesignTokens.subtle : root.is-break ? DesignTokens.butter : root.is-singing ? DesignTokens.mint : player.needs-draw ? DesignTokens.lilac : root.has-current ? DesignTokens.selected : DesignTokens.paper;
                                                 status-caption := Label {
-                                                    text: root.is-ended ? "本场" : root.is-break ? "休息 " + root.break-text
-                                                        : root.is-singing ? "演唱中" : player.needs-draw ? "盲盒"
-                                                        : root.has-current ? "待开唱" : root.is-live ? "空闲" : "待开播";
+                                                    text: root.is-ended ? "本场已结束" : root.is-break ? "休息 " + root.break-text : root.is-singing ? "演唱中" : player.needs-draw ? "盲盒待揭晓" : root.has-current ? "待开唱" : root.is-live ? "空闲" : "待开播";
                                                     font-size: 12px;
-                                                    font-weight: 600;
-                                                    color: root.is-ended ? DesignTokens.sub : root.is-break ? #955305
-                                                        : root.is-singing ? #086a51 : DesignTokens.accent;
+                                                    font-weight: 700;
+                                                    color: DesignTokens.cocoa;
                                                     horizontal-alignment: center;
                                                 }
                                             }
+                                            Label { text: "当前播放"; color: DesignTokens.sub; font-size: 12px; font-weight: 700; }
+                                            Rectangle { horizontal-stretch: 1; }
+                                            if !root.is-ended : Text { text: root.song-text; font-family: "Consolas"; font-size: 28px; font-weight: 800; color: DesignTokens.accent; vertical-alignment: center; }
+                                            if !root.is-ended : Text { text: root.has-current ? (root.duration-ms > 0 ? "/ " + root.song-duration-text : "/ 时长未知") : "/ --:--"; font-family: "Consolas"; font-size: 13px; font-weight: 600; color: DesignTokens.sub; vertical-alignment: center; }
+                                            if root.is-ended : Text { text: "已唱 " + root.sung-count + " 首"; font-family: "Consolas"; font-size: 13px; font-weight: 600; color: DesignTokens.sub; vertical-alignment: center; }
+                                        }
+                                        HorizontalLayout {
+                                            spacing: 10px;
                                             SongTitle {
                                                 text: root.is-ended ? "本场已结束" : root.has-current ? root.current-title : "等待点歌";
                                                 copyable: player.can-sing && SongNames.current-copyable;
                                                 show-icon: true;
-                                                font-size: player.compact ? 21px : 24px;
-                                                font-weight: 700;
+                                                font-family: "ZCOOL KuaiLe";
+                                                font-size: player.compact ? 30px : 40px;
+                                                font-weight: 400;
+                                                color: DesignTokens.ink;
                                                 horizontal-stretch: 1;
                                                 min-width: 0px;
                                                 overflow: elide;
                                             }
-                                            if root.has-current && !root.is-ended : Label {
-                                                text: root.song-text;
-                                                font-family: "Inter";
-                                                font-size: player.compact ? 18px : 21px;
-                                                font-weight: 650;
-                                            }
-                                            if root.has-current && !root.is-ended : Label {
-                                                text: root.duration-ms > 0 ? "/  " + root.song-duration-text : "时长未知";
-                                                color: DesignTokens.muted;
-                                                font-size: 13px;
+                                            if root.current-cue != "" && !root.is-ended : Rectangle {
+                                                width: player.compact ? 130px : 170px;
+                                                border-radius: 12px;
+                                                border-width: 1.5px;
+                                                border-color: DesignTokens.cocoa;
+                                                background: DesignTokens.butter;
+                                                VerticalLayout {
+                                                    padding-left: 8px;
+                                                    padding-right: 8px;
+                                                    padding-top: 4px;
+                                                    padding-bottom: 4px;
+                                                    spacing: 1px;
+                                                    alignment: center;
+                                                    Label { text: "演唱提示"; font-size: 9px; font-weight: 700; color: DesignTokens.sub; horizontal-alignment: center; }
+                                                    Label { text: root.current-cue; font-size: 10px; color: DesignTokens.ink; overflow: elide; horizontal-alignment: center; }
+                                                }
                                             }
                                         }
                                         HorizontalLayout {
                                             spacing: 10px;
-                                            height: 20px;
+                                            height: 18px;
                                             Label {
-                                                text: root.is-ended ? "已唱 " + root.sung-count + " 首  ·  演唱 " + root.total-text
-                                                    : !root.has-current ? (root.pending-count > 0 ? "还有 " + root.pending-count + " 条点歌等待审核" : "可以手动加歌，或等待观众点歌")
-                                                    : root.current-meta + (root.current-credit == "" ? ""
-                                                        : "  ·  " + (player.compact && root.current-artist != "" ? root.current-artist : root.current-credit));
+                                                text: root.is-ended ? "本场记录已保存，可在直播管理中查看" : root.has-current ? root.current-meta + (root.current-credit == "" ? "" : "  ·  " + root.current-credit) : (root.is-live ? "队列还是空的，等待观众点歌" : "尚未开始直播，先开启直播或添加歌曲");
                                                 color: DesignTokens.sub;
+                                                font-size: 12px;
                                                 horizontal-stretch: 1;
                                                 min-width: 0px;
                                                 overflow: elide;
                                             }
-                                            if root.current-cue != "" && !root.is-ended : Label {
-                                                text: root.current-cue;
-                                                max-width: player.width * 0.44;
-                                                color: DesignTokens.accent;
-                                                overflow: elide;
-                                            }
+                                            if root.has-current && !root.is-ended && root.current-credit != "" : Label { text: root.current-credit; color: DesignTokens.muted; font-size: 11px; overflow: elide; }
                                         }
                                         Rectangle {
-                                            height: 4px;
-                                            border-radius: 2px;
-                                            background: DesignTokens.line;
+                                            height: 6px;
+                                            border-radius: 3px;
+                                            border-width: 1.5px;
+                                            border-color: DesignTokens.cocoa;
+                                            background: #FFF2E6;
                                             Rectangle {
                                                 x: 0px;
                                                 width: parent.width * root.song-progress;
-                                                border-radius: 2px;
-                                                background: root.is-break ? #d49523 : DesignTokens.accent;
+                                                height: parent.height;
+                                                border-radius: 3px;
+                                                background: root.is-break ? #E4A53B : DesignTokens.accent;
                                             }
                                         }
                                         HorizontalLayout {
                                             height: 36px;
-                                            spacing: player.compact ? 5px : 8px;
+                                            spacing: player.compact ? 4px : 7px;
                                             ActionButton {
                                                 label: player.action-label;
                                                 action-id: root.current-id + "/" + player.action-label;
                                                 key-label: root.hotkeys-disabled ? "" : player.action-key;
                                                 primary: true;
-                                                icon: root.is-ended ? @image-url("icons/radio.svg")
-                                                    : root.is-break ? @image-url("icons/play.svg")
-                                                    : player.needs-draw ? @image-url("icons/box.svg")
-                                                    : root.is-singing ? @image-url("icons/check.svg")
-                                                    : root.is-live && !root.has-current ? @image-url("icons/plus.svg") : @image-url("icons/play.svg");
+                                                compact: player.compact;
+                                                icon: root.is-ended ? @image-url("styleb-icons/reset.svg")
+                                                    : root.is-break ? @image-url("styleb-icons/play.svg")
+                                                    : player.needs-draw ? @image-url("styleb-icons/dice.svg")
+                                                    : root.is-singing ? @image-url("styleb-icons/check.svg")
+                                                    : root.is-live && !root.has-current ? @image-url("styleb-icons/plus.svg") : @image-url("styleb-icons/play.svg");
                                                 clicked => {
                                                     if root.is-ended { root.start-requested(); }
                                                     else if root.is-break { root.hotkey-requested("F2"); }
@@ -832,44 +853,17 @@
                                                     else { root.start-requested(); }
                                                 }
                                             }
-                                            if root.is-live && !root.is-break : ActionButton {
-                                                label: "休息";
-                                                key-label: root.hotkeys-disabled ? "" : root.active-key-f2;
-                                                clicked => { root.hotkey-requested("F2"); }
-                                            }
-                                            if player.can-sing && !root.is-break : ActionButton {
-                                                label: "跳过";
-                                                action-id: root.current-id;
-                                                key-label: root.hotkeys-disabled ? "" : root.active-key-f5;
-                                                clicked => { root.hotkey-requested("F5"); }
-                                            }
-                                            if !root.is-ended && !root.is-break : ActionButton {
-                                                label: root.undo-label == "" ? "撤销" : root.undo-label;
-                                                enabled: root.undo-token != "";
-                                                action-id: root.undo-token;
-                                                key-label: root.hotkeys-disabled ? "" : root.active-key-f4;
-                                                quiet: true;
-                                                clicked => { root.undo-requested(root.undo-token); }
-                                            }
+                                            ActionButton { label: root.is-break ? "继续" : "休息"; compact: player.compact; enabled: root.is-live && !root.is-ended; key-label: root.hotkeys-disabled || root.is-break ? "" : root.active-key-f2; clicked => { root.hotkey-requested("F2"); } }
+                                            ActionButton { label: "跳过"; compact: player.compact; enabled: player.can-sing && !root.is-break && !root.is-ended; key-label: root.hotkeys-disabled ? "" : root.active-key-f5; clicked => { root.hotkey-requested("F5"); } }
+                                            ActionButton { label: "盲盒"; compact: player.compact; enabled: player.needs-draw; key-label: root.hotkeys-disabled ? "" : root.active-key-f3; clicked => { root.hotkey-requested("F3"); } }
+                                            ActionButton { label: "撤销"; compact: player.compact; enabled: root.undo-token != ""; key-label: root.hotkeys-disabled ? "" : root.active-key-f4; clicked => { root.undo-requested(root.undo-token); } }
                                             Rectangle { horizontal-stretch: 1; }
-                                            if !root.is-live && player.can-sing : ActionButton {
-                                                label: "仅开播";
-                                                clicked => { root.start-requested(); }
-                                            }
-                                            if root.is-live : ActionButton {
-                                                label: "结束直播";
-                                                quiet: true;
-                                                danger: true;
-                                                clicked => { root.confirm-action = "end"; }
-                                            }
-                                            if root.is-ended : ActionButton {
-                                                label: "查看场次";
-                                                clicked => { root.tab = 11; }
-                                            }
+                                            ActionButton { label: "结束直播"; compact: player.compact; enabled: root.is-live && !root.is-ended; quiet: true; danger: true; clicked => { root.confirm-action = "end"; } }
+                                            if root.is-ended : ActionButton { label: "查看场次"; compact: true; clicked => { root.tab = 11; } }
                                         }
+                                        if !root.short-rail : Label { text: player.hint-text; color: DesignTokens.muted; font-size: 10px; overflow: elide; min-width: 0px; }
                                     }
                                 }
-
                                 queue := QueuePanel {
                                     vertical-stretch: 1;
                                     rows: root.queue-model;
@@ -897,11 +891,14 @@
                                 }
                             }
                             if root.tab == 0 : Rectangle {
-                                width: clamp((parent.width - 16px) * 0.32, 258px, 420px);
-                                background: DesignTokens.surface;
-                                border-radius: 14px;
-                                border-width: 1px;
-                                border-color: DesignTokens.line;
+                                width: clamp((parent.width - 16px) * 0.34, 300px, 400px);
+                                background: DesignTokens.paper;
+                                border-radius: 26px;
+                                border-width: 2px;
+                                border-color: DesignTokens.cocoa;
+                                drop-shadow-offset-y: 5px;
+                                drop-shadow-blur: 0px;
+                                drop-shadow-color: DesignTokens.cocoa;
                                 clip: true;
                                 VerticalLayout {
                                     padding: root.narrow ? 10px : 14px;
@@ -909,13 +906,11 @@
                                     HorizontalLayout {
                                         height: 34px;
                                         spacing: 4px;
-                                        for caption[index] in ["待审核", "弹幕", "画面预览"] : ActionButton {
-                                            label: index == 0 ? caption + " " + root.pending-count : caption;
+                                        for caption[index] in ["待审核", "弹幕", "画面预览"] : PillTab {
+                                            label: index == 0 ? "待审核 " + root.pending-count : caption;
                                             horizontal-stretch: 1;
-                                            preferred-width: index == 0 ? 82px : index == 1 ? 46px : 68px;
+                                            preferred-width: 0px;
                                             min-width: 0px;
-                                            height: 34px;
-                                            quiet: true;
                                             selected: root.dock-tab == index;
                                             clicked => { root.dock-tab = index; }
                                         }
@@ -960,10 +955,13 @@
                                                 alignment: start;
                                                 spacing: 10px;
                                                 for request in root.pending-model : Rectangle {
-                                                    border-radius: 10px;
-                                                    border-width: 1px;
-                                                    border-color: request.first ? #c7d5ff : DesignTokens.line;
-                                                    background: request.first ? #f4f7ff : DesignTokens.surface;
+                                                    border-radius: 18px;
+                                                    border-width: 2px;
+                                                    border-color: DesignTokens.cocoa;
+                                                    background: request.first ? DesignTokens.pink-soft : DesignTokens.paper;
+                                                    drop-shadow-offset-y: request.first ? 3px : 0px;
+                                                    drop-shadow-blur: 0px;
+                                                    drop-shadow-color: request.first ? DesignTokens.cocoa : transparent;
                                                     VerticalLayout {
                                                         padding: 12px;
                                                         spacing: 8px;
@@ -1140,17 +1138,20 @@
                                     }
                                 }
                                 if !root.overlay-hidden && (root.dock-tab == 2 || (root.dock-tab == 0 && root.pending-count == 0)) : result-card := Rectangle {
-                                    x: 14px;
-                                    width: parent.width - 28px;
-                                    height: 66px;
-                                    y: parent.height - self.height - (root.result-shown ? 65px : 52px);
+                                    x: 15px;
+                                    width: parent.width - 30px;
+                                    height: 68px;
+                                    y: parent.height - self.height - (root.result-shown ? 67px : 54px);
                                     opacity: root.result-shown ? 1 : 0;
                                     animate y, opacity { duration: 240ms; easing: ease-out; }
-                                    border-radius: 12px;
-                                    border-width: 1px;
-                                    border-color: self.tint.with-alpha(0.17);
-                                    background: root.result-status == "success" ? #e6faf2 : root.result-status == "pending" ? #fff5e0 : #ffedf0;
-                                    private property <color> tint: root.result-status == "success" ? #097458 : root.result-status == "pending" ? #8e5508 : #aa2944;
+                                    border-radius: 18px;
+                                    border-width: 2px;
+                                    border-color: DesignTokens.cocoa;
+                                    background: root.result-status == "success" ? DesignTokens.mint : root.result-status == "pending" ? DesignTokens.butter : DesignTokens.pink-soft;
+                                    drop-shadow-offset-y: 3px;
+                                    drop-shadow-blur: 0px;
+                                    drop-shadow-color: DesignTokens.cocoa;
+                                    private property <color> tint: root.result-status == "success" ? #2F6F57 : root.result-status == "pending" ? #7A5A12 : DesignTokens.danger;
                                     VerticalLayout {
                                         padding: 10px;
                                         padding-left: 14px;

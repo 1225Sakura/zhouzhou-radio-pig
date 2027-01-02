@@ -588,3 +588,57 @@ export component SideNavButton inherits Rectangle {
         clicked => { root.clicked(); }
     }
 }
+
+export component PillTab inherits Rectangle {
+    in property <string> label;
+    in property <string> hint;
+    in property <bool> selected: false;
+    callback clicked;
+
+    accessible-role: button;
+    accessible-label: root.label + (root.hint == "" ? "" : " " + root.hint);
+    accessible-action-default => { root.clicked(); }
+    height: 32px;
+    border-radius: 16px;
+    border-width: 2px;
+    border-color: root.selected ? DesignTokens.cocoa : transparent;
+    background: root.selected ? DesignTokens.paper : touch.has-hover ? DesignTokens.selected : transparent;
+    drop-shadow-offset-y: root.selected ? 2px : 0px;
+    drop-shadow-blur: 0px;
+    drop-shadow-color: root.selected ? DesignTokens.cocoa : transparent;
+    HorizontalLayout {
+        alignment: center;
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 6px;
+        Text {
+            text: root.label;
+            overflow: elide;
+            font-family: "Microsoft YaHei UI";
+            font-size: 12px;
+            font-weight: 700;
+            color: root.selected ? DesignTokens.ink : DesignTokens.sub;
+        }
+        if root.hint != "" : Rectangle {
+            width: max(20px, pill-hint.preferred-width + 10px);
+            height: 18px;
+            border-radius: 9px;
+            border-width: 1.5px;
+            border-color: DesignTokens.cocoa;
+            background: root.selected ? DesignTokens.butter : DesignTokens.paper;
+            pill-hint := Text {
+                text: root.hint;
+                font-family: "Consolas";
+                font-size: 10px;
+                font-weight: 700;
+                color: DesignTokens.cocoa;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
