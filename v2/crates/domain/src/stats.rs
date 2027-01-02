@@ -25,6 +25,58 @@ pub struct FanStatRow {
     pub weekly_sung: u64,
 }
 
+/// Cross-session (or current-session) review totals derived from per-item
+/// terminal outcomes. Counts are item counts, never event counts.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ReviewStatistics {
+    pub total: u64,
+    pub completed: u64,
+    pub open: u64,
+    pub rejected: u64,
+    pub failed: u64,
+    pub skipped: u64,
+    pub terminal_total: u64,
+    pub completion_rate: Option<u64>,
+    pub removed: u64,
+    pub cleared: u64,
+    pub technical_failed: u64,
+}
+
+impl ReviewStatistics {
+    /// Adds the per-item component counts of another finished review summary.
+    /// Derived fields (`total`, `terminal_total`, `completion_rate`) are
+    /// recomputed by [`ReviewStatistics::finish`] after all sessions are added.
+    fn add(&mut self, other: &Self) {
+        self.completed = self.completed.saturating_add(other.completed);
+        self.open = self.open.saturating_add(other.open);
+        self.rejected = self.rejected.saturating_add(other.rejected);
+        self.failed = self.failed.saturating_add(other.failed);
+        self.skipped = self.skipped.saturating_add(other.skipped);
+        self.removed = self.removed.saturating_add(other.removed);
+        self.cleared = self.cleared.saturating_add(other.cleared);
+        self.technical_failed = self.technical_failed.saturating_add(other.technical_failed);
+    }
+
+    fn finish(mut self) -> Self {
+        self.failed = self
+            .removed
+            .saturating_add(self.cleared)
+            .saturating_add(self.technical_failed);
+        self.terminal_total = self
+            .completed
+            .saturating_add(self.rejected)
+            .saturating_add(self.failed)
+            .saturating_add(self.skipped);
+        self.total = self.terminal_total.saturating_add(self.open);
+        self.completion_rate = self
+            .completed
+            .saturating_mul(100)
+            .checked_div(self.terminal_total);
+        self
+    }
+}
+
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Statistics {
@@ -40,6 +92,10 @@ pub struct Statistics {
     pub weekly_hottest: Vec<SongStatRow>,
     pub songs: Vec<SongStatRow>,
     pub fans: Vec<FanStatRow>,
+    /// Lifetime review totals across all restored, de-duplicated sessions.
+    pub review: ReviewStatistics,
+    /// Review totals for the current session only.
+    pub current_review: ReviewStatistics,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
@@ -637,6 +693,296 @@ fn accumulate_session(
     }
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum ReviewState {
+    Pending,
+    Accepted,
+    Suspended,
+    Playing,
+    Completed,
+    Rejected,
+    Removed,
+    Cleared,
+    TechnicalFailed,
+    Skipped,
+}
+
+#[derive(Clone, Debug)]
+struct ReviewItem {
+    item_id: String,
+    request_id: Option<String>,
+    manual: bool,
+    state: ReviewState,
+}
+
+fn review_string(payload: &Value, key: &str) -> String {
+    string_field(payload, key).trim().to_string()
+}
+
+fn review_optional_string(payload: &Value, key: &str) -> Option<String> {
+    let value = review_string(payload, key);
+    (!value.is_empty()).then_some(value)
+}
+
+fn review_failure_reason(payload: &Value, fallback: &str) -> String {
+    ["reason", "error", "message", "detail"]
+        .iter()
+        .map(|key| review_string(payload, key))
+        .find(|value| !value.is_empty())
+        .unwrap_or_else(|| fallback.to_string())
+}
+
+fn review_find_item(items: &[ReviewItem], item_id: &str) -> Option<usize> {
+    items.iter().position(|item| item.item_id == item_id)
+}
+
+fn review_item_from_payload(
+    item_id: String,
+    request_id: Option<String>,
+    payload: &Value,
+    state: ReviewState,
+) -> ReviewItem {
+    let source = review_string(payload, "source");
+    ReviewItem {
+        item_id,
+        request_id: request_id.clone(),
+        manual: source == "manual" || (source.is_empty() && request_id.is_none()),
+        state,
+    }
+}
+
+fn review_push_item(
+    items: &mut Vec<ReviewItem>,
+    by_request_id: &mut HashMap<String, usize>,
+    item: ReviewItem,
+) {
+    let index = items.len();
+    if let Some(request_id) = item.request_id.as_deref() {
+        by_request_id.entry(request_id.to_string()).or_insert(index);
+    }
+    items.push(item);
+}
+
+/// Replays the workflow-relevant event prefix (everything before the live
+/// state merge) and classifies each non-manual item's final state. This is
+/// deliberately aligned with `workflow_snapshot_from_events` in the
+/// application crate: undo handling, fallback lookups for events without an
+/// `itemId`, orphan approve/reject/failure items, and failure reasons all
+/// follow the same rules. Only the item lifecycle is tracked here; song and
+/// fan aggregates stay in `accumulate_session`.
+fn review_outcomes(events: &[StoredEvent]) -> ReviewStatistics {
+    let undone = undone_sequences(events);
+    let mut items: Vec<ReviewItem> = Vec::new();
+    let mut by_request_id: HashMap<String, usize> = HashMap::new();
+
+    for event in events {
+        if event.kind == "undo" {
+            continue;
+        }
+        let kind = if undone.contains(&event.seq) && event.kind == "request_auto" {
+            "request_in"
+        } else if undone.contains(&event.seq) {
+            continue;
+        } else {
+            event.kind.as_str()
+        };
+        let payload = &event.p;
+        match kind {
+            "request_in" | "request_auto" => {
+                let request_id = review_optional_string(payload, "requestId")
+                    .unwrap_or_else(|| format!("event_{}", event.seq));
+                let item_id = if kind == "request_auto" {
+                    format!("q_{}", event.seq)
+                } else {
+                    format!("request_{request_id}")
+                };
+                let state = if kind == "request_auto" {
+                    ReviewState::Accepted
+                } else {
+                    ReviewState::Pending
+                };
+                let item = review_item_from_payload(item_id, Some(request_id), payload, state);
+                review_push_item(&mut items, &mut by_request_id, item);
+            }
+            "request_approve" => {
+                let request_id = review_string(payload, "requestId");
+                if request_id.is_empty() {
+                    continue;
+                }
+                if let Some(index) = by_request_id.get(&request_id).copied() {
+                    items[index].item_id = format!("q_{}", event.seq);
+                    items[index].state = ReviewState::Accepted;
+                } else {
+                    let item = review_item_from_payload(
+                        format!("q_{}", event.seq),
+                        Some(request_id),
+                        payload,
+                        ReviewState::Accepted,
+                    );
+                    review_push_item(&mut items, &mut by_request_id, item);
+                }
+            }
+            "request_reject" => {
+                let request_id = review_string(payload, "requestId");
+                if request_id.is_empty() {
+                    continue;
+                }
+                if let Some(index) = by_request_id.get(&request_id).copied() {
+                    items[index].state = ReviewState::Rejected;
+                } else {
+                    let item = review_item_from_payload(
+                        format!("request_{request_id}"),
+                        Some(request_id),
+                        payload,
+                        ReviewState::Rejected,
+                    );
+                    review_push_item(&mut items, &mut by_request_id, item);
+                }
+            }
+            "queue_add" => {
+                let item_id = review_optional_string(payload, "itemId")
+                    .unwrap_or_else(|| format!("q_{}", event.seq));
+                let item = review_item_from_payload(item_id, None, payload, ReviewState::Accepted);
+                review_push_item(&mut items, &mut by_request_id, item);
+            }
+            // Renaming and blindbox reveals do not change an item's lifecycle.
+            "queue_rename" | "blindbox_draw" => {}
+            "song_start" | "song_resing" => {
+                let starting = kind == "song_start";
+                let wanted = if starting {
+                    ReviewState::Accepted
+                } else {
+                    ReviewState::Playing
+                };
+                let item_id = match review_optional_string(payload, "itemId") {
+                    Some(item_id) => Some(item_id),
+                    None => items
+                        .iter()
+                        .find(|item| item.state == wanted)
+                        .map(|item| item.item_id.clone()),
+                };
+                if let Some(item_id) = item_id {
+                    if let Some(index) = review_find_item(&items, &item_id) {
+                        if items[index].state == wanted {
+                            items[index].state = ReviewState::Playing;
+                        }
+                    }
+                }
+            }
+            "song_finish" | "song_skip" => {
+                let skipping = kind == "song_skip";
+                let current_index = match review_optional_string(payload, "itemId") {
+                    Some(item_id) => review_find_item(&items, &item_id).filter(|index| {
+                        let state = items[*index].state;
+                        if skipping {
+                            matches!(state, ReviewState::Playing | ReviewState::Accepted)
+                        } else {
+                            state == ReviewState::Playing
+                        }
+                    }),
+                    None => items.iter().position(|item| {
+                        item.state == ReviewState::Playing
+                            || (skipping && item.state == ReviewState::Accepted)
+                    }),
+                };
+                if let Some(index) = current_index {
+                    items[index].state = if skipping {
+                        ReviewState::Skipped
+                    } else {
+                        ReviewState::Completed
+                    };
+                    if let Some(next_id) = payload.get("nextItemId").and_then(Value::as_str) {
+                        if let Some(next_index) = review_find_item(&items, next_id) {
+                            if next_index != index
+                                && items[next_index].state == ReviewState::Accepted
+                            {
+                                items[next_index].state = ReviewState::Playing;
+                            }
+                        }
+                    }
+                }
+            }
+            "queue_clear" => {
+                if let Some(ids) = payload.get("itemIds").and_then(Value::as_array) {
+                    let cleared: HashSet<&str> = ids.iter().filter_map(Value::as_str).collect();
+                    for item in &mut items {
+                        if cleared.contains(item.item_id.as_str()) {
+                            item.state = ReviewState::Cleared;
+                        }
+                    }
+                }
+            }
+            "queue_remove" => {
+                let item_id = review_string(payload, "itemId");
+                if let Some(index) = review_find_item(&items, &item_id) {
+                    items[index].state = ReviewState::Removed;
+                }
+            }
+            "queue_suspend" => {
+                let item_id = review_string(payload, "itemId");
+                if let Some(index) = review_find_item(&items, &item_id) {
+                    items[index].state = ReviewState::Suspended;
+                }
+            }
+            "queue_resume" => {
+                let item_id = review_string(payload, "itemId");
+                if let Some(index) = review_find_item(&items, &item_id) {
+                    items[index].state = ReviewState::Accepted;
+                }
+            }
+            "request_failed" | "request_error" | "song_failed" | "song_error"
+            | "playback_failed" | "queue_failed" | "workflow_failed" => {
+                let request_id = review_optional_string(payload, "requestId");
+                let item_id = review_optional_string(payload, "itemId")
+                    .or_else(|| {
+                        request_id.as_deref().and_then(|request_id| {
+                            by_request_id
+                                .get(request_id)
+                                .copied()
+                                .and_then(|index| items.get(index))
+                                .map(|item| item.item_id.clone())
+                        })
+                    })
+                    .unwrap_or_else(|| format!("event_{}", event.seq));
+                let reason = review_failure_reason(payload, "处理失败");
+                let state = if reason.contains("拒绝") {
+                    ReviewState::Rejected
+                } else {
+                    ReviewState::TechnicalFailed
+                };
+                if let Some(index) = review_find_item(&items, &item_id) {
+                    items[index].state = state;
+                } else {
+                    let item = review_item_from_payload(item_id, request_id, payload, state);
+                    review_push_item(&mut items, &mut by_request_id, item);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    let mut review = ReviewStatistics::default();
+    for item in items.iter().filter(|item| !item.manual) {
+        match item.state {
+            ReviewState::Pending
+            | ReviewState::Accepted
+            | ReviewState::Suspended
+            | ReviewState::Playing => {
+                review.open = review.open.saturating_add(1);
+            }
+            ReviewState::Completed => review.completed = review.completed.saturating_add(1),
+            ReviewState::Rejected => review.rejected = review.rejected.saturating_add(1),
+            ReviewState::Removed => review.removed = review.removed.saturating_add(1),
+            ReviewState::Cleared => review.cleared = review.cleared.saturating_add(1),
+            ReviewState::TechnicalFailed => {
+                review.technical_failed = review.technical_failed.saturating_add(1);
+            }
+            ReviewState::Skipped => review.skipped = review.skipped.saturating_add(1),
+        }
+    }
+    review.finish()
+}
+
 struct RestoreGraph {
     parent: Vec<usize>,
     children: Vec<BTreeSet<usize>>,
@@ -793,7 +1139,14 @@ pub fn compute_statistics(
 
     let canonical = canonical_titles(library_titles);
     let mut aggregate = Aggregate::new();
+    let mut review = ReviewStatistics::default();
+    let mut current_review = ReviewStatistics::default();
     for index in selected {
+        let session_review = review_outcomes(&slices[index].events);
+        if Some(index) == current_index {
+            current_review = session_review.clone();
+        }
+        review.add(&session_review);
         accumulate_session(&mut aggregate, &slices[index].events, &canonical, window);
     }
 
@@ -862,6 +1215,8 @@ pub fn compute_statistics(
         weekly_hottest,
         songs,
         fans,
+        review: review.finish(),
+        current_review: current_review.finish(),
     }
 }
 
@@ -1725,5 +2080,540 @@ mod tests {
         assert!(song(&stats, "晴天").is_some());
         assert!(song(&stats, "七里香").is_some());
         assert!(song(&stats, "稻香").is_none());
+    }
+
+    #[test]
+    fn review_outcomes_cover_all_terminal_and_open_buckets() {
+        let events = vec![
+            event(1, 100, "session_new", json!({})),
+            event(
+                2,
+                110,
+                "request_in",
+                json!({"requestId":"r1","nick":"A","kind":"song","value":"晴天"}),
+            ),
+            event(3, 120, "request_approve", json!({"requestId":"r1"})),
+            event(4, 130, "song_start", json!({"itemId":"q_3"})),
+            event(5, 140, "song_finish", json!({"itemId":"q_3"})),
+            event(
+                6,
+                150,
+                "request_in",
+                json!({"requestId":"r2","nick":"B","kind":"song","value":"稻香"}),
+            ),
+            event(7, 160, "request_reject", json!({"requestId":"r2"})),
+            event(
+                8,
+                170,
+                "request_in",
+                json!({"requestId":"r3","nick":"C","kind":"song","value":"夜曲"}),
+            ),
+            event(9, 180, "request_approve", json!({"requestId":"r3"})),
+            event(10, 190, "queue_remove", json!({"itemId":"q_9"})),
+            event(
+                11,
+                200,
+                "request_in",
+                json!({"requestId":"r4","nick":"D","kind":"song","value":"七里香"}),
+            ),
+            event(12, 210, "request_approve", json!({"requestId":"r4"})),
+            event(13, 220, "song_skip", json!({"itemId":"q_12"})),
+            event(
+                14,
+                230,
+                "request_in",
+                json!({"requestId":"r5","nick":"E","kind":"song","value":"青花瓷"}),
+            ),
+            event(
+                15,
+                240,
+                "request_auto",
+                json!({"requestId":"r6","nick":"F","kind":"song","value":"简单爱"}),
+            ),
+            event(16, 250, "song_start", json!({"itemId":"q_15"})),
+            event(
+                17,
+                260,
+                "request_auto",
+                json!({"requestId":"r7","nick":"G","kind":"song","value":"搁浅"}),
+            ),
+            event(
+                18,
+                270,
+                "playback_failed",
+                json!({"itemId":"q_17","reason":"网络错误"}),
+            ),
+            event(
+                19,
+                280,
+                "request_in",
+                json!({"requestId":"r8","nick":"H","kind":"song","value":"退后"}),
+            ),
+            event(20, 290, "request_approve", json!({"requestId":"r8"})),
+            event(21, 300, "queue_clear", json!({"itemIds":["q_20"]})),
+        ];
+        let stats = compute(&[], "s1", &events);
+        let review = &stats.review;
+        assert_eq!(review.total, 8);
+        assert_eq!(review.completed, 1);
+        assert_eq!(review.open, 2);
+        assert_eq!(review.rejected, 1);
+        assert_eq!(review.failed, 3);
+        assert_eq!(review.skipped, 1);
+        assert_eq!(review.removed, 1);
+        assert_eq!(review.cleared, 1);
+        assert_eq!(review.technical_failed, 1);
+        assert_eq!(review.terminal_total, 6);
+        assert_eq!(review.completion_rate, Some(16));
+        assert_ne!(review.failed, review.rejected);
+        assert_eq!(
+            review.failed,
+            review.removed + review.cleared + review.technical_failed
+        );
+        assert_eq!(review.total, review.terminal_total + review.open);
+        assert_eq!(stats.current_review, stats.review);
+    }
+
+    #[test]
+    fn manual_queue_items_are_excluded_from_review_but_still_count_as_sung() {
+        let events = vec![
+            event(1, 100, "session_new", json!({})),
+            event(
+                2,
+                110,
+                "queue_add",
+                json!({"itemId":"m1","kind":"song","value":"手动歌"}),
+            ),
+            event(3, 120, "song_start", json!({"itemId":"m1"})),
+            event(4, 130, "song_finish", json!({"itemId":"m1"})),
+            event(
+                5,
+                140,
+                "queue_add",
+                json!({"itemId":"m2","kind":"song","value":"主播加的","source":"manual"}),
+            ),
+            event(6, 150, "song_start", json!({"itemId":"m2"})),
+            event(7, 160, "song_finish", json!({"itemId":"m2"})),
+            event(
+                8,
+                170,
+                "request_auto",
+                json!({"requestId":"r1","nick":"小舟","kind":"song","value":"晴天"}),
+            ),
+            event(9, 180, "song_start", json!({"itemId":"q_8"})),
+            event(10, 190, "song_finish", json!({"itemId":"q_8"})),
+        ];
+        let stats = compute(&[], "s1", &events);
+        assert_eq!(stats.review.total, 1);
+        assert_eq!(stats.review.completed, 1);
+        assert_eq!(stats.review.open, 0);
+        assert_eq!(stats.review.completion_rate, Some(100));
+        assert_eq!(stats.current_review, stats.review);
+        assert_eq!(stats.total_requests, 1);
+        assert_eq!(stats.total_sung, 3);
+    }
+
+    #[test]
+    fn review_honours_undo_for_reject_auto_and_finish() {
+        let undone_reject = vec![
+            event(1, 100, "session_new", json!({})),
+            event(
+                2,
+                110,
+                "request_in",
+                json!({"requestId":"r1","nick":"A","kind":"song","value":"晴天"}),
+            ),
+            event(3, 120, "request_reject", json!({"requestId":"r1"})),
+            event(4, 130, "undo", json!({"targetSeq":3})),
+        ];
+        let stats = compute(&[], "s1", &undone_reject);
+        assert_eq!(stats.review.total, 1);
+        assert_eq!(stats.review.open, 1);
+        assert_eq!(stats.review.rejected, 0);
+        assert_eq!(stats.review.terminal_total, 0);
+        assert_eq!(stats.review.completion_rate, None);
+
+        let undone_finish = vec![
+            event(1, 100, "session_new", json!({})),
+            event(
+                2,
+                110,
+                "request_auto",
+                json!({"requestId":"r2","nick":"B","kind":"song","value":"稻香"}),
+            ),
+            event(3, 120, "song_start", json!({"itemId":"q_2"})),
+            event(4, 130, "song_finish", json!({"itemId":"q_2"})),
+            event(5, 140, "undo", json!({"targetSeq":4})),
+        ];
+        let stats = compute(&[], "s1", &undone_finish);
+        assert_eq!(stats.review.total, 1);
+        assert_eq!(stats.review.completed, 0);
+        assert_eq!(stats.review.open, 1);
+        assert_eq!(stats.review.terminal_total, 0);
+        assert_eq!(stats.review.completion_rate, None);
+
+        let undone_auto = vec![
+            event(1, 100, "session_new", json!({})),
+            event(
+                2,
+                110,
+                "request_auto",
+                json!({"requestId":"r3","nick":"C","kind":"song","value":"夜曲"}),
+            ),
+            event(3, 120, "undo", json!({"targetSeq":2})),
+        ];
+        let stats = compute(&[], "s1", &undone_auto);
+        assert_eq!(stats.review.total, 1);
+        assert_eq!(stats.review.open, 1);
+        assert_eq!(stats.review.completed, 0);
+        assert_eq!(stats.review.completion_rate, None);
+
+        let undone_request_in = vec![
+            event(1, 100, "session_new", json!({})),
+            event(
+                2,
+                110,
+                "request_in",
+                json!({"requestId":"r4","nick":"D","kind":"song","value":"七里香"}),
+            ),
+            event(3, 120, "undo", json!({"targetSeq":2})),
+        ];
+        let stats = compute(&[], "s1", &undone_request_in);
+        assert_eq!(stats.review, ReviewStatistics::default());
+        assert_eq!(stats.current_review, ReviewStatistics::default());
+    }
+
+    #[test]
+    fn review_reuses_restore_chain_selection_without_double_counting() {
+        let base_events = vec![
+            event(1, 100, "session_new", json!({})),
+            event(
+                2,
+                110,
+                "request_auto",
+                json!({"requestId":"r1","nick":"A","kind":"song","value":"晴天"}),
+            ),
+        ];
+        let mut restored2 = base_events.clone();
+        restored2.push(event(
+            3,
+            200,
+            "session_restore",
+            json!({"fromSessionId":"s1"}),
+        ));
+        let mut restored3 = restored2.clone();
+        restored3.push(event(
+            4,
+            300,
+            "session_restore",
+            json!({"fromSessionId":"s2"}),
+        ));
+        let s1 = SessionSlice {
+            session_id: "s1".to_string(),
+            events: base_events,
+        };
+        let s2 = SessionSlice {
+            session_id: "s2".to_string(),
+            events: restored2,
+        };
+        let stats = compute(&[s1, s2], "s3", &restored3);
+        assert_eq!(stats.session_count, 1);
+        assert_eq!(stats.total_requests, 1);
+        assert_eq!(stats.review.total, 1);
+        assert_eq!(stats.review.open, 1);
+        assert_eq!(stats.review.completed, 0);
+        assert_eq!(stats.review.completion_rate, None);
+        assert_eq!(stats.current_review, stats.review);
+    }
+
+    #[test]
+    fn review_current_session_replaces_its_history_predecessor() {
+        let base = vec![
+            event(1, 100, "session_new", json!({})),
+            event(
+                2,
+                110,
+                "request_auto",
+                json!({"requestId":"r1","nick":"A","kind":"song","value":"晴天"}),
+            ),
+            event(3, 120, "song_start", json!({"itemId":"q_2"})),
+            event(4, 130, "song_finish", json!({"itemId":"q_2"})),
+        ];
+        let mut current_events = base.clone();
+        current_events.push(event(
+            5,
+            200,
+            "session_restore",
+            json!({"fromSessionId":"s1"}),
+        ));
+        current_events.push(event(
+            6,
+            210,
+            "request_in",
+            json!({"requestId":"r2","nick":"B","kind":"song","value":"稻香"}),
+        ));
+        current_events.push(event(7, 220, "request_reject", json!({"requestId":"r2"})));
+        let sessions = vec![SessionSlice {
+            session_id: "s1".to_string(),
+            events: base,
+        }];
+        let stats = compute(&sessions, "s3", &current_events);
+        assert_eq!(stats.session_count, 1);
+        assert_eq!(stats.review.total, 2);
+        assert_eq!(stats.review.completed, 1);
+        assert_eq!(stats.review.rejected, 1);
+        assert_eq!(stats.review.open, 0);
+        assert_eq!(stats.review.terminal_total, 2);
+        assert_eq!(stats.review.completion_rate, Some(50));
+        assert_eq!(stats.current_review, stats.review);
+    }
+
+    #[test]
+    fn review_keeps_only_the_latest_restore_branch() {
+        let base = vec![
+            event(1, 100, "session_new", json!({})),
+            event(
+                2,
+                110,
+                "request_in",
+                json!({"requestId":"r0","nick":"A","kind":"song","value":"晴天"}),
+            ),
+        ];
+        let mut branch_early = base.clone();
+        branch_early.push(event(
+            3,
+            200,
+            "session_restore",
+            json!({"fromSessionId":"s1"}),
+        ));
+        branch_early.push(event(
+            4,
+            210,
+            "request_in",
+            json!({"requestId":"r1","nick":"B","kind":"song","value":"稻香"}),
+        ));
+        let mut branch_late = base.clone();
+        branch_late.push(event(
+            3,
+            300,
+            "session_restore",
+            json!({"fromSessionId":"s1"}),
+        ));
+        branch_late.push(event(
+            4,
+            310,
+            "request_in",
+            json!({"requestId":"r2","nick":"C","kind":"song","value":"七里香"}),
+        ));
+        let sessions = vec![
+            SessionSlice {
+                session_id: "s1".to_string(),
+                events: base,
+            },
+            SessionSlice {
+                session_id: "s2".to_string(),
+                events: branch_early,
+            },
+            SessionSlice {
+                session_id: "s3".to_string(),
+                events: branch_late,
+            },
+        ];
+        let empty_current = vec![event(1, 400, "session_new", json!({}))];
+        let stats = compute(&sessions, "current", &empty_current);
+        assert_eq!(stats.session_count, 1);
+        assert_eq!(stats.review.total, 2);
+        assert_eq!(stats.review.open, 2);
+        assert_eq!(stats.review.terminal_total, 0);
+        assert_eq!(stats.review.completion_rate, None);
+        assert_eq!(stats.current_review, ReviewStatistics::default());
+    }
+
+    #[test]
+    fn review_distinguishes_empty_denominator_from_real_zero_percent() {
+        let empty = compute(&[], "s1", &[event(1, 100, "session_new", json!({}))]);
+        assert_eq!(empty.review, ReviewStatistics::default());
+        assert_eq!(empty.current_review, ReviewStatistics::default());
+        assert_eq!(empty.review.completion_rate, None);
+
+        let pending = vec![
+            event(1, 100, "session_new", json!({})),
+            event(
+                2,
+                110,
+                "request_in",
+                json!({"requestId":"r1","nick":"A","kind":"song","value":"晴天"}),
+            ),
+        ];
+        let stats = compute(&[], "s1", &pending);
+        assert_eq!(stats.review.total, 1);
+        assert_eq!(stats.review.open, 1);
+        assert_eq!(stats.review.terminal_total, 0);
+        assert_eq!(stats.review.completion_rate, None);
+
+        let mut rejected = pending.clone();
+        rejected.push(event(3, 120, "request_reject", json!({"requestId":"r1"})));
+        let stats = compute(&[], "s1", &rejected);
+        assert_eq!(stats.review.completed, 0);
+        assert_eq!(stats.review.rejected, 1);
+        assert_eq!(stats.review.terminal_total, 1);
+        assert_eq!(stats.review.completion_rate, Some(0));
+
+        let mut skipped = pending.clone();
+        skipped.push(event(3, 120, "request_approve", json!({"requestId":"r1"})));
+        skipped.push(event(4, 130, "song_skip", json!({"itemId":"q_3"})));
+        let stats = compute(&[], "s1", &skipped);
+        assert_eq!(stats.review.completed, 0);
+        assert_eq!(stats.review.skipped, 1);
+        assert_eq!(stats.review.terminal_total, 1);
+        assert_eq!(stats.review.completion_rate, Some(0));
+    }
+
+    #[test]
+    fn review_is_independent_of_the_weekly_window() {
+        let events = vec![
+            event(1, 100, "session_new", json!({})),
+            event(
+                2,
+                110,
+                "request_auto",
+                json!({"requestId":"r1","nick":"A","kind":"song","value":"晴天"}),
+            ),
+            event(3, 120, "song_start", json!({"itemId":"q_2"})),
+            event(4, 130, "song_finish", json!({"itemId":"q_2"})),
+        ];
+        let inside = compute_statistics(&[], "s1", &events, &[], &window(), 20_000);
+        let outside_window = StatsWindow {
+            start_ms: 1_000_000,
+            end_ms: 2_000_000,
+            label: "下周".to_string(),
+        };
+        let outside = compute_statistics(&[], "s1", &events, &[], &outside_window, 20_000);
+        assert_eq!(inside.weekly_requests, 1);
+        assert_eq!(inside.weekly_sung, 1);
+        assert_eq!(outside.weekly_requests, 0);
+        assert_eq!(outside.weekly_sung, 0);
+        assert_eq!(inside.review, outside.review);
+        assert_eq!(inside.current_review, outside.current_review);
+        assert_eq!(inside.review.completed, 1);
+        assert_eq!(inside.review.completion_rate, Some(100));
+        assert_eq!(outside.review.completion_rate, Some(100));
+    }
+
+    #[test]
+    fn review_cumulative_sums_sessions_while_current_review_is_current_only() {
+        let history_events = vec![
+            event(1, 100, "session_new", json!({})),
+            event(
+                2,
+                110,
+                "request_auto",
+                json!({"requestId":"h1","nick":"A","kind":"song","value":"晴天"}),
+            ),
+            event(3, 120, "song_start", json!({"itemId":"q_2"})),
+            event(4, 130, "song_finish", json!({"itemId":"q_2"})),
+            event(
+                5,
+                140,
+                "request_auto",
+                json!({"requestId":"h2","nick":"B","kind":"song","value":"稻香"}),
+            ),
+            event(6, 150, "song_start", json!({"itemId":"q_5"})),
+            event(7, 160, "song_skip", json!({"itemId":"q_5"})),
+        ];
+        let history = vec![SessionSlice {
+            session_id: "old".to_string(),
+            events: history_events,
+        }];
+        let current_events = vec![
+            event(1, 200, "session_new", json!({})),
+            event(
+                2,
+                210,
+                "request_in",
+                json!({"requestId":"c1","nick":"C","kind":"song","value":"夜曲"}),
+            ),
+            event(3, 220, "request_reject", json!({"requestId":"c1"})),
+            event(
+                4,
+                230,
+                "request_in",
+                json!({"requestId":"c2","nick":"D","kind":"song","value":"七里香"}),
+            ),
+        ];
+        let stats = compute(&history, "s1", &current_events);
+        let review = &stats.review;
+        assert_eq!(review.completed, 1);
+        assert_eq!(review.skipped, 1);
+        assert_eq!(review.rejected, 1);
+        assert_eq!(review.open, 1);
+        assert_eq!(review.failed, 0);
+        assert_eq!(review.total, 4);
+        assert_eq!(review.terminal_total, 3);
+        assert_eq!(review.completion_rate, Some(33));
+        let current = &stats.current_review;
+        assert_eq!(current.completed, 0);
+        assert_eq!(current.rejected, 1);
+        assert_eq!(current.open, 1);
+        assert_eq!(current.total, 2);
+        assert_eq!(current.terminal_total, 1);
+        assert_eq!(current.completion_rate, Some(0));
+    }
+
+    #[test]
+    fn review_matches_workflow_fallback_orphan_and_failure_reason_rules() {
+        let events = vec![
+            event(1, 100, "session_new", json!({})),
+            // Orphan approve becomes an accepted item; fallback start/finish completes it.
+            event(2, 110, "request_approve", json!({"requestId":"ghost"})),
+            event(3, 120, "song_start", json!({})),
+            event(4, 130, "song_finish", json!({})),
+            // Orphan reject becomes a rejected item.
+            event(5, 140, "request_reject", json!({"requestId":"ghost2"})),
+            event(
+                6,
+                150,
+                "request_auto",
+                json!({"requestId":"r2","nick":"B","kind":"song","value":"稻香"}),
+            ),
+            // Finishing an accepted (not playing) item is ignored by the workflow.
+            event(7, 160, "song_finish", json!({"itemId":"q_6"})),
+            event(8, 170, "song_start", json!({"itemId":"q_6"})),
+            event(9, 180, "song_skip", json!({})),
+            event(
+                10,
+                190,
+                "request_auto",
+                json!({"requestId":"r3","nick":"C","kind":"song","value":"夜曲"}),
+            ),
+            event(11, 200, "song_start", json!({"itemId":"q_10"})),
+            event(12, 210, "queue_suspend", json!({"itemId":"q_10"})),
+            event(13, 220, "queue_resume", json!({"itemId":"q_10"})),
+            // Resumed items are accepted, so finish is not eligible.
+            event(14, 230, "song_finish", json!({"itemId":"q_10"})),
+            event(
+                15,
+                240,
+                "request_auto",
+                json!({"requestId":"r4","nick":"D","kind":"song","value":"七里香"}),
+            ),
+            event(
+                16,
+                250,
+                "playback_failed",
+                json!({"requestId":"r4","reason":"播放器拒绝播放"}),
+            ),
+        ];
+        let stats = compute(&[], "s1", &events);
+        let review = &stats.review;
+        assert_eq!(review.total, 5);
+        assert_eq!(review.completed, 1);
+        assert_eq!(review.rejected, 2);
+        assert_eq!(review.skipped, 1);
+        assert_eq!(review.open, 1);
+        assert_eq!(review.failed, 0);
+        assert_eq!(review.terminal_total, 4);
+        assert_eq!(review.completion_rate, Some(25));
+        assert_eq!(stats.current_review, stats.review);
     }
 }

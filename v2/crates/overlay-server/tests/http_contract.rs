@@ -1117,6 +1117,22 @@ async fn statistics_endpoint_reports_requests_sung_and_undo() {
     assert_eq!(stats["fans"][0]["sung"], 1);
     assert_eq!(stats["fans"][0]["weeklyRequests"], 1);
     assert_eq!(stats["fans"][0]["weeklySung"], 1);
+    assert_eq!(stats["review"]["total"], 1);
+    assert_eq!(stats["review"]["completed"], 1);
+    assert_eq!(stats["review"]["open"], 0);
+    assert_eq!(stats["review"]["rejected"], 0);
+    assert_eq!(stats["review"]["failed"], 0);
+    assert_eq!(stats["review"]["skipped"], 0);
+    assert_eq!(stats["review"]["terminalTotal"], 1);
+    assert_eq!(stats["review"]["completionRate"], 100);
+    assert_eq!(stats["review"]["removed"], 0);
+    assert_eq!(stats["review"]["cleared"], 0);
+    assert_eq!(stats["review"]["technicalFailed"], 0);
+    assert_eq!(stats["currentReview"]["total"], 1);
+    assert_eq!(stats["currentReview"]["completed"], 1);
+    assert_eq!(stats["currentReview"]["open"], 0);
+    assert_eq!(stats["currentReview"]["terminalTotal"], 1);
+    assert_eq!(stats["currentReview"]["completionRate"], 100);
 
     let undone = action(json!({"name":"F4","args":{}})).await;
     assert_eq!(undone["events"][0]["type"], "undo");
@@ -1135,6 +1151,19 @@ async fn statistics_endpoint_reports_requests_sung_and_undo() {
     assert_eq!(stats["fans"][0]["sung"], 0);
     assert_eq!(stats["fans"][0]["weeklyRequests"], 1);
     assert_eq!(stats["fans"][0]["weeklySung"], 0);
+    assert_eq!(stats["review"]["total"], 1);
+    assert_eq!(stats["review"]["completed"], 0);
+    assert_eq!(stats["review"]["open"], 1);
+    assert_eq!(stats["review"]["rejected"], 0);
+    assert_eq!(stats["review"]["failed"], 0);
+    assert_eq!(stats["review"]["skipped"], 0);
+    assert_eq!(stats["review"]["terminalTotal"], 0);
+    assert!(stats["review"]["completionRate"].is_null());
+    assert_eq!(stats["currentReview"]["total"], 1);
+    assert_eq!(stats["currentReview"]["completed"], 0);
+    assert_eq!(stats["currentReview"]["open"], 1);
+    assert_eq!(stats["currentReview"]["terminalTotal"], 0);
+    assert!(stats["currentReview"]["completionRate"].is_null());
 }
 
 struct MemorySessionRecord {

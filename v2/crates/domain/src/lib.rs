@@ -41,7 +41,8 @@ pub use state::{
     SongLibrary, SongTimer, State, Status, Sung, Total,
 };
 pub use stats::{
-    compute_statistics, FanStatRow, SessionSlice, SongStatRow, Statistics, StatsWindow,
+    compute_statistics, FanStatRow, ReviewStatistics, SessionSlice, SongStatRow, Statistics,
+    StatsWindow,
 };
 pub use walkman_fonts::{default_assets_dir, set_overlay_assets_dir};
 pub use walkman_svg::render_walkman_svg;
