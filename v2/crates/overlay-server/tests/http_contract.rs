@@ -57,7 +57,7 @@ impl HostActions for MockHost {
             .lock()
             .unwrap()
             .push("dyhub-reconnect".to_string());
-        json!({"reachable": true, "status": "live"})
+        json!({"configured": true, "reachable": true, "status": "live", "roomId": "728800"})
     }
 
     fn dyhub_status(&self) -> Value {
@@ -1600,4 +1600,39 @@ async fn statistics_endpoint_returns_internal_json_on_history_error() {
     assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
     assert_eq!(body["error"], "internal");
     assert_eq!(body["message"], "history unavailable");
+}
+
+#[tokio::test]
+async fn native_diagnostics_bridge_methods_are_redacted_and_truthful() {
+    let data = tempfile::tempdir().unwrap();
+    let assets = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+    let runtime = CoreRuntime::fresh(json!({}), SongLibrary::default(), 1_000);
+    let host = Arc::new(MockHost::default());
+    let context = ServerContext::new(
+        Arc::new(Mutex::new(runtime)),
+        assets,
+        data.path().to_path_buf(),
+    )
+    .with_host(host);
+
+    // Direct diagnostics report (the GET route delegates to this method).
+    let report = context.diagnostics_report(1_000).await;
+    assert!(report.get("checks").is_some());
+    assert!(!report.to_string().contains("728800"));
+    assert_eq!(report["playback"]["confirmed"], false);
+
+    // Without a reported overlay bounds, OBS repair must not pretend success.
+    let error = context.diagnostic_fix_obs_sync_bounds().await.unwrap_err();
+    assert!(error.contains("叠层边界"));
+    let context = context.with_last_bounds(Some(json!({"x": 10, "y": 20, "w": 300, "h": 400})));
+    let fixed = context.diagnostic_fix_obs_sync_bounds().await.unwrap();
+    assert_eq!(fixed["ok"], true);
+    assert_eq!(fixed["boundsAvailable"], true);
+
+    // The raw reconnect payload contains roomId; the native bridge receipt must not.
+    let reconnect = context.diagnostic_fix_dyhub_reconnect().unwrap();
+    assert_eq!(reconnect["ok"], true);
+    assert_eq!(reconnect["requested"], true);
+    assert!(reconnect.get("roomId").is_none());
+    assert!(!reconnect.to_string().contains("728800"));
 }

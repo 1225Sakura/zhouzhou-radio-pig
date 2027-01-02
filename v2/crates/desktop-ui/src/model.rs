@@ -96,6 +96,15 @@ pub struct DanmakuEventData {
     pub rule_hit: String,
     pub final_action: String,
     pub failure_reason: String,
+    pub final_status_key: String,
+    pub is_request: bool,
+    pub is_blocked: bool,
+    pub is_auto_approved: bool,
+    pub is_needs_review: bool,
+    pub is_queued: bool,
+    pub is_rejected: bool,
+    pub is_connection: bool,
+    pub search_text: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -303,6 +312,7 @@ pub struct ConsoleSnapshot {
     pub f5_label: String,
     pub overlay_button_label: String,
     pub danmaku_connected: bool,
+    pub danmaku_state: String,
     pub danmaku_status_label: String,
     pub danmaku_status_detail: String,
     pub danmaku_room_id: String,
@@ -580,9 +590,10 @@ pub(crate) fn build_snapshot_from_view(
     let settings = parse_settings(settings_value);
     let room_id = settings.room_id.clone();
     let danmaku = view.danmaku;
-    let danmaku_events = parse_danmaku_events(danmaku);
+    let mut danmaku_events = parse_danmaku_events(danmaku);
     let mut workflow = parse_workflow(view.workflow);
     reconcile_workflow(&mut workflow, &queue);
+    enrich_danmaku_events(&mut danmaku_events, &workflow);
     let (danmaku_status_label, danmaku_status_detail) = if room_id.trim().is_empty() {
         (
             danmaku
@@ -693,6 +704,11 @@ pub(crate) fn build_snapshot_from_view(
             .get("connected")
             .and_then(Value::as_bool)
             .unwrap_or(false),
+        danmaku_state: danmaku
+            .get("state")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string(),
         danmaku_status_label,
         danmaku_status_detail,
         danmaku_room_id: room_id,
@@ -759,11 +775,92 @@ pub(crate) fn parse_danmaku_events(value: &Value) -> Vec<DanmakuEventData> {
                         rule_hit: string_field(item, "ruleHit"),
                         final_action: string_field(item, "finalAction"),
                         failure_reason: string_field(item, "failureReason"),
+                        final_status_key: String::new(),
+                        is_request: item.get("kind").and_then(Value::as_str).unwrap_or("chat")
+                            != "chat",
+                        is_blocked: matches!(
+                            item.get("decision").and_then(Value::as_str).unwrap_or(""),
+                            "roomBlocked"
+                                | "per-user-cap"
+                                | "duplicate"
+                                | "duplicate-song"
+                                | "locked"
+                        ),
+                        is_auto_approved: item.get("decision").and_then(Value::as_str)
+                            == Some("auto"),
+                        is_needs_review: item.get("decision").and_then(Value::as_str)
+                            == Some("pending"),
+                        is_queued: false,
+                        is_rejected: false,
+                        is_connection: false,
+                        search_text: String::new(),
                     })
                 })
                 .collect()
         })
         .unwrap_or_default()
+}
+
+/// Adds the derived fields used by the full event filters and search. The final
+/// action is joined against the reconciled workflow so a pending request that is
+/// later approved or rejected updates its classification in place.
+pub(crate) fn enrich_danmaku_events(events: &mut [DanmakuEventData], workflow: &WorkflowSnapshot) {
+    for event in events {
+        let request_id = event.request_id.trim();
+        let item_id = event.item_id.trim();
+        let latest = if request_id.is_empty() && item_id.is_empty() {
+            None
+        } else {
+            workflow
+                .items
+                .iter()
+                .filter(|item| {
+                    (!request_id.is_empty() && item.request_id == request_id)
+                        || (!item_id.is_empty() && item.item_id == item_id)
+                })
+                .max_by_key(|item| item.updated_at.max(item.requested_at))
+        };
+        event.is_request = event.kind != "chat";
+        event.is_blocked = matches!(
+            event.decision.as_str(),
+            "roomBlocked" | "per-user-cap" | "duplicate" | "duplicate-song" | "locked"
+        );
+        event.is_auto_approved = event.decision == "auto";
+        event.is_needs_review = event.decision == "pending";
+        event.is_connection = false;
+        event.is_queued = false;
+        event.is_rejected = false;
+        event.final_status_key = latest
+            .map(|item| item.status_key.clone())
+            .unwrap_or_default();
+        if let Some(item) = latest {
+            event.is_queued = matches!(
+                item.status_key.as_str(),
+                "accepted" | "playing" | "completed"
+            );
+            event.is_rejected = item.status_key == "failed" && item.reason.contains("拒绝");
+        }
+        let workflow_title = latest.map(|item| item.title.as_str()).unwrap_or("");
+        let workflow_reason = latest.map(|item| item.reason.as_str()).unwrap_or("");
+        event.search_text = [
+            event.nick.as_str(),
+            event.raw_text.as_str(),
+            event.text.as_str(),
+            event.label.as_str(),
+            event.event_id.as_str(),
+            event.request_id.as_str(),
+            event.item_id.as_str(),
+            event.recognition.as_str(),
+            event.rule_hit.as_str(),
+            workflow_title,
+            workflow_reason,
+        ]
+        .into_iter()
+        .filter(|value| !value.trim().is_empty())
+        .collect::<Vec<_>>()
+        .join("\n")
+        .to_lowercase();
+    }
 }
 
 pub(crate) fn parse_workflow(value: &Value) -> WorkflowSnapshot {
@@ -1872,6 +1969,72 @@ mod tests {
         assert_eq!(events[0].rule_hit, "自动通过规则命中");
         assert_eq!(events[0].final_action, "已自动进入队列");
         assert_eq!(events[1].raw_text, "旧格式弹幕");
+    }
+
+    #[test]
+    fn danmaku_classification_and_search_text_follow_workflow_outcomes() {
+        let mut events = parse_danmaku_events(&json!({
+            "recentEvents": [
+                {
+                    "kind": "song_request", "label": "自动点歌", "text": "排队 晴天",
+                    "rawText": "排队 晴天", "nick": "小舟", "requestId": "req-2",
+                    "eventId": "evt-2", "decision": "auto", "recognition": "歌曲 · 晴天"
+                },
+                {
+                    "kind": "chat", "label": "弹幕", "text": "小舟：晚上好",
+                    "rawText": "晚上好", "nick": "小舟", "decision": "ignored"
+                },
+                {
+                    "kind": "song_request", "label": "待审核点歌", "text": "排队 夜曲",
+                    "rawText": "排队 夜曲", "nick": "阿晴", "requestId": "req-3",
+                    "eventId": "evt-3", "decision": "pending"
+                },
+                {
+                    "kind": "song_request", "label": "点歌判断", "text": "排队 叶子",
+                    "rawText": "排队 叶子", "nick": "小柠檬", "decision": "per-user-cap"
+                },
+                {
+                    "kind": "song_request", "label": "待审核点歌", "text": "排队 海阔天空",
+                    "rawText": "排队 海阔天空", "nick": "松果", "requestId": "req-4",
+                    "eventId": "evt-4", "decision": "pending"
+                }
+            ]
+        }));
+        let workflow = parse_workflow(&json!({
+            "items": [
+                {"itemId": "q_2", "requestId": "req-2", "title": "晴天", "status": "accepted"},
+                {"itemId": "request_req-3", "requestId": "req-3", "title": "夜曲", "status": "failed", "reason": "主播拒绝了这条点歌"},
+                {"itemId": "q_4", "requestId": "req-4", "title": "海阔天空", "status": "skipped"}
+            ]
+        }));
+        enrich_danmaku_events(&mut events, &workflow);
+
+        assert!(events[0].is_request);
+        assert!(events[0].is_auto_approved);
+        assert!(events[0].is_queued);
+        assert!(!events[0].is_rejected);
+        assert_eq!(events[0].final_status_key, "accepted");
+        assert!(events[0].search_text.contains("小舟"));
+        assert!(events[0].search_text.contains("req-2"));
+        assert!(events[0].search_text.contains("晴天"));
+
+        assert!(!events[1].is_request);
+        assert!(!events[1].is_auto_approved);
+
+        assert!(events[2].is_needs_review);
+        assert!(events[2].is_rejected);
+        assert!(!events[2].is_queued);
+        assert_eq!(events[2].final_status_key, "failed");
+        assert!(events[2].search_text.contains("主播拒绝了这条点歌"));
+
+        assert!(events[3].is_blocked);
+        assert!(events[3].is_request);
+        assert!(!events[3].is_needs_review);
+
+        assert!(events[4].is_needs_review);
+        assert!(!events[4].is_queued);
+        assert!(!events[4].is_rejected);
+        assert_eq!(events[4].final_status_key, "skipped");
     }
 
     #[test]

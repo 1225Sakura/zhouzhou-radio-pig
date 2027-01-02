@@ -3,6 +3,7 @@ mod bridge;
 mod config;
 mod console;
 mod error;
+mod health;
 mod hotkeys;
 mod lyrics;
 mod model;
@@ -16,6 +17,7 @@ pub use bridge::{ConsoleBridge, ConsoleCommand};
 pub use config::{ConsoleConfig, ExternalUrlOpener, SystemUrlOpener};
 pub use console::{run_console, ConsoleApp, ConsoleWindow, DesktopError};
 pub use error::ConsoleError;
+pub use health::{HostFix, HostHealthProvider};
 pub use hotkeys::{
     action_for_key, is_supported_key, normalize_key, HotkeyBinding, HotkeyRegistration,
     HotkeyRegistry,

@@ -856,68 +856,10 @@ async fn health(State(context): State<ServerContext>) -> Response {
     )
 }
 
-async fn diagnostics_get(State(context): State<ServerContext>) -> Response {
-    let now = now_ms();
-    let (
-        room_configured,
-        dyhub_secret_configured,
-        proxy_configured,
-        auto_start_on_live,
-        overlay_fit,
-        state_status,
-        queue_count,
-        pending_count,
-        suspended_count,
-        current_present,
-        completed_song_count,
-        danmaku_stats,
-        last_danmaku_at,
-        sensitive_values,
-    ) = {
-        let runtime = context.runtime.lock().await;
-        let settings = runtime.settings();
-        let view = runtime.view(now);
-        let state = view.get("state").cloned().unwrap_or(Value::Null);
-        let room_configured = configured_value_text(settings.pointer("/anchor/roomId")).is_some();
-        let dyhub_secret_configured = settings
-            .get("dyhubSecret")
-            .and_then(Value::as_str)
-            .is_some_and(|value| !value.trim().is_empty());
-        let proxy_configured = proxy_is_configured(settings);
-        let auto_start_on_live = settings
-            .get("autoStartOnLive")
-            .and_then(Value::as_bool)
-            .unwrap_or(true);
-        let overlay_fit = settings
-            .get("overlayFit")
-            .and_then(Value::as_bool)
-            .unwrap_or(true);
-        let state_status = state
-            .get("status")
-            .and_then(Value::as_str)
-            .unwrap_or("unknown")
-            .to_string();
-        let queue_count = array_len(state.get("queue"));
-        let pending_count = array_len(state.get("pending"));
-        let suspended_count = array_len(state.get("suspended"));
-        let current_present = state.get("current").is_some_and(|value| !value.is_null());
-        let completed_song_count = array_len(state.get("sung"));
-        let danmaku_stats = runtime.danmaku_stats();
-        let last_danmaku_at = runtime
-            .last_danmaku_at()
-            .iter()
-            .map(|(source, at)| (source.clone(), *at))
-            .collect();
-        let mut sensitive_values = Vec::new();
-        if let Some(secret) = settings.get("dyhubSecret").and_then(Value::as_str) {
-            if !secret.trim().is_empty() {
-                sensitive_values.push(secret.to_string());
-            }
-        }
-        if let Some(room) = configured_value_text(settings.pointer("/anchor/roomId")) {
-            sensitive_values.push(room);
-        }
-        (
+impl ServerContext {
+    /// Builds the same redacted diagnostics report served by `GET /diagnostics`.
+    pub async fn diagnostics_report(&self, now: i64) -> Value {
+        let (
             room_configured,
             dyhub_secret_configured,
             proxy_configured,
@@ -932,34 +874,127 @@ async fn diagnostics_get(State(context): State<ServerContext>) -> Response {
             danmaku_stats,
             last_danmaku_at,
             sensitive_values,
-        )
-    };
-    let danmaku_status = context.host.danmaku_status();
-    let dyhub_status = context.host.dyhub_status();
-    let obs_status = context.host.obs_status();
-    let diagnostics = diagnostics::build(diagnostics::DiagnosticsInput {
-        now,
-        room_configured,
-        dyhub_secret_configured,
-        proxy_configured,
-        auto_start_on_live,
-        overlay_fit,
-        state_status,
-        queue_count,
-        pending_count,
-        suspended_count,
-        current_present,
-        completed_song_count,
-        danmaku_stats,
-        last_danmaku_at,
-        danmaku_status,
-        dyhub_status,
-        obs_status,
-        sensitive_values,
-    });
-    json_response(StatusCode::OK, diagnostics)
+        ) = {
+            let runtime = self.runtime.lock().await;
+            let settings = runtime.settings();
+            let view = runtime.view(now);
+            let state = view.get("state").cloned().unwrap_or(Value::Null);
+            let room_configured =
+                configured_value_text(settings.pointer("/anchor/roomId")).is_some();
+            let dyhub_secret_configured = settings
+                .get("dyhubSecret")
+                .and_then(Value::as_str)
+                .is_some_and(|value| !value.trim().is_empty());
+            let proxy_configured = proxy_is_configured(settings);
+            let auto_start_on_live = settings
+                .get("autoStartOnLive")
+                .and_then(Value::as_bool)
+                .unwrap_or(true);
+            let overlay_fit = settings
+                .get("overlayFit")
+                .and_then(Value::as_bool)
+                .unwrap_or(true);
+            let state_status = state
+                .get("status")
+                .and_then(Value::as_str)
+                .unwrap_or("unknown")
+                .to_string();
+            let queue_count = array_len(state.get("queue"));
+            let pending_count = array_len(state.get("pending"));
+            let suspended_count = array_len(state.get("suspended"));
+            let current_present = state.get("current").is_some_and(|value| !value.is_null());
+            let completed_song_count = array_len(state.get("sung"));
+            let danmaku_stats = runtime.danmaku_stats();
+            let last_danmaku_at = runtime
+                .last_danmaku_at()
+                .iter()
+                .map(|(source, at)| (source.clone(), *at))
+                .collect();
+            let mut sensitive_values = Vec::new();
+            if let Some(secret) = settings.get("dyhubSecret").and_then(Value::as_str) {
+                if !secret.trim().is_empty() {
+                    sensitive_values.push(secret.to_string());
+                }
+            }
+            if let Some(room) = configured_value_text(settings.pointer("/anchor/roomId")) {
+                sensitive_values.push(room);
+            }
+            (
+                room_configured,
+                dyhub_secret_configured,
+                proxy_configured,
+                auto_start_on_live,
+                overlay_fit,
+                state_status,
+                queue_count,
+                pending_count,
+                suspended_count,
+                current_present,
+                completed_song_count,
+                danmaku_stats,
+                last_danmaku_at,
+                sensitive_values,
+            )
+        };
+        let danmaku_status = self.host.danmaku_status();
+        let dyhub_status = self.host.dyhub_status();
+        let obs_status = self.host.obs_status();
+        let diagnostics = diagnostics::build(diagnostics::DiagnosticsInput {
+            now,
+            room_configured,
+            dyhub_secret_configured,
+            proxy_configured,
+            auto_start_on_live,
+            overlay_fit,
+            state_status,
+            queue_count,
+            pending_count,
+            suspended_count,
+            current_present,
+            completed_song_count,
+            danmaku_stats,
+            last_danmaku_at,
+            danmaku_status,
+            dyhub_status,
+            obs_status,
+            sensitive_values,
+        });
+        diagnostics
+    }
+
+    /// Re-applies the latest OBS overlay bounds. Unlike the legacy HTTP route,
+    /// this native entry point explicitly rejects a missing bounds report.
+    pub async fn diagnostic_fix_obs_sync_bounds(&self) -> Result<Value, String> {
+        let bounds = self.last_bounds.lock().await.clone();
+        let Some(bounds) = bounds else {
+            return Err("叠层边界尚未上报：请先在 OBS 中显示或刷新叠层，再重新检测".to_string());
+        };
+        let fit = self.host.obs_sync_bounds(&bounds)?;
+        Ok(json!({"ok": true, "boundsAvailable": true, "fit": fit}))
+    }
+
+    /// Requests a DyHub reconnect/probe without exposing the raw host payload
+    /// (which can contain the configured room identifier).
+    pub fn diagnostic_fix_dyhub_reconnect(&self) -> Result<Value, String> {
+        let value = self.host.reconnect_dyhub();
+        let configured = value
+            .get("configured")
+            .and_then(Value::as_bool)
+            .unwrap_or(false);
+        if !configured {
+            return Err("DyHub 尚未配置，无法执行重连".to_string());
+        }
+        let reachable = value
+            .get("reachable")
+            .and_then(Value::as_bool)
+            .unwrap_or(false);
+        Ok(json!({"ok": true, "requested": true, "reachable": reachable}))
+    }
 }
 
+async fn diagnostics_get(State(context): State<ServerContext>) -> Response {
+    json_response(StatusCode::OK, context.diagnostics_report(now_ms()).await)
+}
 fn platform_display() -> String {
     format!("{}-{}", std::env::consts::OS, std::env::consts::ARCH)
 }

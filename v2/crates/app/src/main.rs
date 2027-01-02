@@ -3,6 +3,7 @@
 
 mod bootstrap;
 mod host;
+mod host_health;
 mod persistence;
 mod update;
 
@@ -417,6 +418,7 @@ async fn run() -> Result<(), String> {
     .with_host(host_for_context)
     .with_shutdown(shutdown_tx.clone())
     .with_last_bounds(last_bounds);
+    let health_context = context.clone();
     let router: Router = build_router(context);
     log_line(
         &cli.data_dir,
@@ -489,9 +491,13 @@ async fn run() -> Result<(), String> {
                     lyrics_api_url: lyrics_api_url.clone(),
                     ..ConsoleConfig::default()
                 };
+                let health_provider: Arc<dyn zhouzhou_desktop_ui::HostHealthProvider> = Arc::new(
+                    host_health::NativeHealthProvider::new(health_context, ui_handle.clone()),
+                );
                 let bridge = Arc::new(
                     ConsoleBackend::new(ui_runtime, ui_handle.clone())
                         .with_reconnect(Arc::new(move || ui_host.reconnect_native_listener()))
+                        .with_host_health(health_provider)
                         .with_data_dir(data_dir)
                         .with_host_warning(warning_rx)
                         .with_artwork(frame_dir, zhouzhou_platform_windows::choose_artwork)

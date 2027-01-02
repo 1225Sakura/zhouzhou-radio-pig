@@ -13,6 +13,7 @@ use zhouzhou_domain::{song_title, SongLibrary, Status};
 
 use crate::config::{ConsoleConfig, ExternalUrlOpener, SystemUrlOpener};
 use crate::error::ConsoleError;
+use crate::health::{HostFix, HostHealthProvider};
 use crate::hotkeys::{
     action_for_key, is_supported_key, normalize_key, HotkeyBinding, HotkeyRegistration,
     HotkeyRegistry,
@@ -207,6 +208,7 @@ pub struct ConsoleBackend {
     hotkeys: Arc<Mutex<HotkeyRegistry>>,
     url_opener: Arc<dyn ExternalUrlOpener>,
     host_warning: Option<tokio::sync::watch::Receiver<String>>,
+    host_health: Option<Arc<dyn HostHealthProvider>>,
     library_cache: Arc<RwLock<Option<CachedLibrary>>>,
 }
 
@@ -225,6 +227,7 @@ impl ConsoleBackend {
             hotkeys: Arc::new(Mutex::new(HotkeyRegistry::default())),
             url_opener: Arc::new(SystemUrlOpener),
             host_warning: None,
+            host_health: None,
             frame_dir: None,
             export_dir: None,
             data_dir: None,
@@ -336,6 +339,31 @@ impl ConsoleBackend {
     ) -> Self {
         self.reconnect_handler = Some(handler);
         self
+    }
+
+    pub fn with_host_health(mut self, provider: Arc<dyn HostHealthProvider>) -> Self {
+        self.host_health = Some(provider);
+        self
+    }
+
+    pub fn host_health(&self) -> Result<Value, ConsoleError> {
+        match self.host_health.as_ref() {
+            Some(provider) => provider.health(),
+            None => Err(ConsoleError::new(
+                "host-health-unavailable",
+                "此控制台未接入宿主诊断",
+            )),
+        }
+    }
+
+    pub fn run_host_fix(&self, fix: HostFix) -> Result<Value, ConsoleError> {
+        match self.host_health.as_ref() {
+            Some(provider) => provider.run_fix(fix),
+            None => Err(ConsoleError::new(
+                "host-health-unavailable",
+                "此控制台未接入宿主诊断修复",
+            )),
+        }
     }
 
     pub(crate) fn frame_directory(&self) -> Option<std::path::PathBuf> {

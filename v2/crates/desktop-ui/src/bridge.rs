@@ -1,5 +1,6 @@
 use crate::backend::{ActionReceipt, ConsoleBackend, LibrarySongInput, SettingsInput};
 use crate::error::ConsoleError;
+use crate::health::HostFix;
 use crate::lyrics::{
     LyricsCatalogData, LyricsImportInput, LyricsImportReceipt, LyricsPanelData, LyricsPreviewMode,
     LyricsResolveRequest, LyricsSnapshot,
@@ -132,6 +133,26 @@ pub trait ConsoleBridge: Send + Sync + 'static {
 
     fn hotkey_warning(&self) -> Option<String> {
         None
+    }
+
+    /// Returns the redacted host diagnostics report. Providers are injected by
+    /// the native app; environments without one must surface an explicit
+    /// unavailable state instead of pretending all connectors are healthy.
+    fn host_health(&self) -> Result<serde_json::Value, ConsoleError> {
+        Err(ConsoleError::new(
+            "host-health-unavailable",
+            "此控制台未接入宿主诊断",
+        ))
+    }
+
+    /// Runs one of the two safe host repair actions. Callers must re-read
+    /// [`Self::host_health`] after this returns; a successful request does not
+    /// prove the connector has finished reconnecting.
+    fn run_host_fix(&self, _fix: HostFix) -> Result<serde_json::Value, ConsoleError> {
+        Err(ConsoleError::new(
+            "host-health-unavailable",
+            "此控制台未接入宿主诊断修复",
+        ))
     }
 }
 
@@ -279,6 +300,14 @@ impl ConsoleBridge for ConsoleBackend {
 
     fn hotkey_warning(&self) -> Option<String> {
         ConsoleBackend::hotkey_warning(self)
+    }
+
+    fn host_health(&self) -> Result<serde_json::Value, ConsoleError> {
+        ConsoleBackend::host_health(self)
+    }
+
+    fn run_host_fix(&self, fix: HostFix) -> Result<serde_json::Value, ConsoleError> {
+        ConsoleBackend::run_host_fix(self, fix)
     }
 }
 
@@ -443,6 +472,40 @@ mod tests {
             ConsoleBridge::dispatch(&backend, ConsoleCommand::Hotkey("F1".to_string()), 1_100)
                 .unwrap_err();
         assert_eq!(error.code, "queue-empty");
+    }
+
+    struct FakeHealth;
+
+    impl crate::health::HostHealthProvider for FakeHealth {
+        fn health(&self) -> Result<serde_json::Value, ConsoleError> {
+            Ok(json!({"summary": {"ok": 1, "warn": 0, "error": 0}}))
+        }
+
+        fn run_fix(&self, fix: HostFix) -> Result<serde_json::Value, ConsoleError> {
+            Ok(json!({
+                "ok": true,
+                "fix": match fix {
+                    HostFix::ReconnectDyHub => "reconnect",
+                    HostFix::SyncObsBounds => "sync-bounds",
+                }
+            }))
+        }
+    }
+
+    #[test]
+    fn host_health_is_optional_and_forwards_injected_provider() {
+        let (_runtime, plain) = backend();
+        let error = ConsoleBridge::host_health(&plain).unwrap_err();
+        assert_eq!(error.code, "host-health-unavailable");
+
+        let (_runtime, backend) = backend();
+        let backend = backend.with_host_health(Arc::new(FakeHealth));
+        let report = ConsoleBridge::host_health(&backend).unwrap();
+        assert_eq!(report["summary"]["ok"], 1);
+        let reconnect = ConsoleBridge::run_host_fix(&backend, HostFix::ReconnectDyHub).unwrap();
+        assert_eq!(reconnect["fix"], "reconnect");
+        let bounds = ConsoleBridge::run_host_fix(&backend, HostFix::SyncObsBounds).unwrap();
+        assert_eq!(bounds["fix"], "sync-bounds");
     }
 
     fn bridge_dispatch(backend: &ConsoleBackend, command: ConsoleCommand) -> String {
