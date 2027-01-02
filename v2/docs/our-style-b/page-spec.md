@@ -1,6 +1,6 @@
 # 舟粥电台 v2 · Style B 页面规格（v0.1.5）
 
-> 性质：静态稿页面规格与验收口径，不是产品实现说明。**用户已确认 S1+P1+O1+V1：A2 静态稿已通过；B2 后端补口与 I2 Style B 前端均已完成（445 个测试通过，见 README.md §10 后记与 docs/our-decisions.md）；`i2-style-b` 已合并进 `main`（`b10c243`），产品当前运行界面为 Style B。V1 真实验收仍待进行。**
+> 性质：静态稿页面规格与验收口径，不是产品实现说明。**用户已确认 S1+P1+O1+V1：A2 静态稿已通过；B2 后端补口与 I2 Style B 前端均已完成（445 个测试通过，见 README.md §10 后记与 docs/our-decisions.md）；`i2-style-b` 已合并进 `main`（`b10c243`），产品当前运行界面为 Style B。V1 真实 OBS/歌词叠层验收已部分完成，详见 [验收记录](../acceptance/2027-01-02-v1.md)。**
 > 参考基线：`Ling-OuO/zhouzhou-native` v0.1.5（`340bfd3`）；`v2/Cargo.toml` 当前版本 `0.1.5`。本文件替代旧 v0.1.1 规格；与旧 README/旧规格冲突时，以本文件与当前静态稿为准。
 > 文件索引见 [README.md](README.md)；只读证据见 [reference-v015-feature-map.md](reference-v015-feature-map.md)。
 
