@@ -27,15 +27,15 @@
 - 合并保留本仓库定制：默认数据根 `%LOCALAPPDATA%\舟粥电台\data`、移除旧数据入口/迁移模块与文档、自更新检查指向本仓库 `1225Sakura/zhouzhou-radio-pig`。
 - 叠加的参考功能包括：队列挂起/恢复、歌词查询与本地导入、独立歌词叠层与预设、实时请求反馈、OBS 队列滚动、桌面更新流程、连接器诊断/修复与便携打包校验。
 - 验证：实际 `v2/` 全量 `cargo test --workspace --all-targets` **426 通过**（1 ignored），`cargo fmt --all -- --check` 通过，`cargo clippy --workspace --all-targets -- -D warnings` 通过。
-- **B2 待实现**：参考 v0.1.5 已自带更新、歌词、诊断后端与相关桥接；静态稿中仍有超出参考原生 UI/bridge 的目标（原生诊断检测与安全修复、显式保存/撤回、统计读取失败保留上次数据、弹幕完整分类筛选、跨场累计复盘字段等），已在 `page-spec.md §4` 列为 B2 目标，尚未写实现。
-- **A2 静态稿已完成（待用户确认）**：`docs/our-style-b/` 已按 v0.1.5 更新并补齐：14 张页面稿、13 组状态板、14 张窄窗稿（980×610，含总览与曲库空态）、2 张弹窗规范板；叠层编辑已按新口径重做为 `page-overlay-style`（只做样式面板与歌词版预设，不含任何位置/大小/拖拽控件）。产品 UI 仍为参考 Fluent，I2 尚未开始。
+- **B2 后端补口已完成（P1）**：native host health bridge（`diagnostics_report`、两类安全修复、`HostHealthProvider`/`host_health`/`run_host_fix`、App 注入）；OBS `port`/`passwordConfigured` 安全元数据；`DanmakuEventData` 分类/搜索字段与 `danmaku_state`；domain `ReviewStatistics`、`review`/`currentReview`、统计 `has_data`/`error` 和 `ConsoleBackend` 上次有效回退。全量 445 测试通过、Clippy 通过。B2-3/7 的保存/撤回/立即应用已有后端回调；B2-9/10 为纯 UI，I2 统一绑定。实现提交：`0ae2938`、`de7a1fd`（含 `d7a8996`）、`2c22ec7`。
+- **A2 静态稿已确认（S1）**：`docs/our-style-b/` 已按 v0.1.5 更新并补齐：14 张页面稿、13 组状态板、14 张窄窗稿（980×610，含总览与曲库空态）、2 张弹窗规范板；叠层编辑已按新口径重做为 `page-overlay-style`（只做样式面板与歌词版预设，不含任何位置/大小/拖拽控件）。产品 UI 仍为参考 Fluent，I2 尚未开始。
 - 叠层运行口径：`v2/assets/overlay` 已随 v0.1.5 对齐为参考的旧版叠层适配器（保留浅色玻璃随身听视觉，不套 Style B），并新增独立 `/lyrics-overlay` 与歌词预设；`使用/overlay` 旧文件保留未改。旧版叠层适配器包含请求反馈、滚动队列、丝带避让等新能力。
 - 产品 Slint UI **尚未改造**：当前运行界面仍是参考项目 v0.1.5 的 Fluent 风格；这符合 S3/A2/T3。
 - 旧自研 v2 代码保存在本地/远程备份分支 `pre-l3-v2`（74ce356 及之前历史），不再作为主线。
 
 ## 下一阶段
 
-1. 用户确认 `docs/our-style-b/` 中的 v0.1.5 Style B 静态稿（14 张页面稿、13 组状态板、14 张窄窗、2 张弹窗规范板）或指出逐页修改项。
-2. B2：按 `page-spec.md §4` 补齐原生诊断 bridge 与安全修复、显式保存/撤回、统计错误保留、弹幕分类筛选与相关聚合字段；未实现的控件不得伪装为可用，若某项目决定不做需同步降级静态稿和规格。
-3. A2 确认后按 I2 编写新的 Style B Slint 前端：先设计令牌/通用控件，再逐页替换 `ui.rs`，保持 `console.rs`、`model.rs`、`backend.rs` 与 SQLite 主链路；叠层样式页实现时过滤位置字段并按样式面板范围落地；全部页面完成并逐页视觉验收后才切换主界面（T3）。
-4. 完成真实 OBS、外网歌词、文件对话框、跨版本自更新等尚属参考未验收项的实机验证，并把实际结果写回文档。
+1. 按 I2 编写新的 Style B Slint 前端：先设计令牌/通用控件，再逐页替换 `ui.rs`，保持 `console.rs`、`model.rs`、`backend.rs` 与 SQLite 主链路。
+2. I2 逐页绑定已完成的 B2 后端：原生诊断检测/安全修复、显式保存/撤回、快捷键立即应用、统计错误保留与跨场复盘、弹幕搜索/分类筛选/完整日志入口、设置状态卡、总览链路卡、非法色值行内提示；叠层样式页过滤位置字段并按样式面板范围落地。
+3. 按 T3，全部页面完成 Style B 并逐页视觉验收后才切换主界面。
+4. 按 V1，在 B2/I2 完成后做 OBS、外网歌词、Windows 文件对话框、DyHub/OBS WebSocket、跨版本自更新与便携包的实机验收，并把实际结果写回文档。

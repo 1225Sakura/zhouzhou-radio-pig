@@ -1,12 +1,12 @@
 # 舟粥电台 · Style B 静态稿总索引（v0.1.5）
 
-> 更新：2027-01-02。**状态：A2 静态稿（页面、空/错/冲突状态板、窄窗、弹窗规范板）已按 v0.1.5 补齐，待用户确认；B2 补口仅以「B2 目标 / 待接入」标注，尚未写产品 UI；I2 尚未开始。产品当前运行界面仍是参考项目 v0.1.5 的 Fluent 风格，不是 Style B。**
+> 更新：2027-01-02。**状态：用户已确认 S1+P1+O1+V1；A2 静态稿已通过；B2 后端补口已完成（445 个测试通过，见 §10 后记与 `docs/our-decisions.md`）；I2 尚未开始。产品当前运行界面仍是参考项目 v0.1.5 的 Fluent 风格，不是 Style B。**
 > 参考基线：`Ling-OuO/zhouzhou-native` v0.1.5（`340bfd3`）；我方 `v2` 工作区 `Cargo.toml` 版本为 `0.1.5`。本目录只承载视觉/布局/状态目标，不表示参考后端已经全部接入，更不表示产品 UI 已改造。
 
 ## 1. 状态与边界
 
-- **A2 已完成、待确认**：v0.1.5 新功能落点与空/错/冲突/窄窗状态已补齐；确认前不开始 I2。
-- **B2 是设计目标**：更新、歌词/独立歌词叠层、诊断等后端已在参考 v0.1.5 实现；原生诊断检测/修复、直播设置显式保存/撤回等属于我方补口，静态稿中标注为「B2 目标 / 待接入」，参考实现没有的原生 bridge 不能当作已有能力。详见 §10 与 [page-spec.md](page-spec.md) §4。
+- **A2 已确认（S1）**：v0.1.5 新功能落点与空/错/冲突/窄窗状态已补齐；静态稿通过后进入 B2 后端，现已完成。
+- **B2 后端已完成（P1）**：原生诊断检测/安全修复 bridge、OBS 安全元数据、弹幕分类与搜索字段、统计错误保留与跨场累计分项均已实现（445 个测试通过）；显式保存/撤回与快捷键立即应用的现有后端回调已足够。静态稿和 §10 表格中保留的「B2 目标 / 待接入」标签现在表示 **I2 尚未绑定 UI**，不代表后端缺失。详见 §10 后记与 [page-spec.md](page-spec.md) §4。
 - **状态板、窄窗、弹窗规范板均为设计稿**：用于定义目标体验与验收口径，不是运行截图；其中的数字、歌名、昵称、场次均为合成示例，**不保证跨页一致**。
 - **未验收边界**：真实 OBS 渲染（请求反馈卡、固定前两首滚动队列、丝带避让、歌词叠层高亮）、真实外网歌词/元数据来源、Windows 文件对话框、真实 DyHub/SDK/OBS WebSocket 联调、跨正式版本自更新与回滚、真实便携包校验，均未在本轮验收。
 - **旧 v0.1.1 稿只作历史**：早期风格板（`mockup-overview.html`、`mockup-overview-empty.html`、`mockup-library.html`）与历史截图（`overview-1380x880.png`、`overview-1100x760.png`、`overview-empty-1380x880.png`、`library-1380x880.png`）是 v0.1.1 风格过程稿，不承担 v0.1.5 验收，不要与新稿混用。
@@ -116,7 +116,7 @@
 - **保存/撤回/冲突**：已保存/未保存、其他编辑器已修改的冲突提示与「覆盖并保存」、保存失败保留草稿、复制地址成功/失败、浏览器预览失败、地址不可用、输出隐藏/空队列等 12 个状态见 [叠层样式状态板](states-overlay-style.html)；保存/撤回/复制/浏览器预览/选图/歌词目录与预设桥接在参考 v0.1.5 已存在，本板不新增后端能力。I2 仍需在实现时过滤位置字段，并补非法自定义色值的行内提示。
 - **旧版输出新能力**：OBS 请求反馈卡、固定前两首滚动队列、丝带避让、隐藏/编辑/减少动效见 [叠层输出状态板](states-overlay-output.html)；真实 OBS 渲染未验收。
 
-## 10. B2 补口与尚未接入的能力（设计目标，不是已实现）
+## 10. B2 补口与 I2 绑定事项（后端已补齐，下表为 A2 时点的缺口分析）
 
 | 能力 | 静态稿呈现 | 参考 v0.1.5 现状 | 交付要求 |
 | --- | --- | --- | --- |
@@ -131,7 +131,9 @@
 | 总览「直播链路」聚合卡 | 直播/弹幕/OBS 三行状态与入口 | 参考无该组件；数据可由现有状态派生 | 作为聚合呈现绑定现有状态或拆回各页入口；OBS 连接状态需真实探测 |
 | 非法自定义色值行内提示 | 样式面板非法 hex 提示 | 参考回退默认色，不显示行内错误 | I2 实现时补行内提示，并与保存失败态一致 |
 
-> 说明：上表是当前静态稿中已识别、超出参考 v0.1.5 原生 UI/bridge 的部分；实现时若发现新的未接能力，应继续按「B2 目标/待接入」标注，不把目标写成已实现。详见 [page-spec.md](page-spec.md) §4。
+> **2027-01-02 后记（B2 后端已完成，P1）**：后端补口已实现，提交 `0ae2938`、`de7a1fd`、`2c22ec7`，全量 445 个测试通过。具体包括：`overlay_server::ServerContext::{diagnostics_report, diagnostic_fix_obs_sync_bounds, diagnostic_fix_dyhub_reconnect}`；`desktop-ui` 的 `HostFix`/`HostHealthProvider`、`ConsoleBridge::{host_health, run_host_fix}` 与 `ConsoleBackend::with_host_health`；`app::host_health::NativeHealthProvider` 注入；`ObsClient::connection_metadata()` 与诊断白名单的 `port`/`passwordConfigured`；`DanmakuEventData` 的 `is_*` 分类、`final_status_key`、`search_text` 和 `ConsoleSnapshot.danmaku_state`；domain `ReviewStatistics` 与 `Statistics.{review,current_review}`、`StatisticsSnapshot.{review,current_review,has_data,error}` 与 `ConsoleBackend` 上次有效统计回退。B2-3/7 的保存/撤回/立即应用只差 I2 按钮接线；B2-9/10 为纯 UI；静态稿中各按钮仍需 I2 绑定后才可用。
+>
+> > 说明：上表是当前静态稿中已识别、超出参考 v0.1.5 原生 UI/bridge 的部分；实现时若发现新的未接能力，应继续按「B2 目标/待接入」标注，不把目标写成已实现。详见 [page-spec.md](page-spec.md) §4。
 
 ## 11. 历史文件（v0.1.1，仅过程记录，不参与 v0.1.5 验收）
 
