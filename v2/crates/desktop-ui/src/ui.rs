@@ -712,7 +712,7 @@
                         }
                         ToggleField {
                             controlled: true;
-                            width: root.narrow ? 80px : 96px;
+                            width: root.narrow ? 80px : 108px;
                             label: root.narrow ? "审核" : "点歌审核";
                             checked: root.setting-review-enabled;
                             toggled => { root.switches-requested(root.accepting, !root.setting-review-enabled); }
