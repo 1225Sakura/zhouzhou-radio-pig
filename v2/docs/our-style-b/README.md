@@ -1,17 +1,17 @@
 # 舟粥电台 · Style B 静态稿总索引（v0.1.5）
 
-> 更新：2027-01-02。**状态：用户已确认 S1+P1+O1+V1；A2 静态稿已通过；B2 后端补口已完成（445 个测试通过，见 §10 后记与 `docs/our-decisions.md`）；I2 尚未开始。产品当前运行界面仍是参考项目 v0.1.5 的 Fluent 风格，不是 Style B。**
-> 参考基线：`Ling-OuO/zhouzhou-native` v0.1.5（`340bfd3`）；我方 `v2` 工作区 `Cargo.toml` 版本为 `0.1.5`。本目录只承载视觉/布局/状态目标，不表示参考后端已经全部接入，更不表示产品 UI 已改造。
+> 更新：2027-01-02。**状态：用户已确认 S1+P1+O1+V1；A2 静态稿已通过；B2 后端补口与 I2 Style B 前端均已完成（445 个测试通过，见 §10 后记与 `docs/our-decisions.md`）；`i2-style-b` 已合并进 `main`（`b10c243`），产品当前运行界面为 Style B。V1 真实环境验收仍待进行。**
+> 参考基线：`Ling-OuO/zhouzhou-native` v0.1.5（`340bfd3`）；我方 `v2` 工作区 `Cargo.toml` 版本为 `0.1.5`。本目录承载静态视觉/布局/状态目标与验收口径；I2 已落地到产品代码，产品当前为 Style B，状态边界见 `docs/our-decisions.md`。
 
 ## 1. 状态与边界
 
 - **A2 已确认（S1）**：v0.1.5 新功能落点与空/错/冲突/窄窗状态已补齐；静态稿通过后进入 B2 后端，现已完成。
-- **B2 后端已完成（P1）**：原生诊断检测/安全修复 bridge、OBS 安全元数据、弹幕分类与搜索字段、统计错误保留与跨场累计分项均已实现（445 个测试通过）；显式保存/撤回与快捷键立即应用的现有后端回调已足够。静态稿和 §10 表格中保留的「B2 目标 / 待接入」标签现在表示 **I2 尚未绑定 UI**，不代表后端缺失。详见 §10 后记与 [page-spec.md](page-spec.md) §4。
+- **B2 后端与 UI 绑定均已完成（P1 + I2）**：原生诊断检测/安全修复、OBS 安全元数据、弹幕分类与搜索字段、统计错误保留与跨场累计分项已实现；显式保存/撤回与快捷键立即应用已接到设置/规则/快捷键页。§10 表格与 `page-spec.md` §4 保留的是 A2 时点的缺口分析；其中「B2 目标 / 待接入」标签是历史标记，I2 已绑定对应 UI。详见 §10 后记与 `docs/our-decisions.md`。
 - **状态板、窄窗、弹窗规范板均为设计稿**：用于定义目标体验与验收口径，不是运行截图；其中的数字、歌名、昵称、场次均为合成示例，**不保证跨页一致**。
 - **未验收边界**：真实 OBS 渲染（请求反馈卡、固定前两首滚动队列、丝带避让、歌词叠层高亮）、真实外网歌词/元数据来源、Windows 文件对话框、真实 DyHub/SDK/OBS WebSocket 联调、跨正式版本自更新与回滚、真实便携包校验，均未在本轮验收。
 - **旧 v0.1.1 稿只作历史**：早期风格板（`mockup-overview.html`、`mockup-overview-empty.html`、`mockup-library.html`）与历史截图（`overview-1380x880.png`、`overview-1100x760.png`、`overview-empty-1380x880.png`、`library-1380x880.png`）是 v0.1.1 风格过程稿，不承担 v0.1.5 验收，不要与新稿混用。
 - **已撤回**：旧版 Style B「叠层编辑」稿已撤回，本目录不包含该文件；叠层编辑以本目录的 `page-overlay-style` 为准，不要恢复旧页面名。
-- 本轮只更新本 README 与 `page-spec.md`，未修改任何 HTML/PNG、参考仓库或 v2 产品代码。
+- 本目录的 HTML/PNG 仍是静态设计稿；I2 产品实现与测试结果以 `v2` 代码、`docs/our-decisions.md` 和最终提交为准。
 
 ## 2. 统一约定
 
@@ -113,10 +113,10 @@
 - **旧版 `/overlay` 保留基础视觉**：仍是我方旧版浅色玻璃随身听叠层适配器（v6 基础 + v0.1.5 适配），**不套 Style B 外观**；`v2/assets/overlay` 已是参考 v0.1.5 的旧版叠层适配器，供 `/overlay` 与叠层输出使用。
 - **样式面板，不是位置编辑器**：`page-overlay-style` 只承载叠层**样式**与必要预览/保存操作。**不含**距左 X/距顶 Y、水平居中、面板宽度、内部字号、插画距左/距顶/大小、盲盒揭晓条 X/Y/宽度/字号、画布拖动/缩放、拖拽把手与位置溢出警告；旧版的位置/大小在 OBS 中调整。字体在本稿固定为默认（歌名微软雅黑、计时 Consolas），不提供字体选择、盲盒区与教程区。
 - **样式面板包含**：旧版 4 形态（随身听/歌单/横带/竖长）、5 主题（樱花/薰衣草/薄荷/米色/自定义）+ 自定义主色/文字/底色 hex、背景不透明度、队列行数 3–5（超出固定前两首滚动，已唱最多 12 行）、每首时长、显示内容开关、唱片/波形与选图、面板装饰与丝带文字、全屏氛围粒子/数量/速度/帧率、插画添加/移除；**新增歌词版切线**：4 套预设选择与说明、歌词版 9:16 预览、复制带 preset 的 OBS 地址、默认透明与 `?preview=1` 说明、两个输出并存的说明。
-- **保存/撤回/冲突**：已保存/未保存、其他编辑器已修改的冲突提示与「覆盖并保存」、保存失败保留草稿、复制地址成功/失败、浏览器预览失败、地址不可用、输出隐藏/空队列等 12 个状态见 [叠层样式状态板](states-overlay-style.html)；保存/撤回/复制/浏览器预览/选图/歌词目录与预设桥接在参考 v0.1.5 已存在，本板不新增后端能力。I2 仍需在实现时过滤位置字段，并补非法自定义色值的行内提示。
+- **保存/撤回/冲突**：已保存/未保存、其他编辑器已修改的冲突提示与「覆盖并保存」、保存失败保留草稿、复制地址成功/失败、浏览器预览失败、地址不可用、输出隐藏/空队列等 12 个状态见 [叠层样式状态板](states-overlay-style.html)。I2 已按 `page-overlay-style` 过滤位置字段并补上非法自定义色值的字段级行内提示。
 - **旧版输出新能力**：OBS 请求反馈卡、固定前两首滚动队列、丝带避让、隐藏/编辑/减少动效见 [叠层输出状态板](states-overlay-output.html)；真实 OBS 渲染未验收。
 
-## 10. B2 补口与 I2 绑定事项（后端已补齐，下表为 A2 时点的缺口分析）
+## 10. B2 补口与 I2 绑定事项（历史缺口分析；后端与 UI 均已补齐）
 
 | 能力 | 静态稿呈现 | 参考 v0.1.5 现状 | 交付要求 |
 | --- | --- | --- | --- |
@@ -131,9 +131,11 @@
 | 总览「直播链路」聚合卡 | 直播/弹幕/OBS 三行状态与入口 | 参考无该组件；数据可由现有状态派生 | 作为聚合呈现绑定现有状态或拆回各页入口；OBS 连接状态需真实探测 |
 | 非法自定义色值行内提示 | 样式面板非法 hex 提示 | 参考回退默认色，不显示行内错误 | I2 实现时补行内提示，并与保存失败态一致 |
 
-> **2027-01-02 后记（B2 后端已完成，P1）**：后端补口已实现，提交 `0ae2938`、`de7a1fd`、`2c22ec7`，全量 445 个测试通过。具体包括：`overlay_server::ServerContext::{diagnostics_report, diagnostic_fix_obs_sync_bounds, diagnostic_fix_dyhub_reconnect}`；`desktop-ui` 的 `HostFix`/`HostHealthProvider`、`ConsoleBridge::{host_health, run_host_fix}` 与 `ConsoleBackend::with_host_health`；`app::host_health::NativeHealthProvider` 注入；`ObsClient::connection_metadata()` 与诊断白名单的 `port`/`passwordConfigured`；`DanmakuEventData` 的 `is_*` 分类、`final_status_key`、`search_text` 和 `ConsoleSnapshot.danmaku_state`；domain `ReviewStatistics` 与 `Statistics.{review,current_review}`、`StatisticsSnapshot.{review,current_review,has_data,error}` 与 `ConsoleBackend` 上次有效统计回退。B2-3/7 的保存/撤回/立即应用只差 I2 按钮接线；B2-9/10 为纯 UI；静态稿中各按钮仍需 I2 绑定后才可用。
+> **2027-01-02 后记（B2 后端已完成，P1）**：后端补口已实现，提交 `0ae2938`、`de7a1fd`、`2c22ec7`，全量 445 个测试通过。具体包括：`overlay_server::ServerContext::{diagnostics_report, diagnostic_fix_obs_sync_bounds, diagnostic_fix_dyhub_reconnect}`；`desktop-ui` 的 `HostFix`/`HostHealthProvider`、`ConsoleBridge::{host_health, run_host_fix}` 与 `ConsoleBackend::with_host_health`；`app::host_health::NativeHealthProvider` 注入；`ObsClient::connection_metadata()` 与诊断白名单的 `port`/`passwordConfigured`；`DanmakuEventData` 的 `is_*` 分类、`final_status_key`、`search_text` 和 `ConsoleSnapshot.danmaku_state`；domain `ReviewStatistics` 与 `Statistics.{review,current_review}`、`StatisticsSnapshot.{review,current_review,has_data,error}` 与 `ConsoleBackend` 上次有效统计回退。B2-3/7 的保存/撤回/立即应用与 B2-9/10 的 UI 均由 I2 完成（见下段）。
 >
-> > 说明：上表是当前静态稿中已识别、超出参考 v0.1.5 原生 UI/bridge 的部分；实现时若发现新的未接能力，应继续按「B2 目标/待接入」标注，不把目标写成已实现。详见 [page-spec.md](page-spec.md) §4。
+> **2027-01-02 后记（I2 完成并切换）**：Style B 前端已完成全页签、共享队列、待审核二级页、弹窗、歌词子页、叠层样式/歌词编辑器和窄窗适配；B2 的检测/安全修复、显式保存/撤回、统计错误与跨场复盘、弹幕分类/搜索、总览链路 OBS 状态、非法色值行内提示均已接入 UI。I2 在独立分支开发，全部页面完成后以合并提交 `b10c243` 切换 `main`；主分支验证 445 测试通过、fmt/Clippy 通过，`design_snapshots`（ignored）以运行时状态驱动并通过，生成三档分辨率截图到 `v2/target/tmp/design`。
+>
+> > 说明：上表是 A2 时点的历史缺口分析；I2 已把 B2 能力接入 UI，包含连接检测/两类安全修复、显式保存/撤回、统计错误与跨场复盘、弹幕分类/搜索、总览链路条 OBS 状态、叠层色值行内提示。后续若发现新的未接能力，应继续按「B2 目标/待接入」标注，不把目标写成已实现。详见 [page-spec.md](page-spec.md) §4 与 `docs/our-decisions.md`。
 
 ## 11. 历史文件（v0.1.1，仅过程记录，不参与 v0.1.5 验收）
 
@@ -151,4 +153,4 @@
 
 - 新增/撤回页面、状态板或窄窗时，同步更新本索引的相对链接与实际文件清单；不要保留指向不存在文件的链接。
 - 页面、状态板、窄窗的版本口径保持一致（v0.1.5）；B2 能力变化时同步更新本 README §10 与 [page-spec.md](page-spec.md) §4。
-- 用户确认 A2 前不开始 I2；产品 UI 仍是参考 v0.1.5 Fluent 风格，任何时候都不要用本目录的静态稿声称「UI 已改」。
+- 历史约束：A2 确认前不开始 I2；I2 完成后才按 T3 切换主界面。I2 已于 2027-01-02 完成并切换；本目录静态稿仍不是运行截图，运行界面状态以 `docs/our-decisions.md` 与合并提交为准。
