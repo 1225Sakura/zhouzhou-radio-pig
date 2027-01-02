@@ -76,7 +76,7 @@
     import { DesignTokens } from "design-tokens.slint";
     import { SongNames, SongTitle, TitleCount } from "widgets.slint";
     export { SongNames }
-    import { ActionButton, NavButton, MetricCard, TextField, ToggleField, SectionTitle, Label, Hint, Card, SaveRow, Field } from "widgets.slint";
+    import { ActionButton, NavButton, SideNavButton, MetricCard, TextField, ToggleField, SectionTitle, Label, Hint, Card, SaveRow, Field } from "widgets.slint";
     import { OverlayEditor, DockPreview, LyricsSettingsCard } from "editor.slint";
     export { OverlayDraft, SceneRect, Sticker } from "draft.slint";
 
@@ -542,107 +542,75 @@
             width: root.width;
             height: root.height;
             Rectangle {
-                width: root.narrow ? 172px : 190px;
+                width: root.narrow ? 92px : 236px;
                 background: DesignTokens.rail;
-                Rectangle { x: parent.width - 1px; width: 1px; background: DesignTokens.line; }
+                Rectangle { x: parent.width - 2px; width: 2px; height: parent.height; background: DesignTokens.cocoa; }
                 VerticalLayout {
-                    x: 0; y: 0; width: parent.width; height: parent.height;
-                    padding: root.narrow ? 8px : 12px; padding-top: 16px; padding-bottom: 12px; spacing: root.short-rail ? 2px : 4px;
-                    HorizontalLayout {
-                        height: 36px; padding-left: 12px; spacing: 12px;
-                        Rectangle { width: 36px; border-radius: 12px; background: DesignTokens.accent;
-                            Image { width: 22px; height: 22px; source: @image-url("icons/radio.svg"); colorize: white; }
+                    x: 0px; y: 0px; width: parent.width; height: parent.height;
+                    padding-left: root.narrow ? 12px : 14px;
+                    padding-right: root.narrow ? 12px : 14px;
+                    padding-top: 22px;
+                    padding-bottom: 14px;
+                    spacing: 4px;
+                    if !root.narrow : HorizontalLayout {
+                        height: 52px;
+                        padding-left: 4px;
+                        padding-right: 4px;
+                        spacing: 11px;
+                        Rectangle {
+                            width: 52px; height: 52px;
+                            border-radius: 18px;
+                            border-width: 2px; border-color: DesignTokens.cocoa;
+                            background: DesignTokens.paper;
+                            drop-shadow-offset-y: 4px; drop-shadow-blur: 0px; drop-shadow-color: DesignTokens.cocoa;
+                            Image { width: 34px; height: 34px; source: @image-url("styleb-assets/app-icon-64.png"); }
                         }
-                        Text { vertical-alignment: center; text: "舟粥电台"; font-weight: 700; font-size: 18px; color: DesignTokens.ink; horizontal-stretch: 1; }
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 3px;
+                            Text { text: "舟粥电台"; font-family: "ZCOOL KuaiLe"; font-size: 28px; color: DesignTokens.ink; }
+                            Text { text: "奶油色直播台"; font-size: 11px; font-weight: 700; color: DesignTokens.accent; }
+                        }
                     }
-                    Rectangle { height: root.short-rail ? 8px : 16px; }
-                    NavButton {
-                        label: "导播台"; compact: root.short-rail; icon: @image-url("icons/panels-top-left.svg");
-                        selected: root.tab == 0;
-                        clicked => { root.tab = 0; root.queue-section = 0; root.dock-tab = 0; }
-                    }
-                    NavButton {
-                        label: "点歌队列"; compact: root.short-rail; nested: true;
-                        selected: root.tab == 2 || root.tab == 1; hint: root.waiting-count;
-                        clicked => { root.queue-section = 0; root.tab = 2; }
-                    }
-                    NavButton {
-                        label: "待审核"; compact: root.short-rail; nested: true;
-                        selected: root.tab == 12; hint: root.pending-count;
-                        attention: root.pending-count > 0;
-                        clicked => { root.dock-tab = 0; root.tab = 12; }
-                    }
-                    NavButton {
-                        label: "弹幕事件"; compact: root.short-rail; nested: true;
-                        selected: root.tab == 9; hint: root.danmaku-event-count;
-                        clicked => { root.dock-tab = 1; root.tab = 9; }
-                    }
-                    NavButton {
-                        label: "本地曲库"; compact: root.short-rail; icon: @image-url("icons/library.svg");
-                        selected: root.tab == 3; hint: root.library-count;
-                        clicked => { root.tab = 3; }
-                    }
-                    NavButton {
-                        label: "场次统计"; compact: root.short-rail; icon: @image-url("icons/chart-no-axes-column.svg");
-                        selected: root.tab == 10;
-                        clicked => { root.tab = 10; }
-                    }
-                    NavButton {
-                        label: "点歌统计"; compact: root.short-rail; nested: true;
-                        selected: root.tab == 13;
-                        clicked => { root.tab = 13; }
-                    }
-                    NavButton {
-                        label: "直播管理"; compact: root.short-rail; nested: true;
-                        selected: root.tab == 11;
-                        clicked => { root.tab = 11; }
-                    }
-                    NavButton {
-                        label: "叠层编辑"; compact: root.short-rail; icon: @image-url("icons/monitor.svg");
-                        selected: root.tab == 7;
-                        clicked => { root.tab = 7; }
-                    }
-                    NavButton {
-                        label: "直播设置"; compact: root.short-rail; icon: @image-url("icons/settings.svg");
-                        selected: root.tab == 4;
-                        clicked => { root.tab = 4; }
-                    }
-                    NavButton {
-                        label: "点歌规则"; compact: root.short-rail; nested: true;
-                        selected: root.tab == 5;
-                        clicked => { root.tab = 5; }
-                    }
-                    NavButton {
-                        label: "快捷键"; compact: root.short-rail; nested: true;
-                        selected: root.tab == 6; hint: root.hotkey-warning != "" ? "!" : "";
-                        clicked => { root.tab = 6; }
-                    }
-                    NavButton {
-                        label: "关于与许可"; compact: root.short-rail; nested: true;
-                        hint: root.update-phase == "available" || root.update-phase == "ready" ? "新" : "";
-                        attention: true;
-                        selected: root.tab == 8;
-                        clicked => { root.tab = 8; }
-                    }
+                    if root.narrow : Rectangle { height: 8px; }
+                    if !root.narrow : Rectangle { height: 8px; }
+                    if !root.narrow : Label { height: 24px; vertical-alignment: bottom; text: "主播台"; font-size: 11px; font-weight: 700; color: #B18A8E; }
+                    SideNavButton { label: "总览"; icon: @image-url("styleb-icons/sing.svg"); selected: root.tab == 0; narrow: root.narrow; clicked => { root.tab = 0; root.queue-section = 0; root.dock-tab = 0; } }
+                    SideNavButton { label: "点歌队列"; icon: @image-url("styleb-icons/list.svg"); selected: root.tab == 2 || root.tab == 1 || root.tab == 12; hint: root.waiting-count; narrow: root.narrow; clicked => { root.queue-section = 0; root.tab = 2; root.dock-tab = 0; } }
+                    SideNavButton { label: "弹幕事件"; icon: @image-url("styleb-icons/sparkles.svg"); selected: root.tab == 9; narrow: root.narrow; clicked => { root.dock-tab = 1; root.tab = 9; } }
+                    SideNavButton { label: "直播管理"; icon: @image-url("styleb-icons/clock.svg"); selected: root.tab == 11; narrow: root.narrow; clicked => { root.tab = 11; } }
+                    SideNavButton { label: "点歌统计"; icon: @image-url("styleb-icons/star.svg"); selected: root.tab == 13 || root.tab == 10; narrow: root.narrow; clicked => { root.tab = 13; } }
+                    if !root.narrow : Label { height: 24px; vertical-alignment: bottom; text: "配置"; font-size: 11px; font-weight: 700; color: #B18A8E; }
+                    SideNavButton { label: "叠层编辑"; icon: @image-url("styleb-icons/frame.svg"); selected: root.tab == 7; narrow: root.narrow; clicked => { root.tab = 7; } }
+                    SideNavButton { label: "直播设置"; icon: @image-url("styleb-icons/gear.svg"); selected: root.tab == 4; narrow: root.narrow; clicked => { root.tab = 4; } }
+                    SideNavButton { label: "点歌规则"; icon: @image-url("styleb-icons/check.svg"); selected: root.tab == 5; narrow: root.narrow; clicked => { root.tab = 5; } }
+                    SideNavButton { label: "快捷键"; icon: @image-url("styleb-icons/edit.svg"); selected: root.tab == 6; hint: root.hotkey-warning != "" ? "!" : ""; narrow: root.narrow; clicked => { root.tab = 6; } }
+                    SideNavButton { label: "本地曲库"; icon: @image-url("styleb-icons/note.svg"); selected: root.tab == 3; hint: root.library-count; narrow: root.narrow; clicked => { root.tab = 3; } }
+                    SideNavButton { label: "关于与更新"; icon: @image-url("styleb-icons/heart.svg"); selected: root.tab == 8; hint: root.update-phase == "available" || root.update-phase == "ready" ? "新" : ""; narrow: root.narrow; clicked => { root.tab = 8; } }
                     Rectangle { vertical-stretch: 1; }
-                    if root.hotkey-warning != "" : Hint { text: root.hotkey-warning; wrap: no-wrap; overflow: elide; min-width: 0px; color: #b45309; }
-                    Rectangle {
-                        height: 40px; background: DesignTokens.subtle; border-radius: 8px;
-                        HorizontalLayout { padding-left: 12px; padding-right: 12px; spacing: 8px;
-                            Rectangle { width: 8px; Rectangle { height: 8px; border-radius: 4px; background: root.danmaku-connected ? DesignTokens.live : DesignTokens.muted; } }
-                            Label { text: root.danmaku-connected ? "弹幕已连接" : root.danmaku-status-label; overflow: elide; horizontal-stretch: 1; }
-                            Rectangle {
-                                width: 15px;
-                                Image { source: @image-url("icons/settings.svg"); width: 15px; height: 15px; colorize: DesignTokens.muted; }
+                    if root.hotkey-warning != "" && !root.narrow : Hint { text: root.hotkey-warning; wrap: no-wrap; overflow: elide; min-width: 0px; color: DesignTokens.accent; }
+                    if !root.narrow : Rectangle {
+                        height: 70px;
+                        border-radius: 18px;
+                        border-width: 2px; border-color: DesignTokens.cocoa;
+                        background: #FFF6E9;
+                        drop-shadow-offset-y: 4px; drop-shadow-blur: 0px; drop-shadow-color: DesignTokens.cocoa;
+                        HorizontalLayout {
+                            padding-left: 11px; padding-right: 11px; spacing: 9px;
+                            Image { width: 30px; height: 30px; source: @image-url("styleb-assets/app-icon-64.png"); }
+                            VerticalLayout { alignment: center; spacing: 4px;
+                                Label { text: "今日也要闪闪发光"; font-family: "ZCOOL KuaiLe"; font-size: 15px; }
+                                Hint { text: "一首一首，慢慢唱。"; font-size: 10px; }
                             }
                         }
-                        TouchArea { mouse-cursor: pointer; clicked => { root.tab = 4; } }
                     }
-                    HorizontalLayout {
-                        height: 32px; spacing: 4px;
-                        ActionButton { label: root.tray-ready ? "隐藏到托盘" : "最小化"; exit-style: true; quiet: true; compact: true; clicked => { root.hide-to-tray(); } }
-                        ActionButton { label: "退出"; exit-style: true; icon: @image-url("icons/log-out.svg"); quiet: true; compact: true; clicked => { root.save-settings-requested(); root.quit-requested(); } }
+                    if !root.narrow : HorizontalLayout {
+                        height: 28px;
+                        spacing: 4px;
+                        ActionButton { label: root.tray-ready ? "隐藏到托盘" : "最小化"; quiet: true; compact: true; clicked => { root.hide-to-tray(); } }
+                        ActionButton { label: "退出"; quiet: true; compact: true; clicked => { root.save-settings-requested(); root.quit-requested(); } }
                     }
+                    Text { text: "v" + root.app-version + " · 未签名"; font-family: "Consolas"; font-size: 10px; color: DesignTokens.muted; horizontal-alignment: center; }
                 }
             }
             Rectangle {
@@ -651,8 +619,9 @@
                     x: (parent.width - self.width) / 2; y: 0px; height: parent.height; width: min(1480px, parent.width - (root.narrow ? 28px : 44px));
                     padding-top: root.short-rail ? 10px : 16px; padding-bottom: root.short-rail ? 12px : 16px; spacing: root.short-rail ? 10px : 16px;
                     HorizontalLayout {
-                        height: 40px; spacing: root.narrow ? 8px : 12px;
-                        Text { vertical-alignment: center; text: root.tab == 2 ? "点歌队列" : root.tab == 9 ? "弹幕事件" : root.tab == 12 ? "待审核" : root.tab == 11 ? "直播管理" : root.tab == 13 ? "点歌统计" : root.tab == 8 ? "关于与许可" : root.tab == 4 ? "直播设置" : root.tab == 5 ? "点歌规则" : root.tab == 6 ? "快捷键" : root.tab == 0 ? "导播台" : root.tab == 1 ? "点歌记录" : root.tab == 3 ? "本地曲库" : root.tab == 10 ? "场次统计" : root.tab == 7 ? "叠层编辑" : "设置"; font-size: 20px; font-weight: 700; color: DesignTokens.ink; }
+                        height: 60px; spacing: root.narrow ? 8px : 12px;
+                        Image { width: 24px; height: 24px; source: @image-url("styleb-icons/sparkles.svg"); colorize: DesignTokens.pink; }
+                        Text { vertical-alignment: center; text: root.tab == 2 || root.tab == 1 || root.tab == 12 ? "点歌队列" : root.tab == 9 ? "弹幕事件" : root.tab == 11 ? "直播管理" : root.tab == 13 || root.tab == 10 ? "点歌统计" : root.tab == 8 ? "关于与更新" : root.tab == 4 ? "直播设置" : root.tab == 5 ? "点歌规则" : root.tab == 6 ? "快捷键" : root.tab == 0 ? "总览" : root.tab == 3 ? "本地曲库" : root.tab == 7 ? "叠层编辑" : "设置"; font-family: "ZCOOL KuaiLe"; font-size: 32px; font-weight: 400; color: DesignTokens.ink; }
                         Rectangle {
                             width: live-caption.preferred-width + 30px;
                             Rectangle {
