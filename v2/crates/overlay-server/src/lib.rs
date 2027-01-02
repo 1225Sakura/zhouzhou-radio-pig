@@ -90,6 +90,8 @@ pub struct ServerContext {
     pub data_dir: PathBuf,
     pub clients: Arc<AtomicU64>,
     pub last_bounds: Arc<Mutex<Option<Value>>>,
+    fit_sequence: Arc<AtomicU64>,
+    last_fit_input: Arc<Mutex<Option<[i64; 4]>>>,
     pub parser: Arc<dyn DanmakuParser>,
     pub host: Arc<dyn HostActions>,
     pub lyrics: Arc<dyn LyricsProvider>,
@@ -123,6 +125,8 @@ impl ServerContext {
             data_dir,
             clients: Arc::new(AtomicU64::new(0)),
             last_bounds: Arc::new(Mutex::new(None)),
+            fit_sequence: Arc::new(AtomicU64::new(0)),
+            last_fit_input: Arc::new(Mutex::new(None)),
             parser: Arc::new(CompatibleDanmakuParser),
             host: Arc::new(UnavailableHost),
             lyrics,
@@ -158,6 +162,94 @@ impl ServerContext {
         self.last_bounds = Arc::new(Mutex::new(bounds));
         self
     }
+
+    /// Debounced OBS fit after a live overlay bounds report. The legacy
+    /// JS renderer quantized bounds to a 4 px grid, waited 1.5 s and skipped
+    /// re-fits within an 8 px hysteresis window so OBS does not reload/flash.
+    pub fn schedule_obs_fit(&self) {
+        let sequence = self.fit_sequence.fetch_add(1, Ordering::SeqCst) + 1;
+        let context = self.clone();
+        tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_millis(1_500)).await;
+            if context.fit_sequence.load(Ordering::SeqCst) != sequence {
+                return;
+            }
+            context.run_scheduled_obs_fit().await;
+        });
+    }
+
+    /// Restore the previous overlay bounds on startup, matching the legacy
+    /// 2.5 s startup timer before the normal debounce/fit chain runs.
+    pub fn schedule_startup_obs_fit(&self) {
+        let context = self.clone();
+        tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_millis(2_500)).await;
+            if context.last_bounds.lock().await.is_some() {
+                context.schedule_obs_fit();
+            }
+        });
+    }
+
+    async fn run_scheduled_obs_fit(&self) {
+        let Some(raw_bounds) = self.last_bounds.lock().await.clone() else {
+            return;
+        };
+        let fit_enabled = {
+            let runtime = self.runtime.lock().await;
+            runtime
+                .settings()
+                .get("overlayFit")
+                .and_then(Value::as_bool)
+                .unwrap_or(true)
+        };
+        if !fit_enabled {
+            return;
+        }
+        let Some(bounds) = quantize_overlay_bounds(&raw_bounds) else {
+            return;
+        };
+        {
+            let last = self.last_fit_input.lock().await;
+            if let Some(previous) = *last {
+                if previous
+                    .iter()
+                    .zip(bounds.iter())
+                    .all(|(left, right)| (left - right).abs() < 8)
+                {
+                    return;
+                }
+            }
+        }
+        let value = json!({
+            "x": bounds[0],
+            "y": bounds[1],
+            "w": bounds[2],
+            "h": bounds[3]
+        });
+        if let Ok(result) = self.host.obs_sync_bounds(&value) {
+            if result.get("error").is_none() {
+                *self.last_fit_input.lock().await = Some(bounds);
+            }
+        }
+    }
+}
+
+fn quantize_overlay_bounds(bounds: &Value) -> Option<[i64; 4]> {
+    let number = |key: &str| {
+        bounds
+            .get(key)
+            .and_then(Value::as_f64)
+            .filter(|value| value.is_finite())
+    };
+    let x = number("x")?;
+    let y = number("y")?;
+    let width = number("w")?;
+    let height = number("h")?;
+    if width <= 0.0 || height <= 0.0 {
+        return None;
+    }
+    let snap = |value: f64| ((value / 4.0).round() as i64) * 4;
+    Some([snap(x), snap(y), snap(width), snap(height)])
 }
 
 pub fn now_ms() -> i64 {
@@ -1373,9 +1465,16 @@ async fn settings_post(State(context): State<ServerContext>, body: Bytes) -> Res
         Ok(body) => body,
         Err(error) => return internal_error(error),
     };
+    let should_fit = body.get("layout").is_some()
+        || body.get("overlayFit").and_then(Value::as_bool) == Some(true);
     let mut runtime = context.runtime.lock().await;
     match runtime.update_settings(body, now_ms()) {
-        Ok(settings) => Json(settings).into_response(),
+        Ok(settings) => {
+            if should_fit {
+                context.schedule_obs_fit();
+            }
+            Json(settings).into_response()
+        }
         Err(error) => internal_error(error),
     }
 }
@@ -1471,6 +1570,7 @@ async fn layout_bounds(State(context): State<ServerContext>, body: Bytes) -> Res
         if let Err(error) = runtime.update_settings(json!({"layout": layout}), now_ms()) {
             return internal_error(error);
         }
+        context.schedule_obs_fit();
     }
     json_response(StatusCode::OK, json!({"ok": true}))
 }

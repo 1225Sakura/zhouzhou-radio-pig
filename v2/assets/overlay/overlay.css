@@ -375,7 +375,8 @@ body.edit #panel.form-walkman + #rows { outline: 2px dashed rgba(255,255,255,.35
   width: calc(var(--scene-panel-w) * 1%);
   font-size: calc(var(--u) * var(--scene-font-em));
   gap: calc(var(--scene-row-gap) * var(--u));
-  min-height: 0;
+  /* Keep the legacy list-height reservation: the queue must not change OBS
+     auto-fit bounds (and reload the browser source) on every state update. */
 }
 #panel.scene-model-walkman + #rows .rw {
   height: calc(var(--scene-row-height) * var(--u));

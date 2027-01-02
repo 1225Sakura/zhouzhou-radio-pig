@@ -39,6 +39,7 @@ fn test_app(settings: Value) -> TestApp {
 #[derive(Default)]
 struct MockHost {
     calls: std::sync::Mutex<Vec<String>>,
+    sync_bounds: std::sync::Mutex<Vec<Value>>,
 }
 
 impl HostActions for MockHost {
@@ -49,6 +50,7 @@ impl HostActions for MockHost {
 
     fn obs_sync_bounds(&self, bounds: &Value) -> Result<Value, String> {
         self.calls.lock().unwrap().push("obs-sync".to_string());
+        self.sync_bounds.lock().unwrap().push(bounds.clone());
         Ok(json!({"skipped": false, "bounds": bounds}))
     }
 
@@ -773,6 +775,93 @@ async fn filesystem_static_assets_allow_nested_files_but_confine_roots() {
             .windows(b"must-not-leak".len())
             .any(|part| part == b"must-not-leak"));
     }
+}
+
+#[tokio::test]
+async fn bounds_report_auto_fits_obs_quantized_debounced_and_hysteretic() {
+    let data = tempfile::tempdir().unwrap();
+    let assets = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+    let runtime = CoreRuntime::fresh(json!({}), SongLibrary::default(), 1_000);
+    let host = Arc::new(MockHost::default());
+    let context = ServerContext::new(
+        Arc::new(Mutex::new(runtime)),
+        assets,
+        data.path().to_path_buf(),
+    )
+    .with_host(host.clone());
+    let router = build_router(context);
+
+    // Two nearby reports inside one debounce window cause one fit, quantized
+    // to the legacy 4 px grid (10 -> 12, 302 -> 304, 401 -> 400).
+    for bounds in [
+        json!({"x":10,"y":20,"w":302,"h":401}),
+        json!({"x":12,"y":20,"w":304,"h":400}),
+    ] {
+        let response = router
+            .clone()
+            .oneshot(request(Method::POST, "/layout/bounds", bounds.to_string()))
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+    }
+    tokio::time::sleep(Duration::from_millis(1_700)).await;
+    {
+        let fitted = host.sync_bounds.lock().unwrap();
+        assert_eq!(fitted.len(), 1);
+        assert_eq!(fitted[0], json!({"x":12,"y":20,"w":304,"h":400}));
+    }
+
+    // The same quantized area inside the 8 px hysteresis is not refitted.
+    let response = router
+        .clone()
+        .oneshot(request(
+            Method::POST,
+            "/layout/bounds",
+            json!({"x":13,"y":21,"w":303,"h":401}).to_string(),
+        ))
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    tokio::time::sleep(Duration::from_millis(1_700)).await;
+    assert_eq!(host.sync_bounds.lock().unwrap().len(), 1);
+
+    // A materially different area schedules another fit.
+    let response = router
+        .clone()
+        .oneshot(request(
+            Method::POST,
+            "/layout/bounds",
+            json!({"x":40,"y":60,"w":500,"h":700}).to_string(),
+        ))
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    tokio::time::sleep(Duration::from_millis(1_700)).await;
+    {
+        let fitted = host.sync_bounds.lock().unwrap();
+        assert_eq!(fitted.len(), 2);
+        assert_eq!(fitted[1], json!({"x":40,"y":60,"w":500,"h":700}));
+    }
+}
+
+#[tokio::test]
+async fn live_overlay_uses_dom_renderer_for_bounds_reports() {
+    let app = test_app(json!({}));
+    let response = app
+        .router
+        .clone()
+        .oneshot(request(Method::GET, "/overlay/overlay.js", Body::empty()))
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+    let script = String::from_utf8_lossy(&bytes);
+    assert!(script.contains("function reportBounds()"));
+    assert!(script.contains("  reportBounds();"));
+    assert!(
+        !script.contains("document.body.classList.add('scene-svg-walkman')"),
+        "live walkman must not hide DOM nodes before reporting the component-only bounds"
+    );
 }
 
 #[tokio::test]

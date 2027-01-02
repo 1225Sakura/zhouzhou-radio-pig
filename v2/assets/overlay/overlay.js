@@ -173,20 +173,9 @@ function updateView(event) {
   const state = view.state;
   const form = state.settings.layout?.panel?.form ?? 'walkman';
   document.body.classList.toggle('overlay-hidden', !!state.hidden);
-  if (form === 'walkman' && view.render?.walkman?.style === 'walkman') {
-    clearInterval(renderTimer);
-    renderTimer = 0;
-    clearTimeout(boundsTimer);
-    clearTimeout(flashTimer);
-    $('panel').classList.remove('flash');
-    stopRows();
-    wave(false);
-    ambient({ on: false });
-    document.body.classList.add('scene-svg-walkman');
-    $('walkman-svg').hidden = false;
-    refreshCanonicalSvg();
-    return;
-  }
+  // Live OBS rendering keeps the original DOM renderer and its bounds
+  // reporter. The canonical SVG path hides those nodes and cannot publish
+  // the component-only overlay range back to /layout/bounds.
   if (document.body.classList.contains('scene-svg-walkman')) {
     stopCanonicalSvg();
     reportBounds.last = null;

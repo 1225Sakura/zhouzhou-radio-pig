@@ -418,6 +418,7 @@ async fn run() -> Result<(), String> {
     .with_host(host_for_context)
     .with_shutdown(shutdown_tx.clone())
     .with_last_bounds(last_bounds);
+    context.schedule_startup_obs_fit();
     let health_context = context.clone();
     let router: Router = build_router(context);
     log_line(
