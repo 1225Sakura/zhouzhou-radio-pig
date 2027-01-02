@@ -642,7 +642,7 @@
                     HorizontalLayout {
                         height: 60px; spacing: root.narrow ? 8px : 12px;
                         Image { width: 24px; height: 24px; source: @image-url("styleb-icons/sparkles.svg"); colorize: DesignTokens.pink; }
-                        Text { vertical-alignment: center; text: root.tab == 2 || root.tab == 1 || root.tab == 12 ? "点歌队列" : root.tab == 9 ? "弹幕事件" : root.tab == 11 ? "直播管理" : root.tab == 13 || root.tab == 10 ? "点歌统计" : root.tab == 8 ? "关于与更新" : root.tab == 4 ? "直播设置" : root.tab == 5 ? "点歌规则" : root.tab == 6 ? "快捷键" : root.tab == 0 ? "总览" : root.tab == 3 ? "本地曲库" : root.tab == 7 ? "叠层编辑" : "设置"; font-family: "ZCOOL KuaiLe"; font-size: 32px; font-weight: 400; color: DesignTokens.ink; }
+                        Text { vertical-alignment: center; text: root.tab == 2 || root.tab == 1 || root.tab == 12 ? "点歌队列" : root.tab == 9 ? "弹幕事件" : root.tab == 11 ? "直播管理" : root.tab == 13 || root.tab == 10 ? "点歌统计" : root.tab == 8 ? "关于与更新" : root.tab == 4 ? "直播设置" : root.tab == 5 ? "点歌规则" : root.tab == 6 ? "快捷键" : root.tab == 0 ? "总览" : root.tab == 3 ? "本地曲库" : root.tab == 7 ? "叠层编辑" : "设置"; font-family: "ZCOOL KuaiLe"; font-size: root.narrow ? 27px : 32px; font-weight: 400; color: DesignTokens.ink; }
                         Rectangle {
                             width: live-caption.preferred-width + 30px;
                             Rectangle {
@@ -695,8 +695,8 @@
                         }
                         ToggleField {
                             controlled: true;
-                            width: 96px;
-                            label: "点歌审核";
+                            width: root.narrow ? 80px : 96px;
+                            label: root.narrow ? "审核" : "点歌审核";
                             checked: root.setting-review-enabled;
                             toggled => { root.switches-requested(root.accepting, !root.setting-review-enabled); }
                         }
@@ -1164,7 +1164,7 @@
                                                     }
                                                 }
                                             }
-                                            Rectangle {
+                                            if root.tab == 2 && root.height >= 760px : Rectangle {
                                                 border-radius: 20px;
                                                 border-width: 2px;
                                                 border-color: DesignTokens.cocoa;
@@ -3244,12 +3244,17 @@
                                         wrap: word-wrap;
                                     }
                                     VerticalLayout {
-                                        spacing: 4px;
+                                        spacing: 6px;
                                         for action[i] in root.shortcut-labels : Rectangle {
-                                            height: 48px;
-                                            border-radius: 8px;
+                                            height: 52px;
+                                            border-radius: 16px;
+                                            border-width: 1.5px;
+                                            border-color: root.recording-index == i ? DesignTokens.cocoa : DesignTokens.line;
                                             background: root.recording-index == i ? DesignTokens.selected
-                                                : mod(i, 2) == 0 ? DesignTokens.subtle : DesignTokens.surface;
+                                                : DesignTokens.surface;
+                                            drop-shadow-offset-y: 2px;
+                                            drop-shadow-blur: 0px;
+                                            drop-shadow-color: root.recording-index == i ? DesignTokens.cocoa : #D8C1B2;
                                             HorizontalLayout {
                                                 padding-left: 12px;
                                                 padding-right: 8px;
