@@ -927,6 +927,55 @@
                                     show-library => { root.tab = 3; }
                                     show-stats => { root.tab = 13; }
                                 }
+                                if root.tab == 0 : Rectangle {
+                                    height: 46px;
+                                    border-radius: 18px;
+                                    border-width: 2px;
+                                    border-color: DesignTokens.cocoa;
+                                    background: DesignTokens.paper;
+                                    drop-shadow-offset-y: 3px;
+                                    drop-shadow-blur: 0px;
+                                    drop-shadow-color: DesignTokens.cocoa;
+                                    HorizontalLayout {
+                                        padding-left: 12px;
+                                        padding-right: 8px;
+                                        spacing: 8px;
+                                        Label { text: "直播链路"; font-weight: 700; font-size: 12px; }
+                                        Rectangle {
+                                            height: 24px;
+                                            width: chain-live.preferred-width + 20px;
+                                            border-radius: 12px;
+                                            border-width: 1.5px;
+                                            border-color: DesignTokens.cocoa;
+                                            background: root.is-live ? DesignTokens.mint : root.is-ended ? DesignTokens.subtle : DesignTokens.lilac;
+                                            chain-live := Text {
+                                                text: root.is-live ? "直播中" : root.is-ended ? "已结束" : "待开播";
+                                                font-family: "Microsoft YaHei UI";
+                                                font-size: 10px;
+                                                font-weight: 700;
+                                                color: DesignTokens.cocoa;
+                                                horizontal-alignment: center;
+                                                vertical-alignment: center;
+                                            }
+                                        }
+                                        Hint {
+                                            text: (root.has-current ? "正在唱《" + root.current-title + "》" : "当前无歌曲")
+                                                + " · 点歌" + (root.accepting ? "接收中" : "已停止")
+                                                + " · 弹幕" + root.danmaku-status-label
+                                                + " · 叠层" + (root.overlay-hidden ? "已隐藏" : "可见");
+                                            horizontal-stretch: 1;
+                                            wrap: no-wrap;
+                                            overflow: elide;
+                                            font-size: 11px;
+                                        }
+                                        ActionButton {
+                                            label: "直播设置 →";
+                                            quiet: true;
+                                            compact: true;
+                                            clicked => { root.tab = 4; root.settings-section = 0; }
+                                        }
+                                    }
+                                }
                             }
                             if root.tab == 0 || root.tab == 2 : Rectangle {
                                 width: clamp((parent.width - 16px) * 0.34, 300px, 400px);
@@ -1217,7 +1266,7 @@
                                             content-width: self.visible-width;
                                             VerticalLayout {
                                                 alignment: start;
-                                                spacing: 4px;
+                                                spacing: 6px;
                                                 if root.danmaku-event-model.length == 0 : Hint {
                                                     height: 72px;
                                                     text: root.requests-only ? "暂无点歌指令" : "暂无弹幕";
@@ -1226,9 +1275,14 @@
                                                 for event in root.danmaku-event-model : Rectangle {
                                                     property <string> event-key: event.time + "|" + event.meta + "|" + event.label + "|" + event.text + "|" + event.raw;
                                                     property <bool> expanded: event-list.expanded-event == self.event-key;
-                                                    border-radius: 8px;
+                                                    border-radius: 14px;
+                                                    border-width: 1.5px;
+                                                    border-color: self.expanded ? DesignTokens.cocoa : DesignTokens.line;
                                                     background: self.expanded || event.song-request ? DesignTokens.selected
-                                                        : event-touch.has-hover ? DesignTokens.hover : transparent;
+                                                        : event-touch.has-hover ? DesignTokens.subtle : DesignTokens.surface;
+                                                    drop-shadow-offset-y: 2px;
+                                                    drop-shadow-blur: 0px;
+                                                    drop-shadow-color: #D8C1B2;
                                                     event-content := VerticalLayout {
                                                         property <bool> opened: parent.expanded;
                                                         padding: 10px;
@@ -1290,6 +1344,13 @@
                                                 event-list.expanded-event = "";
                                                 event-list.content-y = 0px;
                                             }
+                                        }
+                                        ActionButton {
+                                            label: "全部弹幕事件 →";
+                                            quiet: true;
+                                            compact: true;
+                                            horizontal-stretch: 1;
+                                            clicked => { root.tab = 9; }
                                         }
                                     }
                                     if root.dock-view == 2 : VerticalLayout {
@@ -1730,7 +1791,13 @@
                     }
                     if root.tab == 7 : OverlayEditor { vertical-stretch: 1; }
                     if root.tab == 1 : Rectangle {
-                        background: white; border-radius: 16px;
+                        background: DesignTokens.paper;
+                        border-radius: 26px;
+                        border-width: 2px;
+                        border-color: DesignTokens.cocoa;
+                        drop-shadow-offset-y: 5px;
+                        drop-shadow-blur: 0px;
+                        drop-shadow-color: DesignTokens.cocoa;
                         vertical-stretch: 1;
                         min-height: 0px;
                         VerticalLayout { padding: 20px; spacing: 16px;
@@ -3495,7 +3562,11 @@
             }
         }
         if root.confirm-action != "" : Rectangle {
-            background: #11182766;
+            x: 0px;
+            y: 0px;
+            width: root.width;
+            height: root.height;
+            background: #3E2A3373;
             TouchArea { scroll-event(event) => { return accept; } }
             FocusScope {
                 init => { self.focus(); }
@@ -3505,15 +3576,22 @@
                 }
             }
             Rectangle {
-                width: 428px;
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                width: 460px;
                 height: confirmation.preferred-height;
-                border-radius: 14px;
-                background: DesignTokens.surface;
+                border-radius: 26px;
+                border-width: 2px;
+                border-color: DesignTokens.cocoa;
+                background: DesignTokens.paper;
+                drop-shadow-offset-y: 6px;
+                drop-shadow-blur: 0px;
+                drop-shadow-color: DesignTokens.cocoa;
                 confirmation := VerticalLayout {
                     padding: 24px;
                     spacing: 16px;
                     SectionTitle {
-                        font-size: 17px;
+                        font-size: 24px;
                         text: root.confirm-action == "end" ? "结束直播？" : root.confirm-action == "clear" ? "清空点歌队列？" : "恢复上一场？";
                     }
                     Label {
@@ -3551,7 +3629,7 @@
             y: 0px;
             width: root.width;
             height: root.height;
-            background: #0F172A55;
+            background: #3E2A3373;
             TouchArea { clicked => { } }
 
             Rectangle {
@@ -3559,16 +3637,18 @@
                 height: dialog-content.preferred-height;
                 x: (parent.width - self.width) / 2;
                 y: (parent.height - self.height) / 2;
-                background: DesignTokens.surface;
-                border-radius: 16px;
-                drop-shadow-blur: 28px;
-                drop-shadow-offset-y: 8px;
-                drop-shadow-color: #0F172A22;
+                background: DesignTokens.paper;
+                border-radius: 26px;
+                border-width: 2px;
+                border-color: DesignTokens.cocoa;
+                drop-shadow-blur: 0px;
+                drop-shadow-offset-y: 6px;
+                drop-shadow-color: DesignTokens.cocoa;
                 dialog-content := VerticalLayout {
                     padding: 24px;
                     spacing: 16px;
                     SectionTitle {
-                        font-size: 16px;
+                        font-size: 22px;
                         text: root.confirm-session-action == "delete" ? "删除直播场次"
                             : root.confirm-session-action == "restore" ? "恢复直播场次" : "新建直播场次";
                     }
@@ -3619,7 +3699,7 @@
             y: 0px;
             width: root.width;
             height: root.height;
-            background: #0f172a55;
+            background: #3E2A3373;
             TouchArea { scroll-event(event) => { return accept; } }
 
             library-panel := Rectangle {
@@ -3630,17 +3710,20 @@
                 height: min(parent.height - 32px, self.deleting ? 196px : self.importing ? 364px : 608px);
                 x: (parent.width - self.width) / 2;
                 y: (parent.height - self.height) / 2;
-                background: DesignTokens.surface;
-                border-radius: 20px;
-                drop-shadow-color: #0f172a26;
-                drop-shadow-blur: 32px;
-                drop-shadow-offset-y: 12px;
+                background: DesignTokens.paper;
+                border-radius: 26px;
+                border-width: 2px;
+                border-color: DesignTokens.cocoa;
+                drop-shadow-color: DesignTokens.cocoa;
+                drop-shadow-blur: 0px;
+                drop-shadow-offset-y: 5px;
 
                 VerticalLayout {
                     padding: 24px;
                     spacing: 16px;
                     SectionTitle {
-                        height: 24px;
+                        height: 30px;
+                        font-size: 24px;
                         text: root.library-dialog == "delete" ? "删除曲目"
                             : root.library-dialog == "import" ? "批量导入"
                             : root.library-song-id == "" ? "添加曲目" : "编辑曲目";
@@ -3751,7 +3834,7 @@
             y: 0;
             width: root.width;
             height: root.height;
-            background: #000000a8;
+            background: #3E2A3373;
 
             TouchArea {
                 clicked => { }
@@ -3762,8 +3845,13 @@
                 y: (parent.height - self.height) / 2;
                 width: 480px;
                 height: 232px;
-                border-radius: DesignTokens.radius-xl;
-                background: white;
+                border-radius: 26px;
+                border-width: 2px;
+                border-color: DesignTokens.cocoa;
+                background: DesignTokens.paper;
+                drop-shadow-offset-y: 5px;
+                drop-shadow-blur: 0px;
+                drop-shadow-color: DesignTokens.cocoa;
 
                 VerticalLayout {
                     padding: DesignTokens.space-5;
