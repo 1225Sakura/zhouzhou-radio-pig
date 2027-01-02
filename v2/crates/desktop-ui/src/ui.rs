@@ -381,8 +381,6 @@
             if result-timer.running { result-timer.restart(); } else { result-timer.start(); }
         }
         callback switches-requested(bool,bool);
-        saver := Timer { running: false; interval: 450ms; triggered => { self.stop(); root.save-settings-requested(); } }
-        function schedule-save() { if saver.running { saver.restart(); } else { saver.start(); } }
         toast := Timer { running: false; interval: 2200ms; triggered => { self.stop(); root.notice = ""; } }
         callback restart-toast();
         restart-toast => { if toast.running { toast.restart(); } else { toast.start(); } }
@@ -432,7 +430,7 @@
 
         function settings-rules-edited() {
             root.rules-dirty = true;
-            root.schedule-save();
+            
         }
 
         function begin-recording(index: int) {
@@ -464,7 +462,7 @@
             root.setting-hotkey-reject = "F7";
             root.setting-hotkey-toggle-hidden = "F9";
             root.keys-dirty = true;
-            root.schedule-save();
+            
         }
 
         pure function function-key-name(code: string) -> string {
@@ -547,8 +545,9 @@
             if root.recording-index == 7 { root.setting-hotkey-toggle-hidden = value; }
             root.cancel-recording();
             root.keys-dirty = true;
-            root.schedule-save();
+            
         }
+        private property <int> settings-section: 0;
         private property <int> stats-song-range: 0;
         private property <[StatRow]> stats-ranked-songs: root.stats-song-range == 0
             ? root.stats-weekly-hottest-model : root.stats-songs-model;
@@ -604,7 +603,7 @@
                     SideNavButton { label: "点歌统计"; icon: @image-url("styleb-icons/star.svg"); selected: root.tab == 13 || root.tab == 10; narrow: root.narrow; clicked => { root.tab = 13; } }
                     if !root.narrow : Label { height: 24px; vertical-alignment: bottom; text: "配置"; font-size: 11px; font-weight: 700; color: #B18A8E; }
                     SideNavButton { label: "叠层编辑"; icon: @image-url("styleb-icons/frame.svg"); selected: root.tab == 7; narrow: root.narrow; clicked => { root.tab = 7; } }
-                    SideNavButton { label: "直播设置"; icon: @image-url("styleb-icons/gear.svg"); selected: root.tab == 4; narrow: root.narrow; clicked => { root.tab = 4; } }
+                    SideNavButton { label: "直播设置"; icon: @image-url("styleb-icons/gear.svg"); selected: root.tab == 4; narrow: root.narrow; clicked => { root.tab = 4; root.settings-section = 0; } }
                     SideNavButton { label: "点歌规则"; icon: @image-url("styleb-icons/check.svg"); selected: root.tab == 5; narrow: root.narrow; clicked => { root.tab = 5; } }
                     SideNavButton { label: "快捷键"; icon: @image-url("styleb-icons/edit.svg"); selected: root.tab == 6; hint: root.hotkey-warning != "" ? "!" : ""; narrow: root.narrow; clicked => { root.tab = 6; } }
                     SideNavButton { label: "本地曲库"; icon: @image-url("styleb-icons/note.svg"); selected: root.tab == 3; hint: root.library-count; narrow: root.narrow; clicked => { root.tab = 3; } }
@@ -2645,7 +2644,34 @@
                     if root.tab == 4 || root.tab == 5 || root.tab == 6 || root.tab == 8 : VerticalLayout {
                         vertical-stretch: 1;
                         spacing: 16px;
-                        HorizontalLayout {
+                        if root.tab == 4 : HorizontalLayout {
+                            height: 36px;
+                            spacing: 4px;
+                            alignment: start;
+                            ActionButton {
+                                label: "直播与连接";
+                                selected: root.settings-section == 0;
+                                quiet: root.settings-section != 0;
+                                clicked => { root.tab = 4; root.settings-section = 0; }
+                            }
+                            ActionButton {
+                                label: "歌词与歌曲";
+                                selected: root.settings-section == 1;
+                                quiet: root.settings-section != 1;
+                                clicked => { root.tab = 4; root.settings-section = 1; }
+                            }
+                            ActionButton {
+                                label: "点歌规则";
+                                quiet: true;
+                                clicked => { root.tab = 5; }
+                            }
+                            ActionButton {
+                                label: "快捷键";
+                                quiet: true;
+                                clicked => { root.tab = 6; }
+                            }
+                        }
+                        if root.tab == 5 || root.tab == 6 : HorizontalLayout {
                             height: 36px;
                             spacing: 4px;
                             alignment: start;
@@ -2654,7 +2680,10 @@
                                 label: title;
                                 selected: root.tab == i + 4;
                                 quiet: !self.selected;
-                                clicked => { root.tab = i + 4; }
+                                clicked => {
+                                    if i == 0 { root.settings-section = 0; }
+                                    root.tab = i + 4;
+                                }
                             }
                         }
 
@@ -2664,7 +2693,7 @@
                             VerticalLayout {
                                 alignment: start;
                                 spacing: 16px;
-                                if root.tab == 4 : Card {
+                                if root.tab == 4 && root.settings-section == 0 : Card {
                                     SectionTitle { text: "直播间"; }
                                     HorizontalLayout {
                                         spacing: 16px;
@@ -2679,7 +2708,7 @@
                                                 text <=> root.setting-room-id;
                                                 edited => {
                                                     root.live-dirty = true;
-                                                    root.schedule-save();
+                                                    
                                                 }
                                             }
                                             Hint { text: "建议填写网页房间号或直播间链接；19 位内部 room ID 仅当前场次有效"; wrap: word-wrap; }
@@ -2706,12 +2735,12 @@
                                         checked <=> root.setting-auto-start;
                                         toggled => {
                                             root.live-dirty = true;
-                                            root.schedule-save();
+                                            
                                         }
                                     }
                                 }
-                                if root.tab == 4 : LyricsSettingsCard { }
-                                if root.tab == 4 : Card {
+                                if root.tab == 4 && root.settings-section == 1 : LyricsSettingsCard { }
+                                if root.tab == 4 && root.settings-section == 0 : Card {
                                     HorizontalLayout {
                                         spacing: 16px;
                                         SectionTitle { text: "本地数据"; vertical-alignment: center; }
@@ -2776,6 +2805,14 @@
                                     AboutSlint { height: 112px; }
                                 }
                             }
+                        }
+
+                        if root.tab == 4 && root.settings-section == 0 : SaveRow {
+                            horizontal-stretch: 1;
+                            label: "保存设置";
+                            dirty: root.live-dirty;
+                            saved => { root.save-settings-requested(); }
+                            reverted => { root.revert-settings-requested(); }
                         }
 
                         if root.tab == 5 : ScrollView {
@@ -2904,6 +2941,14 @@
                             }
                         }
 
+                        if root.tab == 5 : SaveRow {
+                            horizontal-stretch: 1;
+                            label: "保存规则";
+                            dirty: root.rules-dirty;
+                            saved => { root.save-settings-requested(); }
+                            reverted => { root.revert-settings-requested(); }
+                        }
+
                         if root.tab == 6 : ScrollView {
                             vertical-stretch: 1;
                             min-height: 0px;
@@ -2989,6 +3034,13 @@
                                     }
                                 }
                             }
+                        }
+                        if root.tab == 6 : SaveRow {
+                            horizontal-stretch: 1;
+                            label: "保存快捷键";
+                            dirty: root.keys-dirty;
+                            saved => { root.save-settings-requested(); }
+                            reverted => { root.revert-settings-requested(); }
                         }
                     }
                 }
