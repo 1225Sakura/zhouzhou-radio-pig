@@ -1853,187 +1853,285 @@
                     }
                     if root.tab == 3 : Rectangle {
                         vertical-stretch: 1;
-                        background: DesignTokens.surface;
-                        border-radius: 16px;
+                        min-height: 0px;
+                        background: transparent;
                         VerticalLayout {
-                            padding: 20px;
-                            spacing: 16px;
-                            HorizontalLayout {
-                                spacing: 10px;
-                                height: 36px;
-                                TextField {
-                                    width: min(280px, parent.width * 0.29);
-                                    text <=> root.library-query;
-                                    search: true;
-                                    placeholder: "搜索歌名、歌手或别名";
-                                }
-                                ScrollView {
-                                    min-width: 0px;
-                                    horizontal-stretch: 1;
-                                    vertical-scrollbar-policy: always-off;
+                            spacing: 12px;
+                            Rectangle {
+                                border-radius: 22px;
+                                border-width: 2px;
+                                border-color: DesignTokens.cocoa;
+                                background: DesignTokens.paper;
+                                drop-shadow-offset-y: 3px;
+                                drop-shadow-blur: 0px;
+                                drop-shadow-color: DesignTokens.cocoa;
+                                VerticalLayout {
+                                    padding: 12px;
+                                    spacing: 8px;
                                     HorizontalLayout {
-                                        alignment: start;
-                                        spacing: 6px;
+                                        height: 38px;
+                                        spacing: 8px;
+                                        TextField {
+                                            horizontal-stretch: 1;
+                                            min-width: 0px;
+                                            text <=> root.library-query;
+                                            search: true;
+                                            placeholder: "搜索歌名、歌手或别名";
+                                        }
                                         ActionButton {
-                                            label: "全部";
-                                            width: 56px;
-                                            selected: root.library-tag == "" || root.library-tag == "全部";
-                                            quiet: !self.selected;
-                                            clicked => { root.library-tag = ""; }
-                                        }
-                                        for tag in root.library-tag-options : Rectangle {
-                                            width: tag == "" || tag == "全部" ? 0px : max(56px, tag-label.preferred-width + 24px);
-                                            height: 36px;
-                                            clip: true;
-                                            border-radius: 18px;
-                                            background: root.library-tag == tag ? DesignTokens.selected
-                                                : tag-touch.has-hover ? DesignTokens.hover : DesignTokens.subtle;
-                                            tag-label := Text {
-                                                text: tag;
-                                                font-size: 13px;
-                                                color: root.library-tag == tag ? DesignTokens.accent : DesignTokens.sub;
-                                                horizontal-alignment: center;
-                                                vertical-alignment: center;
+                                            label: "添加曲目";
+                                            icon: @image-url("styleb-icons/plus.svg");
+                                            primary: true;
+                                            clicked => {
+                                                root.reset-library-form-requested();
+                                                root.library-dialog = "edit";
                                             }
-                                            tag-touch := TouchArea {
-                                                mouse-cursor: pointer;
-                                                clicked => { root.library-tag = tag; }
+                                        }
+                                        ActionButton {
+                                            label: "批量导入";
+                                            icon: @image-url("styleb-icons/export.svg");
+                                            clicked => { root.library-dialog = "import"; }
+                                        }
+                                    }
+                                    HorizontalLayout {
+                                        height: 34px;
+                                        spacing: 8px;
+                                        Hint { text: "标签筛选"; color: DesignTokens.sub; font-weight: 700; }
+                                        ScrollView {
+                                            min-width: 0px;
+                                            horizontal-stretch: 1;
+                                            vertical-scrollbar-policy: always-off;
+                                            HorizontalLayout {
+                                                alignment: start;
+                                                spacing: 6px;
+                                                ActionButton {
+                                                    label: "全部";
+                                                    compact: true;
+                                                    selected: root.library-tag == "" || root.library-tag == "全部";
+                                                    clicked => { root.library-tag = ""; }
+                                                }
+                                                for tag in root.library-tag-options : Rectangle {
+                                                    width: tag == "" || tag == "全部" ? 0px : max(56px, tag-label.preferred-width + 24px);
+                                                    height: 30px;
+                                                    clip: true;
+                                                    border-radius: 15px;
+                                                    border-width: 1.5px;
+                                                    border-color: root.library-tag == tag ? DesignTokens.cocoa : DesignTokens.line;
+                                                    background: root.library-tag == tag ? DesignTokens.selected
+                                                        : tag-touch.has-hover ? DesignTokens.hover : DesignTokens.subtle;
+                                                    tag-label := Text {
+                                                        text: tag;
+                                                        font-family: "Microsoft YaHei UI";
+                                                        font-size: 12px;
+                                                        font-weight: root.library-tag == tag ? 700 : 500;
+                                                        color: root.library-tag == tag ? DesignTokens.accent : DesignTokens.sub;
+                                                        horizontal-alignment: center;
+                                                        vertical-alignment: center;
+                                                    }
+                                                    tag-touch := TouchArea {
+                                                        mouse-cursor: pointer;
+                                                        clicked => { root.library-tag = tag; }
+                                                    }
+                                                }
                                             }
                                         }
                                     }
-                                }
-                                ActionButton {
-                                    width: 108px;
-                                    label: "+ 添加曲目";
-                                    primary: true;
-                                    clicked => {
-                                        root.reset-library-form-requested();
-                                        root.library-dialog = "edit";
-                                    }
-                                }
-                                ActionButton {
-                                    width: 92px;
-                                    label: "批量导入";
-                                    clicked => { root.library-dialog = "import"; }
                                 }
                             }
-
-                            VerticalLayout {
+                            Rectangle {
                                 vertical-stretch: 1;
-                                Rectangle {
-                                    height: 36px;
-                                    background: DesignTokens.subtle;
-                                    border-radius: 8px;
+                                min-height: 0px;
+                                border-radius: 26px;
+                                border-width: 2px;
+                                border-color: DesignTokens.cocoa;
+                                background: DesignTokens.paper;
+                                drop-shadow-offset-y: 5px;
+                                drop-shadow-blur: 0px;
+                                drop-shadow-color: DesignTokens.cocoa;
+                                VerticalLayout {
+                                    padding: 14px;
+                                    spacing: 8px;
                                     HorizontalLayout {
-                                        x: 0px;
-                                        width: library-scroll.visible-width;
-                                        padding-left: 12px;
-                                        padding-right: 12px;
-                                        spacing: 12px;
-                                        Hint { text: "歌名"; width: parent.width * 0.19; vertical-alignment: center; }
-                                        Hint { text: "歌手"; width: parent.width * 0.13; vertical-alignment: center; }
-                                        Hint { text: "标签"; horizontal-stretch: 1; vertical-alignment: center; }
-                                        Hint { text: "时长"; width: 54px; vertical-alignment: center; }
-                                        Hint { text: "已唱次数"; width: 58px; vertical-alignment: center; }
-                                        Hint { text: "操作"; width: 188px; vertical-alignment: center; horizontal-alignment: center; }
-                                    }
-                                }
-                                library-scroll := ScrollView {
-                                    vertical-stretch: 1;
-                                    min-height: 0px;
-                                    horizontal-scrollbar-policy: always-off;
-                                    VerticalLayout {
-                                        width: library-scroll.visible-width;
-                                        alignment: start;
-                                        if root.library-model.length == 0 : Hint {
-                                            height: 100px;
-                                            vertical-alignment: center;
-                                            horizontal-alignment: center;
-                                            text: root.library-count == 0 ? "曲库为空，添加曲目或批量导入歌曲" : "没有匹配的曲目";
+                                        height: 30px;
+                                        spacing: 8px;
+                                        SectionTitle { text: "曲目清单"; vertical-alignment: center; }
+                                        Rectangle {
+                                            height: 24px;
+                                            width: count-pill.preferred-width + 22px;
+                                            border-radius: 12px;
+                                            border-width: 1.5px;
+                                            border-color: DesignTokens.cocoa;
+                                            background: DesignTokens.butter;
+                                            count-pill := Label {
+                                                text: "曲库总数 " + root.library-count + " 首";
+                                                font-size: 10px;
+                                                font-weight: 700;
+                                                color: DesignTokens.cocoa;
+                                                horizontal-alignment: center;
+                                            }
                                         }
-                                        for song in root.library-model : Rectangle {
-                                            height: 54px;
-                                            border-radius: 8px;
-                                            background: song.selected ? DesignTokens.selected
-                                                : library-row-touch.has-hover ? DesignTokens.hover : DesignTokens.surface;
-                                            library-row-touch := TouchArea {
-                                                double-clicked => {
-                                                    root.edit-library-requested(song.id);
-                                                    root.library-dialog = "edit";
+                                        Rectangle {
+                                            height: 24px;
+                                            width: visible-pill.preferred-width + 22px;
+                                            border-radius: 12px;
+                                            border-width: 1.5px;
+                                            border-color: DesignTokens.cocoa;
+                                            background: DesignTokens.mint;
+                                            visible-pill := Label {
+                                                text: "筛选结果 " + root.library-model.length + " 首";
+                                                font-size: 10px;
+                                                font-weight: 700;
+                                                color: DesignTokens.cocoa;
+                                                horizontal-alignment: center;
+                                            }
+                                        }
+                                        Rectangle { horizontal-stretch: 1; }
+                                        Hint { text: "歌名上限 20 字"; }
+                                    }
+                                    Rectangle {
+                                        height: 36px;
+                                        background: DesignTokens.subtle;
+                                        border-radius: 16px;
+                                        border-width: 1.5px;
+                                        border-color: DesignTokens.line;
+                                        HorizontalLayout {
+                                            x: 0px;
+                                            width: library-scroll.visible-width;
+                                            padding-left: 12px;
+                                            padding-right: 12px;
+                                            spacing: 12px;
+                                            Hint { text: "歌名（含别名）"; width: parent.width * 0.19; vertical-alignment: center; font-weight: 700; }
+                                            Hint { text: "歌手"; width: parent.width * 0.13; vertical-alignment: center; font-weight: 700; }
+                                            Hint { text: "标签"; horizontal-stretch: 1; vertical-alignment: center; font-weight: 700; }
+                                            Hint { text: "时长"; width: 54px; vertical-alignment: center; font-weight: 700; }
+                                            Hint { text: "已唱次数"; width: 58px; vertical-alignment: center; font-weight: 700; }
+                                            Hint { text: "操作"; width: 188px; vertical-alignment: center; horizontal-alignment: center; font-weight: 700; }
+                                        }
+                                    }
+                                    library-scroll := ScrollView {
+                                        vertical-stretch: 1;
+                                        min-height: 0px;
+                                        horizontal-scrollbar-policy: always-off;
+                                        VerticalLayout {
+                                            width: library-scroll.visible-width;
+                                            alignment: start;
+                                            spacing: 6px;
+                                            if root.library-model.length == 0 : VerticalLayout {
+                                                height: 140px;
+                                                alignment: center;
+                                                spacing: 6px;
+                                                Label {
+                                                    text: root.library-count == 0 ? "曲库为空" : "没有匹配的曲目";
+                                                    font-family: "ZCOOL KuaiLe";
+                                                    font-size: 22px;
+                                                    horizontal-alignment: center;
+                                                }
+                                                Hint {
+                                                    text: root.library-count == 0 ? "添加曲目或批量导入歌曲" : "换个关键词或标签再试试";
+                                                    horizontal-alignment: center;
                                                 }
                                             }
-                                            HorizontalLayout {
-                                                padding-left: 12px;
-                                                padding-right: 12px;
-                                                spacing: 12px;
-                                                VerticalLayout {
-                                                    width: parent.width * 0.19;
-                                                    alignment: center;
-                                                    spacing: 2px;
-                                                    SongTitle { text: song.title; }
-                                                    if song.aliases != "" : Hint { text: song.aliases; overflow: elide; wrap: no-wrap; }
-                                                }
-                                                Label {
-                                                    width: parent.width * 0.13;
-                                                    text: song.artist == "" ? "—" : song.artist;
-                                                    vertical-alignment: center;
-                                                    overflow: elide;
-                                                }
-                                                Label {
-                                                    horizontal-stretch: 1;
-                                                    min-width: 0px;
-                                                    text: song.tags;
-                                                    color: DesignTokens.sub;
-                                                    vertical-alignment: center;
-                                                    overflow: elide;
-                                                }
-                                                Label {
-                                                    width: 54px;
-                                                    text: song.duration == "" ? "—" : song.duration;
-                                                    font-family: "Consolas";
-                                                    vertical-alignment: center;
-                                                    overflow: elide;
-                                                }
-                                                Label {
-                                                    width: 58px;
-                                                    text: song.sung == "" ? "0" : song.sung;
-                                                    vertical-alignment: center;
-                                                    overflow: elide;
+                                            for song in root.library-model : Rectangle {
+                                                height: 58px;
+                                                border-radius: 16px;
+                                                border-width: 1.5px;
+                                                border-color: song.selected ? DesignTokens.cocoa : DesignTokens.line;
+                                                background: song.selected ? DesignTokens.selected
+                                                    : library-row-touch.has-hover ? DesignTokens.hover : DesignTokens.surface;
+                                                drop-shadow-offset-y: song.selected ? 3px : 2px;
+                                                drop-shadow-blur: 0px;
+                                                drop-shadow-color: song.selected ? DesignTokens.cocoa : #D8C1B2;
+                                                library-row-touch := TouchArea {
+                                                    double-clicked => {
+                                                        root.edit-library-requested(song.id);
+                                                        root.library-dialog = "edit";
+                                                    }
                                                 }
                                                 HorizontalLayout {
-                                                    width: 188px;
-                                                    padding-top: 13px;
-                                                    padding-bottom: 13px;
-                                                    spacing: 4px;
-                                                    ActionButton {
-                                                        width: 80px;
-                                                        label: "加入队列";
-                                                        action-id: song.id;
-                                                        compact: true;
-                                                        clicked => { root.queue-song(song.id, song.title); }
+                                                    padding-left: 12px;
+                                                    padding-right: 8px;
+                                                    spacing: 12px;
+                                                    VerticalLayout {
+                                                        width: parent.width * 0.19;
+                                                        alignment: center;
+                                                        spacing: 2px;
+                                                        SongTitle { text: song.title; font-size: 14px; }
+                                                        if song.aliases != "" : Hint { text: song.aliases; overflow: elide; wrap: no-wrap; font-size: 10px; }
                                                     }
-                                                    ActionButton {
-                                                        label: "编辑";
-                                                        compact: true;
-                                                        quiet: true;
-                                                        clicked => {
-                                                            root.edit-library-requested(song.id);
-                                                            root.library-dialog = "edit";
+                                                    Label {
+                                                        width: parent.width * 0.13;
+                                                        text: song.artist == "" ? "—" : song.artist;
+                                                        vertical-alignment: center;
+                                                        overflow: elide;
+                                                        font-size: 12px;
+                                                    }
+                                                    Label {
+                                                        horizontal-stretch: 1;
+                                                        min-width: 0px;
+                                                        text: song.tags;
+                                                        color: DesignTokens.sub;
+                                                        vertical-alignment: center;
+                                                        overflow: elide;
+                                                        font-size: 11px;
+                                                    }
+                                                    Label {
+                                                        width: 54px;
+                                                        text: song.duration == "" ? "—" : song.duration;
+                                                        font-family: "Consolas";
+                                                        vertical-alignment: center;
+                                                        overflow: elide;
+                                                        font-size: 11px;
+                                                    }
+                                                    Label {
+                                                        width: 58px;
+                                                        text: song.sung == "" ? "0" : song.sung;
+                                                        font-family: "Consolas";
+                                                        vertical-alignment: center;
+                                                        overflow: elide;
+                                                        font-size: 11px;
+                                                    }
+                                                    HorizontalLayout {
+                                                        width: 188px;
+                                                        alignment: center;
+                                                        spacing: 4px;
+                                                        ActionButton {
+                                                            width: 80px;
+                                                            label: "加入队列";
+                                                            action-id: song.id;
+                                                            compact: true;
+                                                            primary: true;
+                                                            clicked => { root.queue-song(song.id, song.title); }
                                                         }
-                                                    }
-                                                    ActionButton {
-                                                        label: "删除";
-                                                        compact: true;
-                                                        danger: true;
-                                                        clicked => {
-                                                            root.library-delete-id = song.id;
-                                                            root.library-delete-title = song.title;
-                                                            root.library-dialog = "delete";
+                                                        ActionButton {
+                                                            label: "编辑";
+                                                            compact: true;
+                                                            width: 48px;
+                                                            clicked => {
+                                                                root.edit-library-requested(song.id);
+                                                                root.library-dialog = "edit";
+                                                            }
+                                                        }
+                                                        ActionButton {
+                                                            label: "删除";
+                                                            compact: true;
+                                                            width: 48px;
+                                                            danger: true;
+                                                            clicked => {
+                                                                root.library-delete-id = song.id;
+                                                                root.library-delete-title = song.title;
+                                                                root.library-dialog = "delete";
+                                                            }
                                                         }
                                                     }
                                                 }
                                             }
                                         }
+                                    }
+                                    Hint {
+                                        text: "曲库小助手：点歌名复制完整标题 · 双击曲目可编辑 · 旧长标题保留原名只允许改其他字段";
+                                        font-size: 10px;
+                                        overflow: elide;
+                                        wrap: no-wrap;
                                     }
                                 }
                             }
@@ -2752,52 +2850,202 @@
                                         }
                                     }
                                 }
-                                if root.tab == 8 && root.update-phase != "disabled" : Card {
+                                if root.tab == 8 : Rectangle {
+                                    border-radius: 26px;
+                                    border-width: 2px;
+                                    border-color: DesignTokens.cocoa;
+                                    background: DesignTokens.paper;
+                                    drop-shadow-offset-y: 5px;
+                                    drop-shadow-blur: 0px;
+                                    drop-shadow-color: DesignTokens.cocoa;
                                     HorizontalLayout {
-                                        spacing: 10px;
-                                        SectionTitle { text: "版本更新"; vertical-alignment: center; }
-                                        Hint { text: "当前版本  v" + root.app-version; }
-                                        Rectangle { horizontal-stretch: 1; }
-                                        ActionButton {
-                                            label: "发行说明";
-                                            quiet: true;
-                                            clicked => { root.open-release(); }
+                                        padding: 16px;
+                                        spacing: 14px;
+                                        Rectangle {
+                                            width: 64px;
+                                            height: 64px;
+                                            border-radius: 22px;
+                                            border-width: 2px;
+                                            border-color: DesignTokens.cocoa;
+                                            background: DesignTokens.selected;
+                                            Image { width: 44px; height: 44px; source: @image-url("styleb-assets/app-icon-64.png"); }
                                         }
-                                        ActionButton {
-                                            primary: true;
-                                            label: root.update-phase == "checking" ? "正在检查…"
-                                                : root.update-phase == "downloading" ? "下载中 " + root.update-progress + "%"
-                                                : root.update-phase == "installing" ? "正在安装…"
-                                                : root.update-phase == "available" ? "下载 v" + root.update-version
-                                                : root.update-phase == "ready" ? "重启并更新"
-                                                : root.update-phase == "error" ? "重新检查" : "检查更新";
-                                            enabled: root.update-phase != "checking" && root.update-phase != "downloading"
-                                                && root.update-phase != "installing" && !(root.update-phase == "ready" && root.is-live);
-                                            clicked => {
-                                                if root.update-phase == "available" { root.download-update(); }
-                                                else if root.update-phase == "ready" { root.install-update(); }
-                                                else { root.check-update(); }
+                                        VerticalLayout {
+                                            horizontal-stretch: 1;
+                                            min-width: 0px;
+                                            spacing: 3px;
+                                            Text {
+                                                text: "舟粥电台";
+                                                font-family: "ZCOOL KuaiLe";
+                                                font-size: 30px;
+                                                color: DesignTokens.ink;
+                                            }
+                                            Label { text: "Windows 原生版 · 奶油色直播台"; color: DesignTokens.sub; font-weight: 600; }
+                                            HorizontalLayout {
+                                                height: 26px;
+                                                spacing: 6px;
+                                                Rectangle { height: 24px; width: version-badge.preferred-width + 20px; border-radius: 12px; border-width: 1.5px; border-color: DesignTokens.cocoa; background: DesignTokens.butter; version-badge := Text { text: "v" + root.app-version; font-family: "Consolas"; font-size: 10px; font-weight: 700; color: DesignTokens.cocoa; horizontal-alignment: center; vertical-alignment: center; } }
+                                                Rectangle { height: 24px; width: w64-badge.preferred-width + 20px; border-radius: 12px; border-width: 1.5px; border-color: DesignTokens.cocoa; background: DesignTokens.subtle; w64-badge := Text { text: "Windows x64"; font-family: "Consolas"; font-size: 10px; font-weight: 700; color: DesignTokens.cocoa; horizontal-alignment: center; vertical-alignment: center; } }
+                                                Rectangle { height: 24px; width: unsigned-badge.preferred-width + 20px; border-radius: 12px; border-width: 1.5px; border-color: DesignTokens.cocoa; background: DesignTokens.pink-soft; unsigned-badge := Text { text: "未签名"; font-family: "Microsoft YaHei UI"; font-size: 10px; font-weight: 700; color: DesignTokens.accent; horizontal-alignment: center; vertical-alignment: center; } }
+                                                Rectangle { height: 24px; width: local-badge.preferred-width + 20px; border-radius: 12px; border-width: 1.5px; border-color: DesignTokens.cocoa; background: DesignTokens.mint; local-badge := Text { text: "本地优先 · 数据只存本机"; font-family: "Microsoft YaHei UI"; font-size: 10px; font-weight: 700; color: DesignTokens.cocoa; horizontal-alignment: center; vertical-alignment: center; } }
                                             }
                                         }
-                                    }
-                                    if root.update-phase == "downloading" : Rectangle {
-                                        height: 5px; border-radius: 3px; background: DesignTokens.line;
-                                        Rectangle {
-                                            x: 0px; width: parent.width * clamp(root.update-progress, 0, 100) / 100;
-                                            border-radius: 3px; background: DesignTokens.accent;
-                                            animate width { duration: 180ms; easing: ease-out; }
+                                        VerticalLayout {
+                                            alignment: center;
+                                            spacing: 6px;
+                                            ActionButton {
+                                                label: "GitHub Releases";
+                                                icon: @image-url("styleb-icons/link.svg");
+                                                clicked => { root.open-release(); }
+                                            }
+                                            Hint { text: "1225Sakura/zhouzhou-radio-pig"; font-family: "Consolas"; font-size: 10px; }
                                         }
                                     }
-                                    Hint {
-                                        text: root.update-phase == "ready" && root.is-live ? "更新已备好，请在结束直播后重启安装。"
-                                            : root.update-message == "" ? "从 GitHub Releases 检查 Windows x64 稳定版" : root.update-message;
-                                        color: root.update-phase == "error" ? DesignTokens.danger : DesignTokens.sub;
-                                        wrap: word-wrap;
+                                }
+                                if root.tab == 8 : Rectangle {
+                                    border-radius: 26px;
+                                    border-width: 2px;
+                                    border-color: DesignTokens.cocoa;
+                                    background: DesignTokens.paper;
+                                    drop-shadow-offset-y: 5px;
+                                    drop-shadow-blur: 0px;
+                                    drop-shadow-color: DesignTokens.cocoa;
+                                    VerticalLayout {
+                                        padding: 16px;
+                                        spacing: 10px;
+                                        if root.update-phase != "disabled" : VerticalLayout {
+                                            spacing: 10px;
+                                            HorizontalLayout {
+                                                spacing: 10px;
+                                                SectionTitle { text: "版本更新"; vertical-alignment: center; }
+                                                Rectangle {
+                                                    height: 24px;
+                                                    width: update-badge.preferred-width + 22px;
+                                                    border-radius: 12px;
+                                                    border-width: 1.5px;
+                                                    border-color: DesignTokens.cocoa;
+                                                    background: root.update-phase == "error" ? DesignTokens.pink-soft : root.update-phase == "available" || root.update-phase == "ready" ? DesignTokens.butter : DesignTokens.mint;
+                                                    update-badge := Label {
+                                                        text: root.update-phase == "checking" ? "正在检查"
+                                                            : root.update-phase == "downloading" ? "下载中"
+                                                            : root.update-phase == "installing" ? "正在安装"
+                                                            : root.update-phase == "available" ? "发现新版本"
+                                                            : root.update-phase == "ready" ? "已备好"
+                                                            : root.update-phase == "error" ? "检查失败" : "当前版本";
+                                                        font-size: 10px;
+                                                        font-weight: 700;
+                                                        color: DesignTokens.cocoa;
+                                                        horizontal-alignment: center;
+                                                    }
+                                                }
+                                                Hint { text: "当前版本  v" + root.app-version; }
+                                                Rectangle { horizontal-stretch: 1; }
+                                                ActionButton {
+                                                    label: "发行说明";
+                                                    quiet: true;
+                                                    compact: true;
+                                                    clicked => { root.open-release(); }
+                                                }
+                                                ActionButton {
+                                                    primary: true;
+                                                    label: root.update-phase == "checking" ? "正在检查…"
+                                                        : root.update-phase == "downloading" ? "下载中 " + root.update-progress + "%"
+                                                        : root.update-phase == "installing" ? "正在安装…"
+                                                        : root.update-phase == "available" ? "下载 v" + root.update-version
+                                                        : root.update-phase == "ready" ? "重启并更新"
+                                                        : root.update-phase == "error" ? "重新检查" : "检查更新";
+                                                    enabled: root.update-phase != "checking" && root.update-phase != "downloading"
+                                                        && root.update-phase != "installing" && !(root.update-phase == "ready" && root.is-live);
+                                                    clicked => {
+                                                        if root.update-phase == "available" { root.download-update(); }
+                                                        else if root.update-phase == "ready" { root.install-update(); }
+                                                        else { root.check-update(); }
+                                                    }
+                                                }
+                                            }
+                                            if root.update-phase == "downloading" : Rectangle {
+                                                height: 7px;
+                                                border-radius: 4px;
+                                                border-width: 1.5px;
+                                                border-color: DesignTokens.cocoa;
+                                                background: DesignTokens.butter;
+                                                Rectangle {
+                                                    x: 0px;
+                                                    height: parent.height;
+                                                    width: parent.width * clamp(root.update-progress, 0, 100) / 100;
+                                                    border-radius: 4px;
+                                                    background: DesignTokens.accent;
+                                                    animate width { duration: 180ms; easing: ease-out; }
+                                                }
+                                            }
+                                            Hint {
+                                                text: root.update-phase == "ready" && root.is-live ? "更新已备好，请在结束直播后重启安装。"
+                                                    : root.update-message == "" ? "从 GitHub Releases 检查 Windows x64 稳定版；自动更新只替换程序与字体。" : root.update-message;
+                                                color: root.update-phase == "error" ? DesignTokens.danger : DesignTokens.sub;
+                                                wrap: word-wrap;
+                                            }
+                                        }
+                                        if root.update-phase == "disabled" : VerticalLayout {
+                                            spacing: 4px;
+                                            SectionTitle { text: "版本更新"; }
+                                            Hint { text: "当前版本 v" + root.app-version + " · 此构建未启用自动更新"; }
+                                        }
+                                        HorizontalLayout {
+                                            spacing: 8px;
+                                            Rectangle { height: 24px; width: self-badge.preferred-width + 20px; border-radius: 12px; border-width: 1.5px; border-color: DesignTokens.cocoa; background: DesignTokens.subtle; self-badge := Text { text: "当前版本 v" + root.app-version; font-family: "Consolas"; font-size: 10px; color: DesignTokens.cocoa; horizontal-alignment: center; vertical-alignment: center; } }
+                                            Hint { text: "更新失败不会删除当前程序；便携包校验与手动升级说明见发行页。"; }
+                                        }
+                                    }
+                                }
+                                if root.tab == 8 : Rectangle {
+                                    border-radius: 26px;
+                                    border-width: 2px;
+                                    border-color: DesignTokens.cocoa;
+                                    background: DesignTokens.paper;
+                                    drop-shadow-offset-y: 5px;
+                                    drop-shadow-blur: 0px;
+                                    drop-shadow-color: DesignTokens.cocoa;
+                                    VerticalLayout {
+                                        padding: 16px;
+                                        spacing: 8px;
+                                        HorizontalLayout {
+                                            spacing: 8px;
+                                            SectionTitle { text: "数据目录"; vertical-alignment: center; }
+                                            Rectangle { horizontal-stretch: 1; }
+                                            ActionButton {
+                                                label: "打开数据目录";
+                                                icon: @image-url("styleb-icons/link.svg");
+                                                compact: true;
+                                                clicked => { root.open-data-requested(); }
+                                            }
+                                        }
+                                        Rectangle {
+                                            height: 38px;
+                                            border-radius: 16px;
+                                            border-width: 1.5px;
+                                            border-color: DesignTokens.line;
+                                            background: DesignTokens.subtle;
+                                            Text {
+                                                text: "%LOCALAPPDATA%\\舟粥电台\\data";
+                                                font-family: "Consolas";
+                                                font-size: 12px;
+                                                color: DesignTokens.ink;
+                                                horizontal-alignment: left;
+                                                vertical-alignment: center;
+                                                x: 12px;
+                                            }
+                                        }
+                                        Hint { text: "事件库、设置、曲库、本地歌词与导出都保存在这台电脑；不会上传到云端。"; wrap: word-wrap; }
                                     }
                                 }
                                 if root.tab == 8 : Card {
-                                    SectionTitle { text: "关于与许可"; }
-                                    Label { text: "舟粥电台 · Windows 原生版" + (root.update-phase == "disabled" ? "  v" + root.app-version : ""); }
+                                    HorizontalLayout {
+                                        spacing: 8px;
+                                        SectionTitle { text: "关于与许可"; vertical-alignment: center; }
+                                        Rectangle { horizontal-stretch: 1; }
+                                        Hint { text: "v" + root.app-version + " · 未签名便携版"; }
+                                    }
+                                    Label { text: "舟粥电台 · Windows 原生版"; font-weight: 700; }
                                     Hint {
                                         text: "自有代码采用 MITNC-1.0（MIT + NO CLAUDE），旧版代码保留 MIT 许可。界面使用 Slint Royalty-free 2.0。完整声明见发行包 legal 和 assets/licenses 目录。";
                                         wrap: word-wrap;
