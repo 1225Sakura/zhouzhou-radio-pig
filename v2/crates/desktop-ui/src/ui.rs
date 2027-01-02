@@ -1388,82 +1388,167 @@
                         }
                     }
                     if root.tab == 12 : Rectangle {
-                        vertical-stretch: 1; min-height: 0px; background: DesignTokens.surface; border-radius: 16px;
+                        vertical-stretch: 1;
+                        min-height: 0px;
+                        background: transparent;
                         VerticalLayout {
-                            padding: 20px; spacing: 16px;
-                            HorizontalLayout {
-                                height: 36px; spacing: 12px;
-                                SectionTitle { text: "待审核点歌  ·  " + root.pending-count; vertical-alignment: center; }
-                                Hint { text: "按接收顺序排列"; horizontal-stretch: 1; }
-                                ActionButton { label: "点歌规则"; quiet: true; clicked => { root.tab = 5; } }
-                                ActionButton { label: "点歌记录"; clicked => { root.open-records(); } }
-                            }
+                            spacing: 12px;
                             Rectangle {
-                                height: 36px; background: DesignTokens.subtle; border-radius: 8px;
+                                border-radius: 22px;
+                                border-width: 2px;
+                                border-color: DesignTokens.cocoa;
+                                background: DesignTokens.paper;
+                                drop-shadow-offset-y: 3px;
+                                drop-shadow-blur: 0px;
+                                drop-shadow-color: DesignTokens.cocoa;
                                 HorizontalLayout {
-                                    padding-left: 16px; padding-right: 16px; spacing: 16px;
-                                    Hint { text: "顺序"; width: 36px; }
-                                    Hint { text: "歌曲 / 类型"; horizontal-stretch: 1; preferred-width: 0px; }
-                                    Hint { text: "点歌观众 / 粉丝牌"; horizontal-stretch: 1; preferred-width: 0px; }
-                                    Hint { text: "来源 / 规则提示"; horizontal-stretch: 1; preferred-width: 0px; }
-                                    Hint { text: "审核操作"; horizontal-alignment: center; width: 184px; }
+                                    padding: 12px;
+                                    spacing: 8px;
+                                    SectionTitle { text: "待审核点歌" + " · " + root.pending-count; vertical-alignment: center; }
+                                    Hint { text: "按接收顺序排列 · F6 / F7 只处理最早一条"; horizontal-stretch: 1; wrap: no-wrap; overflow: elide; }
+                                    ActionButton { label: "点歌规则"; quiet: true; compact: true; clicked => { root.tab = 5; } }
+                                    ActionButton { label: "点歌记录"; selected: true; compact: true; clicked => { root.open-records(); } }
                                 }
                             }
-                            if root.pending-count == 0 : VerticalLayout {
-                                vertical-stretch: 1; alignment: center; spacing: 8px;
-                                SectionTitle { text: "没有待审核的点歌"; horizontal-alignment: center; }
-                                Hint { text: !root.accepting ? "接收点歌已关闭，可在顶栏重新开启。" : root.setting-review-enabled ? "需要审核的请求会自动出现在这里。" : "审核已关闭，符合规则的点歌会直接入队。"; horizontal-alignment: center; }
-                            }
-                            if root.pending-count > 0 : ScrollView {
-                                vertical-stretch: 1; min-height: 0px; horizontal-scrollbar-policy: always-off; content-width: self.visible-width;
+                            Rectangle {
+                                vertical-stretch: 1;
+                                min-height: 0px;
+                                border-radius: 26px;
+                                border-width: 2px;
+                                border-color: DesignTokens.cocoa;
+                                background: DesignTokens.paper;
+                                drop-shadow-offset-y: 5px;
+                                drop-shadow-blur: 0px;
+                                drop-shadow-color: DesignTokens.cocoa;
                                 VerticalLayout {
-                                    alignment: start; spacing: 8px;
-                                    for req[i] in root.pending-model : Rectangle {
-                                        height: 80px; border-radius: 12px;
-                                        background: i == 0 ? DesignTokens.selected : Math.mod(i, 2) == 1 ? DesignTokens.subtle : transparent;
+                                    padding: 14px;
+                                    spacing: 8px;
+                                    Rectangle {
+                                        height: 34px;
+                                        border-radius: 17px;
+                                        border-width: 1.5px;
+                                        border-color: DesignTokens.line;
+                                        background: DesignTokens.subtle;
                                         HorizontalLayout {
-                                            padding-left: 16px; padding-right: 16px; spacing: 16px;
-                                            Label { width: 36px; text: i < 9 ? "0" + (i + 1) : "" + (i + 1); color: i == 0 ? DesignTokens.accent : DesignTokens.sub; }
-                                            VerticalLayout {
-                                                horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; spacing: 6px; alignment: center;
-                                                SongTitle {
-                                                    text: req.title;
-                                                    copyable: req.is-song;
-                                                    font-size: 14px;
-                                                    tint: i == 0 ? DesignTokens.accent : DesignTokens.ink;
-                                                }
-                                                Hint { text: req.kind; }
-                                            }
-                                            VerticalLayout {
-                                                horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; spacing: 6px; alignment: center;
-                                                Label { text: req.nick; overflow: elide; }
-                                                Hint { text: req.badge == "" ? "未显示粉丝牌" : req.badge; wrap: no-wrap; overflow: elide; }
-                                            }
-                                            VerticalLayout {
-                                                horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; spacing: 6px; alignment: center;
-                                                Label { text: req.meta; overflow: elide; }
-                                                Hint { text: req.flags == "" ? "待人工审核" : req.flags; color: req.flags == "" ? DesignTokens.muted : #b45309; }
-                                            }
-                                            VerticalLayout {
-                                                width: 184px; alignment: center;
+                                            padding-left: 14px;
+                                            padding-right: 14px;
+                                            spacing: 12px;
+                                            Hint { text: "顺序"; width: 36px; font-weight: 700; }
+                                            Hint { text: "歌曲 / 类型"; horizontal-stretch: 1; preferred-width: 0px; font-weight: 700; }
+                                            Hint { text: "点歌观众 / 粉丝牌"; horizontal-stretch: 1; preferred-width: 0px; font-weight: 700; }
+                                            Hint { text: "来源 / 规则提示"; horizontal-stretch: 1; preferred-width: 0px; font-weight: 700; }
+                                            Hint { text: "审核操作"; horizontal-alignment: center; width: 184px; font-weight: 700; }
+                                        }
+                                    }
+                                    if root.pending-count == 0 : VerticalLayout {
+                                        vertical-stretch: 1;
+                                        alignment: center;
+                                        spacing: 8px;
+                                        Label {
+                                            text: !root.accepting ? "已暂停接收点歌" : "没有待审核的点歌";
+                                            font-family: "ZCOOL KuaiLe";
+                                            font-size: 22px;
+                                            horizontal-alignment: center;
+                                        }
+                                        Hint {
+                                            text: !root.accepting ? "在顶栏恢复接收后，观众可以继续点歌。" : root.setting-review-enabled ? "需要审核的请求会自动出现在这里。" : "审核已关闭，符合规则的点歌会直接入队。";
+                                            horizontal-alignment: center;
+                                            wrap: word-wrap;
+                                        }
+                                    }
+                                    if root.pending-count > 0 : ScrollView {
+                                        vertical-stretch: 1;
+                                        min-height: 0px;
+                                        horizontal-scrollbar-policy: always-off;
+                                        content-width: self.visible-width;
+                                        VerticalLayout {
+                                            alignment: start;
+                                            spacing: 8px;
+                                            for req[i] in root.pending-model : Rectangle {
+                                                height: 84px;
+                                                border-radius: 18px;
+                                                border-width: 1.5px;
+                                                border-color: i == 0 ? DesignTokens.cocoa : DesignTokens.line;
+                                                background: i == 0 ? DesignTokens.pink-soft : DesignTokens.surface;
+                                                drop-shadow-offset-y: i == 0 ? 3px : 2px;
+                                                drop-shadow-blur: 0px;
+                                                drop-shadow-color: i == 0 ? DesignTokens.cocoa : #D8C1B2;
                                                 HorizontalLayout {
-                                                    spacing: 8px;
-                                                    ActionButton {
-                                                        width: 88px;
-                                                        label: "通过";
-                                                        action-id: req.request-id;
-                                                        primary: i == 0;
-                                                        selected: i != 0;
-                                                        key-label: i == 0 && !root.hotkeys-disabled ? root.active-key-f6 : "";
-                                                        clicked => { root.approve-requested(req.request-id); }
+                                                    padding-left: 12px;
+                                                    padding-right: 10px;
+                                                    spacing: 12px;
+                                                    Rectangle {
+                                                        width: 32px;
+                                                        height: 32px;
+                                                        border-radius: 16px;
+                                                        border-width: 1.5px;
+                                                        border-color: DesignTokens.cocoa;
+                                                        background: i == 0 ? DesignTokens.pink : DesignTokens.subtle;
+                                                        Text {
+                                                            text: i < 9 ? "0" + (i + 1) : "" + (i + 1);
+                                                            font-family: "Consolas";
+                                                            font-size: 11px;
+                                                            font-weight: 700;
+                                                            color: DesignTokens.cocoa;
+                                                            horizontal-alignment: center;
+                                                            vertical-alignment: center;
+                                                        }
                                                     }
-                                                    ActionButton {
-                                                        width: 88px;
-                                                        label: "拒绝";
-                                                        action-id: req.request-id;
-                                                        danger: true;
-                                                        key-label: i == 0 && !root.hotkeys-disabled ? root.active-key-f7 : "";
-                                                        clicked => { root.reject-requested(req.request-id); }
+                                                    VerticalLayout {
+                                                        horizontal-stretch: 1;
+                                                        preferred-width: 0px;
+                                                        min-width: 0px;
+                                                        spacing: 4px;
+                                                        alignment: center;
+                                                        SongTitle {
+                                                            text: req.title;
+                                                            copyable: req.is-song;
+                                                            font-size: 15px;
+                                                            tint: i == 0 ? DesignTokens.accent : DesignTokens.ink;
+                                                        }
+                                                        Hint { text: req.kind; font-size: 11px; }
+                                                    }
+                                                    VerticalLayout {
+                                                        horizontal-stretch: 1;
+                                                        preferred-width: 0px;
+                                                        min-width: 0px;
+                                                        spacing: 4px;
+                                                        alignment: center;
+                                                        Label { text: req.nick; overflow: elide; font-size: 12px; }
+                                                        Hint { text: req.badge == "" ? "未显示粉丝牌" : req.badge; wrap: no-wrap; overflow: elide; font-size: 11px; }
+                                                    }
+                                                    VerticalLayout {
+                                                        horizontal-stretch: 1;
+                                                        preferred-width: 0px;
+                                                        min-width: 0px;
+                                                        spacing: 4px;
+                                                        alignment: center;
+                                                        Label { text: req.meta; overflow: elide; font-size: 12px; }
+                                                        Hint { text: req.flags == "" ? "待人工审核" : req.flags; color: req.flags == "" ? DesignTokens.muted : #b45309; font-size: 11px; }
+                                                    }
+                                                    VerticalLayout {
+                                                        width: 184px;
+                                                        alignment: center;
+                                                        HorizontalLayout {
+                                                            spacing: 8px;
+                                                            ActionButton {
+                                                                width: 88px;
+                                                                label: "通过";
+                                                                action-id: req.request-id;
+                                                                primary: i == 0;
+                                                                selected: i != 0;
+                                                                key-label: i == 0 && !root.hotkeys-disabled ? root.active-key-f6 : "";
+                                                                clicked => { root.approve-requested(req.request-id); }
+                                                            }
+                                                            ActionButton {
+                                                                width: 88px;
+                                                                label: "拒绝";
+                                                                action-id: req.request-id;
+                                                                danger: true;
+                                                                key-label: i == 0 && !root.hotkeys-disabled ? root.active-key-f7 : "";
+                                                                clicked => { root.reject-requested(req.request-id); }
+                                                            }
+                                                        }
                                                     }
                                                 }
                                             }
