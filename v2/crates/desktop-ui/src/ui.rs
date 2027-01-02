@@ -962,7 +962,8 @@
                                             text: (root.has-current ? "正在唱《" + root.current-title + "》" : "当前无歌曲")
                                                 + " · 点歌" + (root.accepting ? "接收中" : "已停止")
                                                 + " · 弹幕" + root.danmaku-status-label
-                                                + " · 叠层" + (root.overlay-hidden ? "已隐藏" : "可见");
+                                                + " · 叠层" + (root.overlay-hidden ? "已隐藏" : "可见")
+                                                + " · OBS " + root.host-obs-status;
                                             horizontal-stretch: 1;
                                             wrap: no-wrap;
                                             overflow: elide;

@@ -452,6 +452,9 @@ component PresetCard inherits Rectangle {
 component StyleEditor inherits VerticalLayout {
     alignment: start;
     spacing: 14px;
+    pure function valid-color(value: string) -> bool {
+        return D.parse-color(value, #010203) == D.parse-color(value, #040506);
+    }
     Card {
         HorizontalLayout {
             spacing: 8px;
@@ -477,11 +480,32 @@ component StyleEditor inherits VerticalLayout {
             Swatch { name: "beige"; label: "米色"; swatch: #d9bfa8; }
             Swatch { name: "custom"; label: "自定义"; swatch: D.parse-color(D.color-acc, #e8b4c4); }
         }
-        if D.theme == "custom" : HorizontalLayout {
-            spacing: 8px;
-            EditField { label: "主色"; text <=> D.color-acc; placeholder: "#E8B4C4"; }
-            EditField { label: "文字"; text <=> D.color-ink; placeholder: "#6E5563"; }
-            EditField { label: "底色"; text <=> D.color-bg; placeholder: "#FAECF1"; }
+        if D.theme == "custom" : VerticalLayout {
+            spacing: 4px;
+            HorizontalLayout {
+                spacing: 8px;
+                EditField { label: "主色"; text <=> D.color-acc; placeholder: "#E8B4C4"; }
+                EditField { label: "文字"; text <=> D.color-ink; placeholder: "#6E5563"; }
+                EditField { label: "底色"; text <=> D.color-bg; placeholder: "#FAECF1"; }
+            }
+            if !root.valid-color(D.color-acc) : Label {
+                text: "主色格式无效：请填写 #RRGGBB 或 #RGB（保存会失败）";
+                color: T.danger;
+                font-size: 11px;
+                font-weight: 700;
+            }
+            if !root.valid-color(D.color-ink) : Label {
+                text: "文字颜色格式无效：请填写 #RRGGBB 或 #RGB（保存会失败）";
+                color: T.danger;
+                font-size: 11px;
+                font-weight: 700;
+            }
+            if !root.valid-color(D.color-bg) : Label {
+                text: "底色格式无效：请填写 #RRGGBB 或 #RGB（保存会失败）";
+                color: T.danger;
+                font-size: 11px;
+                font-weight: 700;
+            }
         }
         Hint { text: "自定义显示主色 / 文字 / 底色，使用 #RRGGBB 或 #RGB。非法色值时预览回退默认色，保存会失败并提示。"; wrap: word-wrap; }
     }
