@@ -23,8 +23,10 @@ use crate::{
     backend::{unix_time_ms, LibrarySongInput, SettingsInput},
     bridge::{ConsoleBridge, ConsoleCommand},
     error::ConsoleError,
+    health::HostFix,
     model::ConsoleSnapshot,
 };
+use serde_json::Value;
 
 mod generated {
     include!("ui.rs");
@@ -401,13 +403,30 @@ fn install_callbacks(
                 .collect::<Vec<_>>(),
         ))
     });
-    ui.on_filter_danmaku_event(|rows, only| {
-        if !only {
+    ui.on_filter_danmaku_event(|rows, filter, query, only| {
+        let query = query.trim().to_lowercase();
+        let filter = filter.as_str();
+        if filter == "all" && query.is_empty() && !only {
             return rows;
         }
         ModelRc::new(VecModel::from(
             rows.iter()
-                .filter(|row| row.song_request)
+                .filter(|row| {
+                    let category = match filter {
+                        "request" => row.is_request,
+                        "blocked" => row.is_blocked,
+                        "auto" => row.is_auto_approved,
+                        "review" => row.is_needs_review,
+                        "queued" => row.is_queued,
+                        "rejected" => row.is_rejected,
+                        "connection" => row.is_connection,
+                        _ => true,
+                    };
+                    let requested = !only || row.is_request;
+                    let matches =
+                        query.is_empty() || row.search_text.to_lowercase().contains(&query);
+                    category && requested && matches
+                })
                 .collect::<Vec<_>>(),
         ))
     });
@@ -873,6 +892,51 @@ fn install_callbacks(
         }
     });
 
+    let health_bridge = Arc::clone(&bridge);
+    let health_weak = ui.as_weak();
+    ui.on_host_health_requested(move || {
+        let Some(ui) = health_weak.upgrade() else {
+            return;
+        };
+        ui.set_host_fix_message("".into());
+        let report = health_bridge.host_health();
+        apply_host_health(&ui, report);
+    });
+
+    let fix_bridge = Arc::clone(&bridge);
+    let fix_weak = ui.as_weak();
+    ui.on_host_fix_requested(move |kind| {
+        let Some(ui) = fix_weak.upgrade() else {
+            return;
+        };
+        let target = if kind == "obs" {
+            HostFix::SyncObsBounds
+        } else {
+            HostFix::ReconnectDyHub
+        };
+        let result = fix_bridge.run_host_fix(target);
+        let message = match result {
+            Ok(_) => {
+                apply_host_health(&ui, fix_bridge.host_health());
+                if kind == "obs" {
+                    "已重新应用 OBS 叠层边界；请以重新检测结果为准。".to_string()
+                } else {
+                    "已请求重新连接 DyHub；请以重新检测结果为准。".to_string()
+                }
+            }
+            Err(error) => format!(
+                "{}：{}",
+                if kind == "obs" {
+                    "同步 OBS 边界失败"
+                } else {
+                    "重新连接 DyHub 失败"
+                },
+                error.message
+            ),
+        };
+        ui.set_host_fix_message(message.into());
+    });
+
     let quitter = ui.as_weak();
     ui.on_quit_requested(move || {
         if let Ok(handler) = quit_handler.lock() {
@@ -887,6 +951,172 @@ fn install_callbacks(
     });
 
     let _ = &bridge;
+}
+
+fn host_text(report: &Value, pointer: &str) -> String {
+    report
+        .pointer(pointer)
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .trim()
+        .to_string()
+}
+
+fn host_bool(report: &Value, pointer: &str) -> bool {
+    report
+        .pointer(pointer)
+        .and_then(Value::as_bool)
+        .unwrap_or(false)
+}
+
+fn host_count(report: &Value, pointer: &str) -> u64 {
+    report.pointer(pointer).and_then(Value::as_u64).unwrap_or(0)
+}
+
+fn dyhub_status_label(status: &str) -> &'static str {
+    match status {
+        "live" => "已连接",
+        "connecting" => "连接中",
+        "not-connected" => "未连接",
+        "closed" => "已断开",
+        "error" => "异常",
+        "not-configured" => "未配置",
+        "unreachable" => "不可达",
+        _ => "未知",
+    }
+}
+
+fn apply_host_health(ui: &ConsoleWindow, result: Result<Value, ConsoleError>) {
+    let report = match result {
+        Ok(report) => report,
+        Err(error) => {
+            ui.set_host_health_ready(false);
+            ui.set_host_health_summary("检测不可用".into());
+            ui.set_host_health_error(error.message.into());
+            return;
+        }
+    };
+    let room_configured = host_bool(&report, "/configuration/roomConfigured");
+    ui.set_host_room_status(
+        if room_configured {
+            "已配置"
+        } else {
+            "未配置"
+        }
+        .into(),
+    );
+    ui.set_host_room_detail(
+        if room_configured {
+            "房间号或直播间链接已配置。".to_string()
+        } else {
+            "尚未配置抖音房间号。".to_string()
+        }
+        .into(),
+    );
+    let sdk_label = host_text(&report, "/danmakuSdk/label");
+    let sdk_detail = host_text(&report, "/danmakuSdk/detail");
+    let sdk_status = host_text(&report, "/danmakuSdk/status");
+    ui.set_host_danmaku_status(
+        if sdk_label.is_empty() {
+            "未检测".to_string()
+        } else {
+            sdk_label
+        }
+        .into(),
+    );
+    ui.set_host_danmaku_detail(
+        if sdk_detail.is_empty() {
+            format!("状态：{sdk_status}")
+        } else {
+            sdk_detail
+        }
+        .into(),
+    );
+    let dyhub_status = host_text(&report, "/dyhub/status");
+    let dyhub_configured = host_bool(&report, "/dyhub/configured");
+    let dyhub_reachable = host_bool(&report, "/dyhub/reachable");
+    let dyhub_error = host_text(&report, "/dyhub/error");
+    let endpoint = host_text(&report, "/dyhub/endpointOrigin");
+    ui.set_host_dyhub_status(dyhub_status_label(&dyhub_status).into());
+    let dyhub_detail = if !dyhub_configured {
+        "未配置 DyHub。".to_string()
+    } else if !dyhub_reachable {
+        "DyHub 不可达。".to_string()
+    } else if !dyhub_error.is_empty() {
+        format!("DyHub 异常：{dyhub_error}")
+    } else if !endpoint.is_empty() {
+        format!("连接端点：{endpoint}")
+    } else {
+        "DyHub 连接状态已读取。".to_string()
+    };
+    ui.set_host_dyhub_detail(dyhub_detail.into());
+    ui.set_host_dyhub_fix_available(dyhub_configured);
+    let obs_reachable = host_bool(&report, "/obs/reachable");
+    let obs_configured = host_bool(&report, "/obs/configured");
+    let obs_error = host_text(&report, "/obs/error");
+    let obs_scene = host_text(&report, "/obs/scene");
+    let obs_port = report.pointer("/obs/port").and_then(Value::as_u64);
+    ui.set_host_obs_status(
+        if obs_reachable {
+            "已连接"
+        } else if !obs_configured {
+            "未配置"
+        } else {
+            "未连接"
+        }
+        .into(),
+    );
+    let obs_detail = if obs_reachable {
+        let mut parts = vec!["OBS WebSocket 已连接".to_string()];
+        if let Some(port) = obs_port {
+            parts.push(format!("端口 {port}"));
+        }
+        if !obs_scene.is_empty() {
+            parts.push(format!("场景 {obs_scene}"));
+        }
+        parts.join(" · ")
+    } else if !obs_configured {
+        "未找到 OBS WebSocket 配置。".to_string()
+    } else if !obs_error.is_empty() {
+        format!("OBS 连接失败：{obs_error}")
+    } else {
+        "OBS WebSocket 未连接。".to_string()
+    };
+    ui.set_host_obs_detail(obs_detail.into());
+    ui.set_host_obs_fix_available(obs_reachable);
+    let summary = host_text(&report, "/summary/status");
+    let summary_label = match summary.as_str() {
+        "ok" => "连接正常",
+        "warn" => "需要留意",
+        "error" => "存在异常",
+        _ => "状态未知",
+    };
+    ui.set_host_health_summary(
+        format!(
+            "{} · 正常 {} · 警告 {} · 错误 {}",
+            summary_label,
+            host_count(&report, "/summary/ok"),
+            host_count(&report, "/summary/warn"),
+            host_count(&report, "/summary/error"),
+        )
+        .into(),
+    );
+    let generated = report
+        .pointer("/generatedAt")
+        .and_then(Value::as_i64)
+        .unwrap_or(0);
+    let checked = if generated > 0 {
+        Local
+            .timestamp_millis_opt(generated)
+            .single()
+            .map(|at| format!("更新于 {}", at.format("%H:%M:%S")))
+            .unwrap_or_else(|| "刚刚检测".to_string())
+    } else {
+        "刚刚检测".to_string()
+    };
+    ui.set_host_health_checked_at(checked.into());
+    ui.set_host_health_error("".into());
+    ui.set_host_health_ready(true);
 }
 
 fn clear_page_dirty(ui: &ConsoleWindow) {
@@ -1073,8 +1303,32 @@ fn apply_snapshot(ui: &ConsoleWindow, snapshot: &ConsoleSnapshot, hotkey_warning
     ui.set_stats_review_rejected(review_rejected.to_string().into());
     ui.set_stats_review_failed(review_failed.to_string().into());
     ui.set_stats_review_skipped(review_skipped.to_string().into());
+    let cumulative = &statistics.review;
+    ui.set_stats_cumulative_total(cumulative.total.to_string().into());
+    ui.set_stats_cumulative_completed(cumulative.completed.to_string().into());
+    ui.set_stats_cumulative_open(cumulative.open.to_string().into());
+    ui.set_stats_cumulative_rejected(cumulative.rejected.to_string().into());
+    ui.set_stats_cumulative_failed(cumulative.failed.to_string().into());
+    ui.set_stats_cumulative_skipped(cumulative.skipped.to_string().into());
+    ui.set_stats_cumulative_completion(
+        cumulative
+            .completion_rate
+            .map(|rate| format!("{rate}%"))
+            .unwrap_or_else(|| "—".to_string())
+            .into(),
+    );
+    ui.set_stats_has_data(statistics.has_data);
+    ui.set_stats_error(
+        statistics
+            .error
+            .as_ref()
+            .map(|error| error.message.clone())
+            .unwrap_or_default()
+            .into(),
+    );
 
     ui.set_danmaku_connected(snapshot.danmaku_connected);
+    ui.set_danmaku_state(snapshot.danmaku_state.clone().into());
     ui.set_accepting(snapshot.settings.accept_requests);
     ui.set_setting_review_enabled(snapshot.settings.review_enabled);
     ui.set_duration_ms(snapshot.duration_sec.unwrap_or_default() as f32 * 1000.);
@@ -1497,6 +1751,15 @@ fn danmaku_event_rows(snapshot: &ConsoleSnapshot) -> ModelRc<DanmakuEventRow> {
             .collect::<Vec<_>>()
             .join(" · ")
             .into(),
+            final_status_key: event.final_status_key.clone().into(),
+            is_request: event.is_request,
+            is_blocked: event.is_blocked,
+            is_auto_approved: event.is_auto_approved,
+            is_needs_review: event.is_needs_review,
+            is_queued: event.is_queued,
+            is_rejected: event.is_rejected,
+            is_connection: event.is_connection,
+            search_text: event.search_text.clone().into(),
         })
         .collect::<Vec<_>>();
     ModelRc::new(VecModel::from(rows))
