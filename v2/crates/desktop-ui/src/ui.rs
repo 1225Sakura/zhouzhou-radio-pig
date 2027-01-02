@@ -344,6 +344,21 @@
         in-out property <string> danmaku-filter: "all";
         in-out property <string> danmaku-search;
         in property <string> danmaku-state;
+        in-out property <bool> host-health-ready: false;
+        in-out property <string> host-health-error: "";
+        in-out property <string> host-health-summary: "尚未检测";
+        in-out property <string> host-health-checked-at: "";
+        in-out property <string> host-room-status: "未检测";
+        in-out property <string> host-room-detail: "点击「检测连接」读取本机宿主状态";
+        in-out property <string> host-danmaku-status: "未检测";
+        in-out property <string> host-danmaku-detail: "";
+        in-out property <string> host-dyhub-status: "未检测";
+        in-out property <string> host-dyhub-detail: "";
+        in-out property <string> host-obs-status: "未检测";
+        in-out property <string> host-obs-detail: "";
+        in-out property <bool> host-dyhub-fix-available: false;
+        in-out property <bool> host-obs-fix-available: false;
+        in-out property <string> host-fix-message: "";
         in property <bool> danmaku-connected;
         in property <bool> setting-review-enabled;
         in property <bool> accepting;
@@ -381,6 +396,8 @@
             if result-timer.running { result-timer.restart(); } else { result-timer.start(); }
         }
         callback switches-requested(bool,bool);
+        callback host-health-requested();
+        callback host-fix-requested(string);
         toast := Timer { running: false; interval: 2200ms; triggered => { self.stop(); root.notice = ""; } }
         callback restart-toast();
         restart-toast => { if toast.running { toast.restart(); } else { toast.start(); } }
@@ -2791,6 +2808,184 @@
                             VerticalLayout {
                                 alignment: start;
                                 spacing: 16px;
+                                if root.tab == 4 && root.settings-section == 0 : Rectangle {
+                                    border-radius: 26px;
+                                    border-width: 2px;
+                                    border-color: DesignTokens.cocoa;
+                                    background: DesignTokens.paper;
+                                    drop-shadow-offset-y: 5px;
+                                    drop-shadow-blur: 0px;
+                                    drop-shadow-color: DesignTokens.cocoa;
+                                    VerticalLayout {
+                                        padding: 16px;
+                                        spacing: 10px;
+                                        HorizontalLayout {
+                                            height: 34px;
+                                            spacing: 8px;
+                                            SectionTitle { text: "连接状态"; }
+                                            Rectangle {
+                                                height: 24px;
+                                                width: health-summary.preferred-width + 22px;
+                                                border-radius: 12px;
+                                                border-width: 1.5px;
+                                                border-color: DesignTokens.cocoa;
+                                                background: root.host-health-error != "" ? DesignTokens.pink-soft : root.host-health-ready ? DesignTokens.mint : DesignTokens.subtle;
+                                                health-summary := Label {
+                                                    text: root.host-health-summary;
+                                                    font-size: 10px;
+                                                    font-weight: 700;
+                                                    color: DesignTokens.cocoa;
+                                                    horizontal-alignment: center;
+                                                }
+                                            }
+                                            Rectangle { horizontal-stretch: 1; }
+                                            if root.host-health-ready && root.host-health-checked-at != "" : Hint { text: root.host-health-checked-at; wrap: no-wrap; overflow: elide; }
+                                            ActionButton {
+                                                label: "检测连接";
+                                                icon: @image-url("styleb-icons/reset.svg");
+                                                primary: true;
+                                                clicked => { root.host-health-requested(); }
+                                            }
+                                        }
+                                        if root.host-health-error != "" : Rectangle {
+                                            border-radius: 14px;
+                                            border-width: 1.5px;
+                                            border-color: #A05602;
+                                            background: #FFF3D8;
+                                            VerticalLayout {
+                                                padding: 8px;
+                                                spacing: 2px;
+                                                Label { text: "连接检测失败"; font-weight: 700; color: #7A5A12; font-size: 11px; }
+                                                Hint { text: root.host-health-error; wrap: word-wrap; color: #7A5A12; font-size: 11px; }
+                                            }
+                                        }
+                                        HorizontalLayout {
+                                            height: 84px;
+                                            spacing: 10px;
+                                            for item[index] in [
+                                                {
+                                                    caption: "直播间",
+                                                    status: root.host-room-status,
+                                                    detail: root.host-room-detail,
+                                                    tint: root.host-room-status == "已配置" ? DesignTokens.mint : DesignTokens.butter
+                                                },
+                                                {
+                                                    caption: "弹幕来源",
+                                                    status: root.host-danmaku-status,
+                                                    detail: root.host-danmaku-detail,
+                                                    tint: root.host-danmaku-status == "SDK 已连接" ? DesignTokens.mint
+                                                        : root.host-danmaku-status == "未配置房间" ? DesignTokens.butter
+                                                        : root.host-danmaku-status == "SDK 未接入" ? DesignTokens.subtle : DesignTokens.pink-soft
+                                                },
+                                                {
+                                                    caption: "DyHub",
+                                                    status: root.host-dyhub-status,
+                                                    detail: root.host-dyhub-detail,
+                                                    tint: root.host-dyhub-status == "已连接" ? DesignTokens.mint
+                                                        : root.host-dyhub-status == "未配置" ? DesignTokens.butter
+                                                        : root.host-dyhub-status == "连接中" ? DesignTokens.lilac : DesignTokens.pink-soft
+                                                },
+                                                {
+                                                    caption: "OBS WebSocket",
+                                                    status: root.host-obs-status,
+                                                    detail: root.host-obs-detail,
+                                                    tint: root.host-obs-status == "已连接" ? DesignTokens.mint
+                                                        : root.host-obs-status == "未配置" ? DesignTokens.butter : DesignTokens.pink-soft
+                                                }
+                                            ] : Rectangle {
+                                                horizontal-stretch: 1;
+                                                min-width: 0px;
+                                                height: 82px;
+                                                border-radius: 18px;
+                                                border-width: 1.5px;
+                                                border-color: DesignTokens.line;
+                                                background: DesignTokens.surface;
+                                                drop-shadow-offset-y: 2px;
+                                                drop-shadow-blur: 0px;
+                                                drop-shadow-color: #D8C1B2;
+                                                VerticalLayout {
+                                                    padding-left: 10px;
+                                                    padding-right: 10px;
+                                                    padding-top: 8px;
+                                                    padding-bottom: 6px;
+                                                    spacing: 5px;
+                                                    alignment: start;
+                                                    HorizontalLayout {
+                                                        height: 24px;
+                                                        spacing: 4px;
+                                                        Label {
+                                                            text: item.caption;
+                                                            font-size: 12px;
+                                                            font-weight: 700;
+                                                            horizontal-stretch: 1;
+                                                            overflow: elide;
+                                                        }
+                                                        Rectangle {
+                                                            height: 22px;
+                                                            width: host-status.preferred-width + 16px;
+                                                            border-radius: 11px;
+                                                            border-width: 1.5px;
+                                                            border-color: DesignTokens.cocoa;
+                                                            background: item.tint;
+                                                            host-status := Text {
+                                                                text: item.status;
+                                                                font-family: "Microsoft YaHei UI";
+                                                                font-size: 10px;
+                                                                font-weight: 700;
+                                                                color: DesignTokens.cocoa;
+                                                                horizontal-alignment: center;
+                                                                vertical-alignment: center;
+                                                                max-width: 120px;
+                                                                overflow: elide;
+                                                            }
+                                                        }
+                                                    }
+                                                    Hint {
+                                                        text: item.detail;
+                                                        font-size: 10px;
+                                                        wrap: no-wrap;
+                                                        overflow: elide;
+                                                        horizontal-stretch: 1;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        if root.host-fix-message != "" : Rectangle {
+                                            border-radius: 14px;
+                                            border-width: 1.5px;
+                                            border-color: DesignTokens.cocoa;
+                                            background: DesignTokens.butter;
+                                            VerticalLayout {
+                                                padding: 8px;
+                                                spacing: 2px;
+                                                Label { text: "安全修复结果"; font-weight: 700; color: DesignTokens.cocoa; font-size: 11px; }
+                                                Hint { text: root.host-fix-message; wrap: word-wrap; color: DesignTokens.cocoa; font-size: 11px; }
+                                            }
+                                        }
+                                        HorizontalLayout {
+                                            spacing: 8px;
+                                            ActionButton {
+                                                label: "重新连接 DyHub";
+                                                icon: @image-url("styleb-icons/repeat.svg");
+                                                enabled: root.host-dyhub-fix-available;
+                                                clicked => { root.host-fix-requested("dyhub"); }
+                                            }
+                                            ActionButton {
+                                                label: "同步 OBS 边界";
+                                                icon: @image-url("styleb-icons/reset.svg");
+                                                enabled: root.host-obs-fix-available;
+                                                clicked => { root.host-fix-requested("obs"); }
+                                            }
+                                            Hint {
+                                                horizontal-stretch: 1;
+                                                text: !root.host-health-ready ? "点击「检测连接」读取宿主真实状态后，再使用安全修复。" : "修复只触发受限宿主动作；请求成功不等于已恢复，请重新检测。";
+                                                wrap: no-wrap;
+                                                overflow: elide;
+                                                font-size: 10px;
+                                            }
+                                        }
+                                    }
+                                }
                                 if root.tab == 4 && root.settings-section == 0 : Card {
                                     SectionTitle { text: "直播间"; }
                                     HorizontalLayout {
