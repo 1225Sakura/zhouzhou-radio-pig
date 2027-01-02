@@ -320,6 +320,7 @@
         private property <bool> inline-notice: root.in-queue && !root.queue-dialog && root.notice != "";
         private property <bool> short-rail: root.height < 708px;
         private property <bool> narrow: root.width < 1200px;
+        private property <int> dock-view: root.tab == 2 ? 0 : root.dock-tab;
         in-out property <int> dock-tab;
         in-out property <bool> requests-only;
         in property <bool> danmaku-connected;
@@ -715,7 +716,7 @@
                                     ActionButton { label: "恢复上一场"; selected: true; compact: true; clicked => { root.confirm-action = "restore"; } }
                                     ActionButton { label: "忽略"; quiet: true; compact: true; clicked => { root.dismiss-restore-requested(); } }
                                 }
-                                player := Rectangle {
+                                if root.tab == 0 : player := Rectangle {
                                     property <bool> compact: root.narrow;
                                     property <bool> needs-draw: root.current-blindbox && !root.current-drawn && !root.is-singing && !root.is-ended;
                                     property <bool> can-sing: root.has-current && !root.is-ended;
@@ -890,7 +891,7 @@
                                     show-stats => { root.tab = 10; }
                                 }
                             }
-                            if root.tab == 0 : Rectangle {
+                            if root.tab == 0 || root.tab == 2 : Rectangle {
                                 width: clamp((parent.width - 16px) * 0.34, 300px, 400px);
                                 background: DesignTokens.paper;
                                 border-radius: 26px;
@@ -903,7 +904,7 @@
                                 VerticalLayout {
                                     padding: root.narrow ? 10px : 14px;
                                     spacing: 12px;
-                                    HorizontalLayout {
+                                    if root.tab == 0 : HorizontalLayout {
                                         height: 34px;
                                         spacing: 4px;
                                         for caption[index] in ["待审核", "弹幕", "画面预览"] : PillTab {
@@ -915,7 +916,23 @@
                                             clicked => { root.dock-tab = index; }
                                         }
                                     }
-                                    if root.dock-tab == 0 : VerticalLayout {
+                                    if root.tab == 2 : HorizontalLayout {
+                                        height: 34px;
+                                        spacing: 8px;
+                                        Label {
+                                            text: "待审核 " + root.pending-count;
+                                            font-family: "ZCOOL KuaiLe";
+                                            font-size: 22px;
+                                            horizontal-stretch: 1;
+                                        }
+                                        ActionButton {
+                                            label: "全部审核 →";
+                                            quiet: true;
+                                            compact: true;
+                                            clicked => { root.tab = 12; }
+                                        }
+                                    }
+                                    if root.dock-view == 0 : VerticalLayout {
                                         spacing: 10px;
                                         if root.pending-model.length == 0 : VerticalLayout {
                                             alignment: center;
@@ -1030,7 +1047,7 @@
                                                 }
                                             }
                                         }
-                                        HorizontalLayout {
+                                        if root.tab == 0 : HorizontalLayout {
                                             height: 30px;
                                             ActionButton {
                                                 label: "点歌规则";
@@ -1046,8 +1063,115 @@
                                                 clicked => { root.tab = 12; }
                                             }
                                         }
+                                        if root.tab == 2 : VerticalLayout {
+                                            spacing: 10px;
+                                            Rectangle {
+                                                border-radius: 20px;
+                                                border-width: 2px;
+                                                border-color: DesignTokens.cocoa;
+                                                background: DesignTokens.surface;
+                                                drop-shadow-offset-y: 3px;
+                                                drop-shadow-blur: 0px;
+                                                drop-shadow-color: DesignTokens.cocoa;
+                                                VerticalLayout {
+                                                    padding: 12px;
+                                                    spacing: 8px;
+                                                    HorizontalLayout {
+                                                        Label {
+                                                            text: "点歌记录";
+                                                            font-family: "ZCOOL KuaiLe";
+                                                            font-size: 20px;
+                                                            horizontal-stretch: 1;
+                                                        }
+                                                        ActionButton {
+                                                            label: "打开 →";
+                                                            quiet: true;
+                                                            compact: true;
+                                                            clicked => { root.open-records(); }
+                                                        }
+                                                    }
+                                                    Hint { text: "从队列面板「点歌记录」进入 · 六态筛选"; font-size: 10px; }
+                                                    HorizontalLayout {
+                                                        spacing: 6px;
+                                                        for item in [
+                                                            { caption: "待处理", count: root.workflow-pending-count },
+                                                            { caption: "已入队", count: root.workflow-accepted-count },
+                                                            { caption: "播放中", count: root.workflow-playing-count }
+                                                        ] : Rectangle {
+                                                            horizontal-stretch: 1;
+                                                            height: 26px;
+                                                            border-radius: 13px;
+                                                            border-width: 1.5px;
+                                                            border-color: DesignTokens.line;
+                                                            background: self.selected ? DesignTokens.selected : DesignTokens.subtle;
+                                                            property <bool> selected: item.caption == "播放中" && item.count > 0;
+                                                            Text {
+                                                                text: item.caption + " " + item.count;
+                                                                font-family: "Microsoft YaHei UI";
+                                                                font-size: 11px;
+                                                                font-weight: 600;
+                                                                color: DesignTokens.sub;
+                                                                horizontal-alignment: center;
+                                                                vertical-alignment: center;
+                                                                overflow: elide;
+                                                            }
+                                                        }
+                                                    }
+                                                    HorizontalLayout {
+                                                        spacing: 6px;
+                                                        for item in [
+                                                            { caption: "已完成", count: root.workflow-completed-count },
+                                                            { caption: "失败", count: root.workflow-failed-count },
+                                                            { caption: "已跳过", count: root.workflow-skipped-count }
+                                                        ] : Rectangle {
+                                                            horizontal-stretch: 1;
+                                                            height: 26px;
+                                                            border-radius: 13px;
+                                                            border-width: 1.5px;
+                                                            border-color: DesignTokens.line;
+                                                            background: item.caption == "失败" && item.count > 0 ? DesignTokens.pink-soft : DesignTokens.subtle;
+                                                            Text {
+                                                                text: item.caption + " " + item.count;
+                                                                font-family: "Microsoft YaHei UI";
+                                                                font-size: 11px;
+                                                                font-weight: 600;
+                                                                color: DesignTokens.sub;
+                                                                horizontal-alignment: center;
+                                                                vertical-alignment: center;
+                                                                overflow: elide;
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            Rectangle {
+                                                border-radius: 20px;
+                                                border-width: 2px;
+                                                border-color: DesignTokens.cocoa;
+                                                background: DesignTokens.paper;
+                                                drop-shadow-offset-y: 3px;
+                                                drop-shadow-blur: 0px;
+                                                drop-shadow-color: DesignTokens.cocoa;
+                                                VerticalLayout {
+                                                    padding: 12px;
+                                                    spacing: 6px;
+                                                    HorizontalLayout {
+                                                        Label {
+                                                            text: "操作提示";
+                                                            font-family: "ZCOOL KuaiLe";
+                                                            font-size: 18px;
+                                                            horizontal-stretch: 1;
+                                                        }
+                                                        Hint { text: "v0.1.5"; font-family: "Consolas"; font-size: 10px; }
+                                                    }
+                                                    Hint { text: "首项没有「置顶 / 上移」，末项隐藏「下移」；拖动只在待唱内生效。"; wrap: word-wrap; font-size: 11px; }
+                                                    Hint { text: "挂起当前歌曲会结束本首计时并回到待命，可在「已挂起」恢复。"; wrap: word-wrap; font-size: 11px; }
+                                                    Hint { text: "清空只处理待唱与挂起，保留待审核；休息中不可清空。"; wrap: word-wrap; font-size: 11px; }
+                                                }
+                                            }
+                                        }
                                     }
-                                    if root.dock-tab == 1 : VerticalLayout {
+                                    if root.dock-view == 1 : VerticalLayout {
                                         spacing: 12px;
                                         event-list := ScrollView {
                                             property <string> expanded-event;
@@ -1131,13 +1255,13 @@
                                             }
                                         }
                                     }
-                                    if root.dock-tab == 2 : VerticalLayout {
+                                    if root.dock-view == 2 : VerticalLayout {
                                         spacing: 10px;
                                         DockPreview { vertical-stretch: 1; }
                                         ActionButton { label: "编辑叠层"; clicked => { root.tab = 7; } }
                                     }
                                 }
-                                if !root.overlay-hidden && (root.dock-tab == 2 || (root.dock-tab == 0 && root.pending-count == 0)) : result-card := Rectangle {
+                                if !root.overlay-hidden && (root.dock-view == 2 || (root.dock-view == 0 && root.pending-count == 0)) : result-card := Rectangle {
                                     x: 15px;
                                     width: parent.width - 30px;
                                     height: 68px;
