@@ -86,10 +86,11 @@ export component ActionButton inherits Rectangle {
     in property <string> key-label;
     in property <string> action-id;
     in property <image> icon;
+    in property <string> accessible-name;
     callback clicked;
 
     accessible-role: button;
-    accessible-label: root.label;
+    accessible-label: root.accessible-name != "" ? root.accessible-name : root.label;
     accessible-enabled: root.enabled;
     accessible-action-default => { if root.enabled { root.clicked(); } }
     height: root.exit-style ? 32px : root.compact ? 28px : 36px;
