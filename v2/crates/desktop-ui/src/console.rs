@@ -1090,6 +1090,29 @@ fn apply_snapshot(ui: &ConsoleWindow, snapshot: &ConsoleSnapshot, hotkey_warning
     ui.set_stats_review_rejected(review_rejected.to_string().into());
     ui.set_stats_review_failed(review_failed.to_string().into());
     ui.set_stats_review_skipped(review_skipped.to_string().into());
+    let cumulative = &statistics.review;
+    ui.set_stats_cumulative_total(cumulative.total.to_string().into());
+    ui.set_stats_cumulative_completed(cumulative.completed.to_string().into());
+    ui.set_stats_cumulative_open(cumulative.open.to_string().into());
+    ui.set_stats_cumulative_rejected(cumulative.rejected.to_string().into());
+    ui.set_stats_cumulative_failed(cumulative.failed.to_string().into());
+    ui.set_stats_cumulative_skipped(cumulative.skipped.to_string().into());
+    ui.set_stats_cumulative_completion(
+        cumulative
+            .completion_rate
+            .map(|rate| format!("{rate}%"))
+            .unwrap_or_else(|| "—".to_string())
+            .into(),
+    );
+    ui.set_stats_has_data(statistics.has_data);
+    ui.set_stats_error(
+        statistics
+            .error
+            .as_ref()
+            .map(|error| error.message.clone())
+            .unwrap_or_default()
+            .into(),
+    );
 
     ui.set_danmaku_connected(snapshot.danmaku_connected);
     ui.set_danmaku_state(snapshot.danmaku_state.clone().into());

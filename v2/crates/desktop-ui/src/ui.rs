@@ -166,6 +166,15 @@
         in-out property <string> stats-review-rejected: "0";
         in-out property <string> stats-review-failed: "0";
         in-out property <string> stats-review-skipped: "0";
+        in-out property <string> stats-cumulative-total: "0";
+        in-out property <string> stats-cumulative-completed: "0";
+        in-out property <string> stats-cumulative-open: "0";
+        in-out property <string> stats-cumulative-rejected: "0";
+        in-out property <string> stats-cumulative-failed: "0";
+        in-out property <string> stats-cumulative-skipped: "0";
+        in-out property <string> stats-cumulative-completion: "—";
+        in-out property <string> stats-error: "";
+        in-out property <bool> stats-has-data: true;
         in-out property <[StatRow]> stats-weekly-hottest-model;
         in-out property <[StatRow]> stats-songs-model;
         in-out property <[FanStatRow]> stats-fans-model;
@@ -540,8 +549,8 @@
             root.keys-dirty = true;
             root.schedule-save();
         }
-        private property <int> stats-ranking: 0;
-        private property <[StatRow]> stats-ranked-songs: root.stats-ranking == 0
+        private property <int> stats-song-range: 0;
+        private property <[StatRow]> stats-ranked-songs: root.stats-song-range == 0
             ? root.stats-weekly-hottest-model : root.stats-songs-model;
 
         function clear-session-confirmation() {
@@ -900,7 +909,7 @@
                                     clear => { root.confirm-action = "clear"; }
                                     show-history => { root.open-records(); }
                                     show-library => { root.tab = 3; }
-                                    show-stats => { root.tab = 10; }
+                                    show-stats => { root.tab = 13; }
                                 }
                             }
                             if root.tab == 0 || root.tab == 2 : Rectangle {
@@ -2034,261 +2043,600 @@
                     if root.tab == 10 || root.tab == 11 || root.tab == 13 : VerticalLayout {
                         vertical-stretch: 1;
                         min-height: 0px;
-                        spacing: 16px;
+                        spacing: 12px;
 
-                        if root.tab != 11 : HorizontalLayout {
-                            height: 100px;
-                            spacing: 16px;
-                            for metric in [
-                                { caption: "本周点歌", amount: root.stats-weekly-requests },
-                                { caption: "本周已唱", amount: root.stats-weekly-sung },
-                                { caption: "累计场次", amount: root.stats-session-count },
-                                { caption: "曲库曲目", amount: "" + root.library-count },
-                            ] : Rectangle {
-                                width: (parent.width - 48px) / 4;
-                                background: DesignTokens.surface;
-                                border-radius: 12px;
+                        if root.tab != 11 : VerticalLayout {
+                            spacing: 12px;
+                            Rectangle {
+                                height: 38px;
+                                border-radius: 19px;
+                                border-width: 2px;
+                                border-color: DesignTokens.cocoa;
+                                background: DesignTokens.paper;
+                                drop-shadow-offset-y: 2px;
+                                drop-shadow-blur: 0px;
+                                drop-shadow-color: DesignTokens.cocoa;
+                                HorizontalLayout {
+                                    padding-left: 12px;
+                                    padding-right: 12px;
+                                    spacing: 8px;
+                                    Label { text: "统计范围"; font-weight: 700; }
+                                    Rectangle {
+                                        height: 26px;
+                                        width: scope-text.preferred-width + 24px;
+                                        border-radius: 13px;
+                                        border-width: 1.5px;
+                                        border-color: DesignTokens.cocoa;
+                                        background: DesignTokens.selected;
+                                        scope-text := Text {
+                                            text: "本场复盘 + 本周 + 跨场累计";
+                                            font-family: "Microsoft YaHei UI";
+                                            font-size: 11px;
+                                            font-weight: 700;
+                                            color: DesignTokens.cocoa;
+                                            horizontal-alignment: center;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                    Hint {
+                                        text: root.stats-week-label + (root.stats-week-range == "" ? "" : " · " + root.stats-week-range);
+                                        horizontal-stretch: 1;
+                                        wrap: no-wrap;
+                                        overflow: elide;
+                                    }
+                                    Hint { text: root.stats-session-count + " 场"; }
+                                }
+                            }
+                            if root.stats-error != "" : Rectangle {
+                                border-radius: 16px;
+                                border-width: 2px;
+                                border-color: #A05602;
+                                background: #FFF3D8;
                                 VerticalLayout {
-                                    padding: 20px;
-                                    spacing: 4px;
-                                    Hint { text: metric.caption; color: DesignTokens.sub; }
-                                    Text {
-                                        text: metric.amount;
-                                        font-family: "Inter";
-                                        font-size: 30px;
-                                        font-weight: 700;
-                                        color: DesignTokens.ink;
-                                        vertical-alignment: center;
+                                    padding: 10px;
+                                    spacing: 3px;
+                                    Label { text: "统计读取失败 · 保留上次有效数据"; font-weight: 700; color: #7A5A12; }
+                                    Hint { text: root.stats-error; wrap: word-wrap; color: #7A5A12; }
+                                }
+                            }
+                            HorizontalLayout {
+                                height: 112px;
+                                spacing: 12px;
+                                MetricCard {
+                                    horizontal-stretch: 1;
+                                    caption: "点歌请求总数";
+                                    value: root.stats-has-data ? root.stats-total-requests-text : "—";
+                                    note: "跨 " + root.stats-session-count + " 场 · 本周 " + root.stats-weekly-requests + " 次";
+                                    tint: DesignTokens.butter;
+                                    accent: DesignTokens.ink;
+                                    icon: @image-url("styleb-icons/note.svg");
+                                }
+                                MetricCard {
+                                    horizontal-stretch: 1;
+                                    caption: "已唱数量";
+                                    value: root.stats-has-data ? root.stats-total-sung : "—";
+                                    note: "跨场累计已唱 · 手动加歌只计入已唱";
+                                    tint: DesignTokens.mint;
+                                    accent: DesignTokens.ink;
+                                    icon: @image-url("styleb-icons/heart.svg");
+                                }
+                                MetricCard {
+                                    horizontal-stretch: 1;
+                                    caption: "终态完成率";
+                                    value: root.stats-has-data ? root.stats-cumulative-completion : "—";
+                                    note: "跨场累计 · 完成 ÷（完成+拒绝+失败+跳过）";
+                                    tint: DesignTokens.pink-soft;
+                                    accent: DesignTokens.accent;
+                                    icon: @image-url("styleb-icons/check.svg");
+                                }
+                                MetricCard {
+                                    horizontal-stretch: 1;
+                                    caption: "本周速览";
+                                    value: root.stats-has-data ? root.stats-weekly-requests + " 次" : "—";
+                                    note: "本周已唱 " + root.stats-weekly-sung + " 首";
+                                    tint: DesignTokens.lilac;
+                                    accent: DesignTokens.ink;
+                                    icon: @image-url("styleb-icons/clock.svg");
+                                }
+                            }
+                            Card {
+                                HorizontalLayout {
+                                    height: 28px;
+                                    spacing: 10px;
+                                    SectionTitle { text: "本场复盘"; }
+                                    Rectangle {
+                                        height: 24px;
+                                        width: review-scope.preferred-width + 22px;
+                                        border-radius: 12px;
+                                        border-width: 1.5px;
+                                        border-color: DesignTokens.cocoa;
+                                        background: DesignTokens.selected;
+                                        review-scope := Text {
+                                            text: "本场 · " + root.session-id;
+                                            font-family: "Consolas";
+                                            font-size: 10px;
+                                            font-weight: 700;
+                                            color: DesignTokens.cocoa;
+                                            horizontal-alignment: center;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                    Hint {
+                                        text: root.stats-week-label + (root.stats-week-range == "" ? "" : " · " + root.stats-week-range);
+                                        horizontal-stretch: 1;
+                                        wrap: no-wrap;
+                                        overflow: elide;
+                                    }
+                                    Hint { text: "累计点歌 " + root.stats-total-requests-text + " 次 · 已唱 " + root.stats-total-sung + " 首"; }
+                                }
+                                HorizontalLayout {
+                                    spacing: 6px;
+                                    for item[index] in [
+                                        { caption: "总请求", amount: root.stats-review-total },
+                                        { caption: "已完成", amount: root.stats-review-completed },
+                                        { caption: "未结束", amount: root.stats-review-open },
+                                        { caption: "拒绝", amount: root.stats-review-rejected },
+                                        { caption: "失败", amount: root.stats-review-failed },
+                                        { caption: "跳过", amount: root.stats-review-skipped },
+                                        { caption: "终态完成率", amount: root.stats-review-completion }
+                                    ] : Rectangle {
+                                        horizontal-stretch: 1;
+                                        height: 62px;
+                                        border-radius: 15px;
+                                        border-width: 1.5px;
+                                        border-color: index == 6 ? DesignTokens.cocoa : DesignTokens.line;
+                                        background: index == 6 ? DesignTokens.selected : DesignTokens.subtle;
+                                        VerticalLayout {
+                                            padding-top: 8px;
+                                            padding-bottom: 6px;
+                                            padding-left: 6px;
+                                            padding-right: 6px;
+                                            alignment: center;
+                                            spacing: 2px;
+                                            Hint { text: item.caption; font-size: 10px; horizontal-alignment: center; }
+                                            Text {
+                                                text: item.amount;
+                                                font-family: "ZCOOL KuaiLe";
+                                                font-size: 20px;
+                                                color: DesignTokens.ink;
+                                                horizontal-alignment: center;
+                                                vertical-alignment: center;
+                                                overflow: elide;
+                                            }
+                                        }
+                                    }
+                                }
+                                HorizontalLayout {
+                                    spacing: 10px;
+                                    Hint { text: "跨场累计复盘"; color: DesignTokens.accent; font-weight: 700; }
+                                    Hint {
+                                        text: "总请求 " + root.stats-cumulative-total + " · 已完成 " + root.stats-cumulative-completed
+                                            + " · 未结束 " + root.stats-cumulative-open + " · 拒绝 " + root.stats-cumulative-rejected
+                                            + " · 失败 " + root.stats-cumulative-failed + " · 跳过 " + root.stats-cumulative-skipped
+                                            + " · 终态完成率 " + root.stats-cumulative-completion;
+                                        horizontal-stretch: 1;
+                                        wrap: no-wrap;
                                         overflow: elide;
                                     }
                                 }
                             }
-                        }
-
-                        if root.tab != 11 : Card {
                             HorizontalLayout {
-                                spacing: 12px;
-                                SectionTitle { text: "本场复盘"; }
-                                Hint {
+                                vertical-stretch: 1;
+                                min-height: 0px;
+                                spacing: 14px;
+                                Rectangle {
                                     horizontal-stretch: 1;
-                                    text: root.stats-week-label + (root.stats-week-range == "" ? "" : " · " + root.stats-week-range);
-                                    wrap: no-wrap;
-                                    overflow: elide;
-                                }
-                                Hint { text: "累计点歌 " + root.stats-total-requests-text + " 次 · 已唱 " + root.stats-total-sung + " 首"; }
-                            }
-                            HorizontalLayout {
-                                for item in [
-                                    { caption: "总请求", amount: root.stats-review-total },
-                                    { caption: "已完成", amount: root.stats-review-completed },
-                                    { caption: "未结束", amount: root.stats-review-open },
-                                    { caption: "拒绝", amount: root.stats-review-rejected },
-                                    { caption: "失败", amount: root.stats-review-failed },
-                                    { caption: "跳过", amount: root.stats-review-skipped },
-                                    { caption: "终态完成率", amount: root.stats-review-completion },
-                                ] : VerticalLayout {
-                                    width: parent.width / 7;
-                                    spacing: 3px;
-                                    Hint { text: item.caption; }
-                                    Label { text: item.amount; font-weight: 600; font-size: 16px; }
-                                }
-                            }
-                        }
-
-                        HorizontalLayout {
-                            vertical-stretch: 1;
-                            min-height: 0px;
-                            spacing: 16px;
-                            if root.tab != 11 : Rectangle {
-                                width: root.tab == 13 ? parent.width : (parent.width - 16px) * 0.46;
-                                background: DesignTokens.surface;
-                                border-radius: 12px;
-                                VerticalLayout {
-                                    padding: 20px;
-                                    spacing: 12px;
-                                    HorizontalLayout {
-                                        SectionTitle {
-                                            text: root.stats-ranking == 2 ? "观众点歌排行" : "热门曲目排行";
-                                            horizontal-stretch: 1;
+                                    min-width: 0px;
+                                    background: DesignTokens.paper;
+                                    border-radius: 26px;
+                                    border-width: 2px;
+                                    border-color: DesignTokens.cocoa;
+                                    drop-shadow-offset-y: 5px;
+                                    drop-shadow-blur: 0px;
+                                    drop-shadow-color: DesignTokens.cocoa;
+                                    VerticalLayout {
+                                        padding: 16px;
+                                        spacing: 10px;
+                                        HorizontalLayout {
+                                            SectionTitle { text: "热门歌曲排行"; horizontal-stretch: 1; }
+                                            Hint { text: root.stats-ranked-songs.length + " 首"; }
                                         }
-                                        Hint { text: root.stats-ranking == 2 ? root.stats-fans-model.length + " 人" : root.stats-ranked-songs.length + " 首"; }
-                                    }
-                                    HorizontalLayout {
-                                        spacing: 6px;
-                                        for category[i] in ["本周歌曲", "累计歌曲", "累计观众"] : ActionButton {
-                                            label: category;
-                                            compact: true;
-                                            selected: root.stats-ranking == i;
-                                            horizontal-stretch: 1;
-                                            clicked => { root.stats-ranking = i; }
-                                        }
-                                    }
-                                    if root.stats-ranking != 2 : ScrollView {
-                                        vertical-stretch: 1;
-                                        min-height: 0px;
-                                        VerticalLayout {
-                                            alignment: start;
-                                            if root.stats-ranked-songs.length == 0 : Hint {
-                                                text: root.stats-ranking == 0 ? "本周暂无点歌记录" : "暂无点歌记录";
-                                                height: 72px;
-                                                horizontal-alignment: center;
+                                        HorizontalLayout {
+                                            spacing: 6px;
+                                            for category[i] in ["本周歌曲", "累计歌曲"] : ActionButton {
+                                                label: category;
+                                                compact: true;
+                                                selected: root.stats-song-range == i;
+                                                horizontal-stretch: 1;
+                                                clicked => { root.stats-song-range = i; }
                                             }
-                                            for song in root.stats-ranked-songs : VerticalLayout {
-                                                height: 58px;
-                                                alignment: center;
-                                                spacing: 5px;
-                                                HorizontalLayout {
-                                                    spacing: 8px;
-                                                    Hint { text: song.index; width: 28px; }
-                                                    SongTitle {
-                                                        text: song.title;
-                                                        font-weight: song.accent ? 600 : 400;
-                                                        horizontal-stretch: 1;
-                                                        overflow: elide;
-                                                        min-width: 0px;
-                                                    }
-                                                    Label { text: song.value; font-weight: 600; }
+                                        }
+                                        ScrollView {
+                                            vertical-stretch: 1;
+                                            min-height: 0px;
+                                            horizontal-scrollbar-policy: always-off;
+                                            content-width: self.visible-width;
+                                            VerticalLayout {
+                                                alignment: start;
+                                                spacing: 8px;
+                                                if root.stats-ranked-songs.length == 0 : Hint {
+                                                    text: root.stats-song-range == 0 ? "本周暂无点歌记录" : "暂无点歌记录";
+                                                    height: 72px;
+                                                    horizontal-alignment: center;
                                                 }
-                                                HorizontalLayout {
-                                                    padding-left: 36px;
-                                                    spacing: 12px;
-                                                    Rectangle {
-                                                        height: 6px;
-                                                        horizontal-stretch: 1;
-                                                        border-radius: 3px;
-                                                        background: #ECEEF2;
-                                                        Rectangle {
-                                                            width: parent.width * song.ratio;
-                                                            height: 100%;
-                                                            background: DesignTokens.accent;
-                                                            border-radius: 3px;
+                                                for song in root.stats-ranked-songs : Rectangle {
+                                                    height: 68px;
+                                                    border-radius: 16px;
+                                                    border-width: 1.5px;
+                                                    border-color: DesignTokens.line;
+                                                    background: DesignTokens.surface;
+                                                    drop-shadow-offset-y: 2px;
+                                                    drop-shadow-blur: 0px;
+                                                    drop-shadow-color: #D8C1B2;
+                                                    VerticalLayout {
+                                                        padding-left: 10px;
+                                                        padding-right: 10px;
+                                                        padding-top: 6px;
+                                                        padding-bottom: 6px;
+                                                        alignment: center;
+                                                        spacing: 4px;
+                                                        HorizontalLayout {
+                                                            spacing: 6px;
+                                                            Hint { text: song.index; width: 30px; font-family: "Consolas"; color: DesignTokens.accent; font-weight: 700; }
+                                                            SongTitle {
+                                                                text: song.title;
+                                                                font-weight: 700;
+                                                                horizontal-stretch: 1;
+                                                                overflow: elide;
+                                                                min-width: 0px;
+                                                                font-size: 14px;
+                                                            }
+                                                            Label { text: song.value; font-weight: 600; font-size: 11px; }
+                                                        }
+                                                        HorizontalLayout {
+                                                            padding-left: 36px;
+                                                            spacing: 8px;
+                                                            Rectangle {
+                                                                height: 8px;
+                                                                horizontal-stretch: 1;
+                                                                border-radius: 4px;
+                                                                background: #FFF0E2;
+                                                                border-width: 1px;
+                                                                border-color: DesignTokens.line;
+                                                                Rectangle {
+                                                                    width: parent.width * song.ratio;
+                                                                    height: 100%;
+                                                                    background: song.accent ? DesignTokens.accent : DesignTokens.pink;
+                                                                    border-radius: 4px;
+                                                                }
+                                                            }
+                                                            Hint { text: song.meta; font-size: 10px; }
                                                         }
                                                     }
-                                                    Hint { text: song.meta; }
                                                 }
                                             }
                                         }
                                     }
-                                    if root.stats-ranking == 2 : ScrollView {
-                                        vertical-stretch: 1;
-                                        min-height: 0px;
-                                        VerticalLayout {
-                                            alignment: start;
-                                            if root.stats-fans-model.length == 0 : Hint {
-                                                text: "暂无观众点歌记录";
-                                                height: 72px;
+                                }
+                                Rectangle {
+                                    horizontal-stretch: 1;
+                                    min-width: 0px;
+                                    background: DesignTokens.paper;
+                                    border-radius: 26px;
+                                    border-width: 2px;
+                                    border-color: DesignTokens.cocoa;
+                                    drop-shadow-offset-y: 5px;
+                                    drop-shadow-blur: 0px;
+                                    drop-shadow-color: DesignTokens.cocoa;
+                                    VerticalLayout {
+                                        padding: 16px;
+                                        spacing: 10px;
+                                        HorizontalLayout {
+                                            SectionTitle { text: "观众点歌排行"; horizontal-stretch: 1; }
+                                            Hint { text: root.stats-fans-model.length + " 人"; }
+                                        }
+                                        Rectangle {
+                                            height: 30px;
+                                            border-radius: 15px;
+                                            border-width: 1.5px;
+                                            border-color: DesignTokens.cocoa;
+                                            background: DesignTokens.selected;
+                                            Text {
+                                                text: "累计观众";
+                                                font-family: "Microsoft YaHei UI";
+                                                font-size: 12px;
+                                                font-weight: 700;
+                                                color: DesignTokens.accent;
                                                 horizontal-alignment: center;
+                                                vertical-alignment: center;
                                             }
-                                            for fan in root.stats-fans-model : HorizontalLayout {
-                                                height: 58px;
+                                        }
+                                        ScrollView {
+                                            vertical-stretch: 1;
+                                            min-height: 0px;
+                                            horizontal-scrollbar-policy: always-off;
+                                            content-width: self.visible-width;
+                                            VerticalLayout {
+                                                alignment: start;
                                                 spacing: 8px;
-                                                Hint { text: fan.index; width: 28px; }
-                                                VerticalLayout {
-                                                    horizontal-stretch: 1;
-                                                    alignment: center;
-                                                    spacing: 4px;
-                                                    Label { text: fan.nick; overflow: elide; min-width: 0px; font-weight: fan.accent ? 600 : 400; }
-                                                    Hint { text: fan.meta; }
+                                                if root.stats-fans-model.length == 0 : Hint {
+                                                    text: "暂无观众点歌记录";
+                                                    height: 72px;
+                                                    horizontal-alignment: center;
                                                 }
-                                                Label { text: fan.value; }
+                                                for fan in root.stats-fans-model : Rectangle {
+                                                    height: 68px;
+                                                    border-radius: 16px;
+                                                    border-width: 1.5px;
+                                                    border-color: DesignTokens.line;
+                                                    background: DesignTokens.surface;
+                                                    drop-shadow-offset-y: 2px;
+                                                    drop-shadow-blur: 0px;
+                                                    drop-shadow-color: #D8C1B2;
+                                                    HorizontalLayout {
+                                                        padding-left: 10px;
+                                                        padding-right: 12px;
+                                                        spacing: 8px;
+                                                        Hint { text: fan.index; width: 30px; font-family: "Consolas"; color: DesignTokens.accent; font-weight: 700; }
+                                                        VerticalLayout {
+                                                            horizontal-stretch: 1;
+                                                            alignment: center;
+                                                            spacing: 4px;
+                                                            Label { text: fan.nick; overflow: elide; min-width: 0px; font-weight: fan.accent ? 700 : 500; font-size: 14px; }
+                                                            Hint { text: fan.meta; font-size: 10px; }
+                                                        }
+                                                        Label { text: fan.value; font-weight: 600; font-size: 11px; }
+                                                    }
+                                                }
                                             }
                                         }
                                     }
                                 }
                             }
+                        }
 
-                            if root.tab != 13 : Rectangle {
-                                horizontal-stretch: 1;
-                                background: DesignTokens.surface;
-                                border-radius: 12px;
+                        if root.tab == 11 : VerticalLayout {
+                            spacing: 12px;
+                            Rectangle {
+                                border-radius: 26px;
+                                border-width: 2px;
+                                border-color: DesignTokens.cocoa;
+                                background: DesignTokens.paper;
+                                drop-shadow-offset-y: 5px;
+                                drop-shadow-blur: 0px;
+                                drop-shadow-color: DesignTokens.cocoa;
                                 VerticalLayout {
-                                    padding: 20px;
-                                    spacing: 12px;
+                                    padding: 16px;
+                                    spacing: 10px;
+                                    HorizontalLayout {
+                                        height: 34px;
+                                        spacing: 8px;
+                                        SectionTitle { text: "当前场次"; }
+                                        Rectangle {
+                                            height: 26px;
+                                            width: session-id-pill.preferred-width + 24px;
+                                            border-radius: 13px;
+                                            border-width: 1.5px;
+                                            border-color: DesignTokens.cocoa;
+                                            background: DesignTokens.selected;
+                                            session-id-pill := Text {
+                                                text: root.session-id;
+                                                font-family: "Consolas";
+                                                font-size: 11px;
+                                                font-weight: 700;
+                                                color: DesignTokens.cocoa;
+                                                horizontal-alignment: center;
+                                                vertical-alignment: center;
+                                            }
+                                        }
+                                        Rectangle {
+                                            height: 26px;
+                                            width: session-state-pill.preferred-width + 24px;
+                                            border-radius: 13px;
+                                            border-width: 1.5px;
+                                            border-color: DesignTokens.cocoa;
+                                            background: root.is-ended ? DesignTokens.subtle : root.is-break ? DesignTokens.butter : root.is-live ? DesignTokens.mint : DesignTokens.lilac;
+                                            session-state-pill := Label {
+                                                text: root.is-ended ? "已结束" : root.is-break ? "休息中" : root.is-live ? "直播中" : "待开播";
+                                                font-size: 11px;
+                                                font-weight: 700;
+                                                color: DesignTokens.cocoa;
+                                                horizontal-alignment: center;
+                                            }
+                                        }
+                                        Rectangle { horizontal-stretch: 1; }
+                                        ActionButton {
+                                            label: "点歌统计 →";
+                                            quiet: true;
+                                            compact: true;
+                                            clicked => { root.tab = 13; }
+                                        }
+                                    }
+                                    HorizontalLayout {
+                                        height: 52px;
+                                        spacing: 10px;
+                                        for item in [
+                                            { caption: "已唱数量", value: "" + root.sung-count },
+                                            { caption: "直播时长", value: root.wall-text },
+                                            { caption: "纯唱时长", value: root.total-text },
+                                            { caption: "事件记录", value: "" + root.danmaku-event-count }
+                                        ] : Rectangle {
+                                            horizontal-stretch: 1;
+                                            height: 50px;
+                                            border-radius: 14px;
+                                            border-width: 1.5px;
+                                            border-color: DesignTokens.line;
+                                            background: DesignTokens.subtle;
+                                            VerticalLayout {
+                                                alignment: center;
+                                                padding-left: 8px;
+                                                padding-right: 8px;
+                                                spacing: 1px;
+                                                Hint { text: item.caption; font-size: 10px; }
+                                                Text {
+                                                    text: item.value;
+                                                    font-family: "Consolas";
+                                                    font-size: 16px;
+                                                    font-weight: 700;
+                                                    color: DesignTokens.ink;
+                                                    overflow: elide;
+                                                }
+                                            }
+                                        }
+                                    }
                                     HorizontalLayout {
                                         spacing: 8px;
-                                        SectionTitle { text: "历史场次"; vertical-alignment: center; }
-                                        Hint { text: root.session-count + " 场"; horizontal-stretch: 1; }
                                         ActionButton {
-                                            label: "新建场次";
-                                            width: 96px;
+                                            label: "结束直播";
+                                            danger: true;
+                                            enabled: root.is-live && !root.is-ended;
+                                            key-label: root.hotkeys-disabled ? "" : root.active-key-f2;
+                                            clicked => { root.confirm-action = "end"; }
+                                        }
+                                        ActionButton {
+                                            label: "新建场次（归档当前）";
                                             primary: true;
                                             clicked => {
                                                 root.clear-session-confirmation();
                                                 root.confirm-session-action = "new";
                                             }
                                         }
+                                        Hint {
+                                            horizontal-stretch: 1;
+                                            text: "当前场次不能恢复或删除；新建场次会归档当前场次并创建空白场次。";
+                                            wrap: no-wrap;
+                                            overflow: elide;
+                                        }
                                     }
-                                    ScrollView {
-                                        vertical-stretch: 1;
-                                        min-height: 0px;
-                                        VerticalLayout {
-                                            alignment: start;
+                                }
+                            }
+                            HorizontalLayout {
+                                vertical-stretch: 1;
+                                min-height: 0px;
+                                spacing: 14px;
+                                Rectangle {
+                                    horizontal-stretch: 1;
+                                    min-width: 0px;
+                                    background: DesignTokens.paper;
+                                    border-radius: 26px;
+                                    border-width: 2px;
+                                    border-color: DesignTokens.cocoa;
+                                    drop-shadow-offset-y: 5px;
+                                    drop-shadow-blur: 0px;
+                                    drop-shadow-color: DesignTokens.cocoa;
+                                    VerticalLayout {
+                                        padding: 16px;
+                                        spacing: 10px;
+                                        HorizontalLayout {
                                             spacing: 8px;
-                                            if root.session-model.length == 0 : Hint {
-                                                text: "暂无直播场次";
-                                                height: 72px;
-                                                horizontal-alignment: center;
-                                            }
-                                            for session in root.session-model : Rectangle {
-                                                height: 110px;
-                                                border-radius: 8px;
-                                                background: session.current ? DesignTokens.selected : DesignTokens.subtle;
-                                                VerticalLayout {
-                                                    padding: 12px;
-                                                    spacing: 5px;
-                                                    HorizontalLayout {
-                                                        spacing: 8px;
-                                                        Label {
-                                                            text: session.id;
-                                                            font-weight: 600;
-                                                            color: session-info.empty-session ? DesignTokens.muted : DesignTokens.ink;
-                                                            horizontal-stretch: 1;
-                                                            overflow: elide;
-                                                        }
-                                                        Hint { text: session.status; color: session.current ? DesignTokens.accent : DesignTokens.sub; }
-                                                    }
-                                                    session-info := Label {
-                                                        property <bool> empty-session: !session.current && session.summary.starts-with("已唱 0 首");
-                                                        text: session.current ? "已唱 " + root.sung-count + " 首 · 直播 " + root.wall-text + " · 纯唱 " + root.total-text : session.summary;
-                                                        color: self.empty-session ? DesignTokens.muted : DesignTokens.sub;
-                                                        overflow: elide;
-                                                    }
-                                                    HorizontalLayout {
-                                                        spacing: 4px;
-                                                        Hint { text: session.created; horizontal-stretch: 1; wrap: no-wrap; overflow: elide; }
-                                                        ActionButton {
-                                                            label: "导出";
-                                                            compact: true;
-                                                            quiet: true;
-                                                            width: 48px;
-                                                            clicked => { root.export-session-requested(session.id); }
-                                                        }
-                                                        if session.can-restore && !session.current : ActionButton {
-                                                            label: "复制并恢复";
-                                                            compact: true;
-                                                            width: 88px;
-                                                            clicked => {
-                                                                root.confirm-session-id = session.id;
-                                                                root.confirm-session-summary = session.summary;
-                                                                root.confirm-session-action = "restore";
+                                            SectionTitle { text: "历史场次"; vertical-alignment: center; }
+                                            Hint { text: root.session-count + " 场"; horizontal-stretch: 1; }
+                                            Hint { text: "按创建时间新 → 旧 · 仅历史场次可恢复或删除"; wrap: no-wrap; overflow: elide; }
+                                        }
+                                        ScrollView {
+                                            vertical-stretch: 1;
+                                            min-height: 0px;
+                                            horizontal-scrollbar-policy: always-off;
+                                            content-width: self.visible-width;
+                                            VerticalLayout {
+                                                alignment: start;
+                                                spacing: 8px;
+                                                if root.session-model.length == 0 : Hint {
+                                                    text: "暂无直播场次";
+                                                    height: 72px;
+                                                    horizontal-alignment: center;
+                                                }
+                                                for session in root.session-model : Rectangle {
+                                                    height: 100px;
+                                                    border-radius: 18px;
+                                                    border-width: 2px;
+                                                    border-color: session.current ? DesignTokens.cocoa : DesignTokens.line;
+                                                    background: session.current ? DesignTokens.selected : DesignTokens.surface;
+                                                    drop-shadow-offset-y: session.current ? 3px : 2px;
+                                                    drop-shadow-blur: 0px;
+                                                    drop-shadow-color: session.current ? DesignTokens.cocoa : #D8C1B2;
+                                                    VerticalLayout {
+                                                        padding: 10px;
+                                                        spacing: 3px;
+                                                        HorizontalLayout {
+                                                            spacing: 8px;
+                                                            Label {
+                                                                text: session.id;
+                                                                font-family: "Consolas";
+                                                                font-size: 12px;
+                                                                font-weight: 700;
+                                                                color: session-info.empty-session ? DesignTokens.muted : DesignTokens.ink;
+                                                                horizontal-stretch: 1;
+                                                                overflow: elide;
                                                             }
+                                                            Hint { text: session.status; color: session.current ? DesignTokens.accent : DesignTokens.sub; }
                                                         }
-                                                        ActionButton {
-                                                            label: "删除";
-                                                            compact: true;
-                                                            danger: true;
-                                                            width: 48px;
-                                                            enabled: session.can-delete && !session.current;
-                                                            clicked => {
-                                                                root.confirm-session-id = session.id;
-                                                                root.confirm-session-summary = session.summary;
-                                                                root.confirm-session-action = "delete";
+                                                        session-info := Label {
+                                                            property <bool> empty-session: !session.current && session.summary.starts-with("已唱 0 首");
+                                                            text: session.current ? "已唱 " + root.sung-count + " 首 · 直播 " + root.wall-text + " · 纯唱 " + root.total-text : session.summary;
+                                                            color: self.empty-session ? DesignTokens.muted : DesignTokens.sub;
+                                                            overflow: elide;
+                                                            font-size: 11px;
+                                                        }
+                                                        HorizontalLayout {
+                                                            spacing: 4px;
+                                                            Hint { text: session.created; horizontal-stretch: 1; wrap: no-wrap; overflow: elide; font-size: 10px; }
+                                                            ActionButton {
+                                                                label: "导出";
+                                                                compact: true;
+                                                                width: 48px;
+                                                                clicked => { root.export-session-requested(session.id); }
+                                                            }
+                                                            if session.can-restore && !session.current : ActionButton {
+                                                                label: "复制并恢复";
+                                                                compact: true;
+                                                                width: 88px;
+                                                                clicked => {
+                                                                    root.confirm-session-id = session.id;
+                                                                    root.confirm-session-summary = session.summary;
+                                                                    root.confirm-session-action = "restore";
+                                                                }
+                                                            }
+                                                            ActionButton {
+                                                                label: "删除";
+                                                                compact: true;
+                                                                danger: true;
+                                                                width: 48px;
+                                                                enabled: session.can-delete && !session.current;
+                                                                clicked => {
+                                                                    root.confirm-session-id = session.id;
+                                                                    root.confirm-session-summary = session.summary;
+                                                                    root.confirm-session-action = "delete";
+                                                                }
                                                             }
                                                         }
                                                     }
                                                 }
                                             }
                                         }
+                                    }
+                                }
+                                if !root.narrow : Rectangle {
+                                    width: clamp(parent.width * 0.27, 248px, 320px);
+                                    border-radius: 26px;
+                                    border-width: 2px;
+                                    border-color: DesignTokens.cocoa;
+                                    background: DesignTokens.paper;
+                                    drop-shadow-offset-y: 5px;
+                                    drop-shadow-blur: 0px;
+                                    drop-shadow-color: DesignTokens.cocoa;
+                                    VerticalLayout {
+                                        padding: 14px;
+                                        spacing: 8px;
+                                        SectionTitle { text: "场次操作说明"; }
+                                        Hint { text: "结束直播"; color: DesignTokens.accent; font-weight: 700; }
+                                        Hint { text: "只对正在进行的直播可用；结束后本场变为只读，需新建场次才能继续演唱。"; wrap: word-wrap; font-size: 11px; }
+                                        Hint { text: "新建场次"; color: DesignTokens.accent; font-weight: 700; }
+                                        Hint { text: "归档当前场次并创建空白场次，旧场次仍会保留在列表中。"; wrap: word-wrap; font-size: 11px; }
+                                        Hint { text: "复制并恢复"; color: DesignTokens.accent; font-weight: 700; }
+                                        Hint { text: "以所选历史场次为来源创建新当前场次；统计按复制过去去重。"; wrap: word-wrap; font-size: 11px; }
+                                        Hint { text: "删除历史场次"; color: DesignTokens.accent; font-weight: 700; }
+                                        Hint { text: "不可恢复，建议先导出留档；当前场次不可删除。"; wrap: word-wrap; font-size: 11px; }
                                     }
                                 }
                             }

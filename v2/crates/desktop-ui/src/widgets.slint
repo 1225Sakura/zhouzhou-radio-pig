@@ -282,26 +282,54 @@ export component Card inherits CardSurface {
 export component MetricCard inherits CardSurface {
     in property <string> caption;
     in property <string> value;
+    in property <string> note;
     in property <color> accent: DesignTokens.ink;
-    min-height: 104px;
+    in property <color> tint: DesignTokens.paper;
+    in property <image> icon;
+    min-height: 108px;
     border-radius: 22px;
+    background: root.tint;
     drop-shadow-offset-y: 4px;
     VerticalLayout {
-        padding: 18px;
-        spacing: 8px;
-        alignment: center;
-        Label {
-            text: root.caption;
-            color: DesignTokens.sub;
-            font-weight: 600;
-            overflow: elide;
+        padding-left: 16px;
+        padding-right: 16px;
+        padding-top: 12px;
+        padding-bottom: 10px;
+        spacing: 4px;
+        alignment: start;
+        HorizontalLayout {
+            spacing: 8px;
+            if root.icon.width > 0 : Rectangle {
+                width: 28px;
+                height: 28px;
+                border-radius: 14px;
+                border-width: 1.5px;
+                border-color: DesignTokens.cocoa;
+                background: DesignTokens.paper;
+                Image { width: 15px; height: 15px; source: root.icon; colorize: DesignTokens.cocoa; }
+            }
+            Label {
+                text: root.caption;
+                color: DesignTokens.sub;
+                font-weight: 700;
+                vertical-alignment: center;
+                overflow: elide;
+                horizontal-stretch: 1;
+            }
         }
         Text {
             text: root.value;
             color: root.accent;
             font-family: "ZCOOL KuaiLe";
-            font-size: 28px;
+            font-size: 30px;
             font-weight: 400;
+            overflow: elide;
+        }
+        if root.note != "" : Label {
+            text: root.note;
+            color: DesignTokens.muted;
+            font-size: 10px;
+            wrap: no-wrap;
             overflow: elide;
         }
     }
