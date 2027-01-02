@@ -951,6 +951,7 @@ async fn lyrics_overlay_presets_config_and_assets_contract() {
     assert!(css.contains("-webkit-text-stroke"));
     assert!(css.contains("@media (max-aspect-ratio: 1/1)"));
     assert!(css.contains("prefers-reduced-motion"));
+    assert!(css.contains("[hidden] { display: none !important; }"));
     assert!(!css.contains("color-mix("));
 
     let response = app

@@ -3,6 +3,9 @@
  * 通过 body[data-preset] 切换结构；data-amll-role 提供稳定样式钩子。
  */
 
+/* Author display rules must not resurrect elements hidden by the overlay state. */
+[hidden] { display: none !important; }
+
 :root,
 body[data-preset="amll_like"] {
   --ly-font-size: clamp(26px, 3.6vw, 58px);
