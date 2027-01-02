@@ -401,13 +401,30 @@ fn install_callbacks(
                 .collect::<Vec<_>>(),
         ))
     });
-    ui.on_filter_danmaku_event(|rows, only| {
-        if !only {
+    ui.on_filter_danmaku_event(|rows, filter, query, only| {
+        let query = query.trim().to_lowercase();
+        let filter = filter.as_str();
+        if filter == "all" && query.is_empty() && !only {
             return rows;
         }
         ModelRc::new(VecModel::from(
             rows.iter()
-                .filter(|row| row.song_request)
+                .filter(|row| {
+                    let category = match filter {
+                        "request" => row.is_request,
+                        "blocked" => row.is_blocked,
+                        "auto" => row.is_auto_approved,
+                        "review" => row.is_needs_review,
+                        "queued" => row.is_queued,
+                        "rejected" => row.is_rejected,
+                        "connection" => row.is_connection,
+                        _ => true,
+                    };
+                    let requested = !only || row.is_request;
+                    let matches =
+                        query.is_empty() || row.search_text.to_lowercase().contains(&query);
+                    category && requested && matches
+                })
                 .collect::<Vec<_>>(),
         ))
     });
@@ -1075,6 +1092,7 @@ fn apply_snapshot(ui: &ConsoleWindow, snapshot: &ConsoleSnapshot, hotkey_warning
     ui.set_stats_review_skipped(review_skipped.to_string().into());
 
     ui.set_danmaku_connected(snapshot.danmaku_connected);
+    ui.set_danmaku_state(snapshot.danmaku_state.clone().into());
     ui.set_accepting(snapshot.settings.accept_requests);
     ui.set_setting_review_enabled(snapshot.settings.review_enabled);
     ui.set_duration_ms(snapshot.duration_sec.unwrap_or_default() as f32 * 1000.);
@@ -1497,6 +1515,15 @@ fn danmaku_event_rows(snapshot: &ConsoleSnapshot) -> ModelRc<DanmakuEventRow> {
             .collect::<Vec<_>>()
             .join(" · ")
             .into(),
+            final_status_key: event.final_status_key.clone().into(),
+            is_request: event.is_request,
+            is_blocked: event.is_blocked,
+            is_auto_approved: event.is_auto_approved,
+            is_needs_review: event.is_needs_review,
+            is_queued: event.is_queued,
+            is_rejected: event.is_rejected,
+            is_connection: event.is_connection,
+            search_text: event.search_text.clone().into(),
         })
         .collect::<Vec<_>>();
     ModelRc::new(VecModel::from(rows))

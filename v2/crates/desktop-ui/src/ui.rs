@@ -29,6 +29,15 @@
         rule-hit: string,
         final-action: string,
         meta: string,
+        final-status-key: string,
+        is-request: bool,
+        is-blocked: bool,
+        is-auto-approved: bool,
+        is-needs-review: bool,
+        is-queued: bool,
+        is-rejected: bool,
+        is-connection: bool,
+        search-text: string,
     }
 
     export struct WorkflowRow {
@@ -141,8 +150,8 @@
         in-out property <string> danmaku-recent: "";
         in-out property <int> danmaku-event-count: 0;
         in property <[DanmakuEventRow]> all-danmaku-event;
-        pure callback filter-danmaku-event([DanmakuEventRow], bool) -> [DanmakuEventRow];
-        out property <[DanmakuEventRow]> danmaku-event-model: root.filter-danmaku-event(root.all-danmaku-event, root.requests-only);
+        pure callback filter-danmaku-event([DanmakuEventRow], string, string, bool) -> [DanmakuEventRow];
+        out property <[DanmakuEventRow]> danmaku-event-model: root.filter-danmaku-event(root.all-danmaku-event, root.danmaku-filter, root.danmaku-search, root.requests-only);
 
         in-out property <int> stats-total-requests: 0;
         in-out property <string> stats-week-label: "本周";
@@ -323,6 +332,9 @@
         private property <int> dock-view: root.tab == 2 ? 0 : root.dock-tab;
         in-out property <int> dock-tab;
         in-out property <bool> requests-only;
+        in-out property <string> danmaku-filter: "all";
+        in-out property <string> danmaku-search;
+        in property <string> danmaku-state;
         in property <bool> danmaku-connected;
         in property <bool> setting-review-enabled;
         in property <bool> accepting;
@@ -1375,43 +1387,315 @@
                         }
                     }
                     if root.tab == 9 : Rectangle {
-                        vertical-stretch: 1; min-height: 0px; background: DesignTokens.surface; border-radius: 16px;
+                        vertical-stretch: 1;
+                        min-height: 0px;
+                        background: transparent;
                         VerticalLayout {
-                            padding: 20px; spacing: 16px;
-                            HorizontalLayout {
-                                height: 36px; spacing: 12px;
-                                SectionTitle { text: "弹幕记录  ·  " + root.danmaku-event-model.length; vertical-alignment: center; }
-                                Hint { text: root.danmaku-status-label; horizontal-stretch: 1; overflow: elide; wrap: no-wrap; }
-                                ToggleField { width: 128px; label: "仅看点歌指令"; checked <=> root.requests-only; toggled => { full-events.content-y = 0px; } }
-                                ActionButton { label: "待审核  " + root.pending-count; clicked => { root.tab = 12; } }
-                            }
+                            spacing: 12px;
                             Rectangle {
-                                height: 36px; border-radius: 8px; background: DesignTokens.subtle;
-                                HorizontalLayout { padding-left: 16px; padding-right: 16px; spacing: 16px;
-                                    for stage in ["原始事件", "识别结果", "规则命中", "最终动作"] : Hint {
-                                        text: stage; color: DesignTokens.sub; preferred-width: 0px; horizontal-stretch: stage == "原始事件" ? 4 : 3;
+                                border-radius: 22px;
+                                border-width: 2px;
+                                border-color: DesignTokens.cocoa;
+                                background: DesignTokens.paper;
+                                drop-shadow-offset-y: 3px;
+                                drop-shadow-blur: 0px;
+                                drop-shadow-color: DesignTokens.cocoa;
+                                VerticalLayout {
+                                    padding: 12px;
+                                    spacing: 10px;
+                                    HorizontalLayout {
+                                        height: 32px;
+                                        spacing: 10px;
+                                        SectionTitle {
+                                            text: "弹幕事件 · " + root.all-danmaku-event.length;
+                                            vertical-alignment: center;
+                                        }
+                                        Hint {
+                                            text: "原始记录按时间倒序；四阶段按 requestId 关联";
+                                            horizontal-stretch: 1;
+                                            wrap: no-wrap;
+                                            overflow: elide;
+                                        }
+                                        Rectangle {
+                                            height: 28px;
+                                            width: status-pill-text.preferred-width + 28px;
+                                            border-radius: 14px;
+                                            border-width: 1.5px;
+                                            border-color: DesignTokens.cocoa;
+                                            background: root.danmaku-connected ? DesignTokens.mint : DesignTokens.butter;
+                                            status-pill-text := Label {
+                                                text: root.danmaku-status-label;
+                                                font-size: 11px;
+                                                font-weight: 700;
+                                                color: DesignTokens.cocoa;
+                                                horizontal-alignment: center;
+                                                max-width: 220px;
+                                                overflow: elide;
+                                            }
+                                        }
+                                    }
+                                    Rectangle {
+                                        height: 36px;
+                                        border-radius: 18px;
+                                        border-width: 1.5px;
+                                        border-color: DesignTokens.line;
+                                        background: DesignTokens.subtle;
+                                        HorizontalLayout {
+                                            padding: 4px;
+                                            spacing: 3px;
+                                            for filter[index] in [
+                                                { value: "all", caption: "全部" },
+                                                { value: "request", caption: "点歌" },
+                                                { value: "blocked", caption: "规则拦截" },
+                                                { value: "auto", caption: "自动通过" },
+                                                { value: "review", caption: "待人工" },
+                                                { value: "queued", caption: "已入队" },
+                                                { value: "rejected", caption: "已拒绝" },
+                                                { value: "connection", caption: "连接异常" }
+                                            ] : Rectangle {
+                                                horizontal-stretch: 1;
+                                                border-radius: 14px;
+                                                border-width: 1.5px;
+                                                border-color: root.danmaku-filter == filter.value ? DesignTokens.cocoa : transparent;
+                                                background: root.danmaku-filter == filter.value ? DesignTokens.paper
+                                                    : danmaku-filter-touch.has-hover ? DesignTokens.selected : transparent;
+                                                accessible-role: button;
+                                                accessible-label: filter.caption;
+                                                accessible-action-default => { danmaku-filter-touch.clicked(); }
+                                                Label {
+                                                    text: filter.value == "all" ? filter.caption + " " + root.all-danmaku-event.length : filter.caption;
+                                                    font-size: 11px;
+                                                    font-weight: root.danmaku-filter == filter.value ? 700 : 600;
+                                                    color: root.danmaku-filter == filter.value ? DesignTokens.ink : DesignTokens.sub;
+                                                    horizontal-alignment: center;
+                                                    overflow: elide;
+                                                }
+                                                danmaku-filter-touch := TouchArea {
+                                                    mouse-cursor: pointer;
+                                                    clicked => {
+                                                        root.danmaku-filter = filter.value;
+                                                        full-events.content-y = 0px;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    HorizontalLayout {
+                                        spacing: 8px;
+                                        TextField {
+                                            horizontal-stretch: 1;
+                                            min-width: 0px;
+                                            search: true;
+                                            text <=> root.danmaku-search;
+                                            placeholder: "搜索昵称 / 原文 / 歌名 / 请求 ID";
+                                            edited => { full-events.content-y = 0px; }
+                                        }
+                                        ToggleField {
+                                            width: 152px;
+                                            controlled: true;
+                                            label: "仅看点歌请求";
+                                            checked: root.requests-only;
+                                            toggled => {
+                                                root.requests-only = !root.requests-only;
+                                                full-events.content-y = 0px;
+                                            }
+                                        }
+                                        ActionButton {
+                                            label: "待审核 " + root.pending-count + " →";
+                                            selected: root.pending-count > 0;
+                                            clicked => { root.tab = 12; }
+                                        }
                                     }
                                 }
                             }
-                            if root.danmaku-event-model.length == 0 : Hint { text: root.requests-only ? "暂无点歌指令" : "收到弹幕后，将在这里展示处理过程。"; vertical-stretch: 1; horizontal-alignment: center; }
-                            full-events := ScrollView {
-                                visible: root.danmaku-event-model.length > 0; vertical-stretch: root.danmaku-event-model.length > 0 ? 1 : 0;
-                                min-height: 0px; horizontal-scrollbar-policy: always-off; content-width: self.visible-width;
+                            if root.danmaku-filter != "all" || root.danmaku-search != "" || root.requests-only : HorizontalLayout {
+                                height: 28px;
+                                spacing: 8px;
+                                Hint {
+                                    text: root.danmaku-search != "" ? "搜索：" + root.danmaku-search
+                                        : root.danmaku-filter == "connection" ? "当前连接状态：" + (root.danmaku-state == "" ? "未记录" : root.danmaku-state)
+                                        : "仅显示符合当前筛选的弹幕事件";
+                                    horizontal-stretch: 1;
+                                    overflow: elide;
+                                    wrap: no-wrap;
+                                }
+                                ActionButton {
+                                    label: "清除筛选";
+                                    quiet: true;
+                                    compact: true;
+                                    clicked => {
+                                        root.danmaku-filter = "all";
+                                        root.danmaku-search = "";
+                                        root.requests-only = false;
+                                    }
+                                }
+                            }
+                            Rectangle {
+                                vertical-stretch: 1;
+                                min-height: 0px;
+                                border-radius: 24px;
+                                border-width: 2px;
+                                border-color: DesignTokens.cocoa;
+                                background: DesignTokens.paper;
+                                drop-shadow-offset-y: 4px;
+                                drop-shadow-blur: 0px;
+                                drop-shadow-color: DesignTokens.cocoa;
                                 VerticalLayout {
-                                    alignment: start; spacing: 8px;
-                                    for ev in root.danmaku-event-model : Rectangle {
-                                        border-radius: 12px; background: ev.song-request ? DesignTokens.selected : DesignTokens.subtle;
+                                    padding: 12px;
+                                    spacing: 10px;
+                                    HorizontalLayout {
+                                        height: 26px;
+                                        spacing: 8px;
+                                        SectionTitle { text: "事件流"; vertical-alignment: center; }
+                                        Hint { text: root.danmaku-event-model.length + " 条"; }
+                                        Rectangle { horizontal-stretch: 1; }
+                                        Hint { text: "点歌 / 挂起·恢复 / 普通弹幕同流，来源可区分"; wrap: no-wrap; overflow: elide; }
+                                    }
+                                    Rectangle {
+                                        height: 32px;
+                                        border-radius: 16px;
+                                        border-width: 1.5px;
+                                        border-color: DesignTokens.line;
+                                        background: DesignTokens.subtle;
                                         HorizontalLayout {
-                                            padding: 16px; spacing: 16px;
-                                            VerticalLayout {
-                                                preferred-width: 0px; min-width: 0px; horizontal-stretch: 4; alignment: start; spacing: 8px;
-                                                Hint { text: ev.time + "  ·  " + ev.label; color: ev.song-request ? DesignTokens.accent : DesignTokens.sub; }
-                                                Label { text: ev.raw == "" ? ev.text : ev.raw; wrap: char-wrap; font-weight: 600; }
-                                                Hint { text: ev.meta; wrap: char-wrap; }
+                                            padding-left: 14px;
+                                            padding-right: 14px;
+                                            spacing: 14px;
+                                            for stage in ["原始事件", "识别结果", "规则命中", "最终动作"] : Hint {
+                                                text: stage;
+                                                color: DesignTokens.sub;
+                                                font-size: 10px;
+                                                preferred-width: 0px;
+                                                horizontal-stretch: stage == "原始事件" ? 4 : 3;
                                             }
-                                            for value[j] in [ev.recognition, ev.rule-hit, ev.final-action == "" ? ev.decision : ev.final-action] : Label {
-                                                text: value == "" ? "未记录" : value; preferred-width: 0px; min-width: 0px; horizontal-stretch: 3;
-                                                vertical-alignment: center; wrap: char-wrap; color: j == 2 && ev.song-request ? DesignTokens.accent : DesignTokens.sub;
+                                        }
+                                    }
+                                    if root.danmaku-event-model.length == 0 : VerticalLayout {
+                                        vertical-stretch: 1;
+                                        alignment: center;
+                                        spacing: 8px;
+                                        Label {
+                                            text: root.danmaku-search != "" ? "没有匹配的弹幕"
+                                                : root.requests-only ? "暂无点歌指令"
+                                                : root.danmaku-filter == "connection" ? "暂无连接异常事件"
+                                                : "暂无弹幕事件";
+                                            font-family: "ZCOOL KuaiLe";
+                                            font-size: 22px;
+                                            horizontal-alignment: center;
+                                        }
+                                        Hint {
+                                            text: root.danmaku-search != "" ? "换个关键词，或清除搜索条件"
+                                                : root.requests-only ? "关闭「仅看点歌请求」可查看普通弹幕"
+                                                : root.danmaku-filter == "connection" ? "当前弹幕状态：" + (root.danmaku-state == "" ? "未记录" : root.danmaku-state)
+                                                : "收到弹幕后，会在这里显示四阶段处理过程";
+                                            horizontal-alignment: center;
+                                            wrap: word-wrap;
+                                        }
+                                        if root.danmaku-filter != "all" || root.danmaku-search != "" || root.requests-only : ActionButton {
+                                            label: "清除筛选";
+                                            selected: true;
+                                            clicked => {
+                                                root.danmaku-filter = "all";
+                                                root.danmaku-search = "";
+                                                root.requests-only = false;
+                                            }
+                                        }
+                                    }
+                                    full-events := ScrollView {
+                                        visible: root.danmaku-event-model.length > 0;
+                                        vertical-stretch: root.danmaku-event-model.length > 0 ? 1 : 0;
+                                        min-height: 0px;
+                                        horizontal-scrollbar-policy: always-off;
+                                        content-width: self.visible-width;
+                                        VerticalLayout {
+                                            alignment: start;
+                                            spacing: 8px;
+                                            for ev in root.danmaku-event-model : Rectangle {
+                                                border-radius: 18px;
+                                                border-width: 2px;
+                                                border-color: ev.song-request ? DesignTokens.cocoa : DesignTokens.line;
+                                                background: ev.is-rejected ? DesignTokens.pink-soft
+                                                    : ev.is-needs-review ? #FFF9E6
+                                                    : ev.is-queued ? #F4FBF7
+                                                    : ev.song-request ? DesignTokens.selected : DesignTokens.surface;
+                                                drop-shadow-offset-y: ev.song-request ? 2px : 0px;
+                                                drop-shadow-blur: 0px;
+                                                drop-shadow-color: ev.song-request ? DesignTokens.cocoa : transparent;
+                                                HorizontalLayout {
+                                                    padding: 12px;
+                                                    spacing: 14px;
+                                                    VerticalLayout {
+                                                        preferred-width: 0px;
+                                                        min-width: 0px;
+                                                        horizontal-stretch: 4;
+                                                        alignment: start;
+                                                        spacing: 6px;
+                                                        HorizontalLayout {
+                                                            height: 24px;
+                                                            spacing: 6px;
+                                                            Label {
+                                                                text: ev.time;
+                                                                font-family: "Consolas";
+                                                                font-size: 11px;
+                                                                color: DesignTokens.muted;
+                                                            }
+                                                            Rectangle {
+                                                                width: ev-badge.preferred-width + 18px;
+                                                                height: 22px;
+                                                                border-radius: 11px;
+                                                                border-width: 1.5px;
+                                                                border-color: DesignTokens.cocoa;
+                                                                background: ev.is-rejected ? DesignTokens.pink
+                                                                    : ev.is-needs-review ? DesignTokens.butter
+                                                                    : ev.is-auto-approved ? DesignTokens.mint
+                                                                    : ev.is-blocked ? #FFD9E3 : DesignTokens.lilac;
+                                                                ev-badge := Text {
+                                                                    text: ev.label;
+                                                                    font-family: "Microsoft YaHei UI";
+                                                                    font-size: 10px;
+                                                                    font-weight: 700;
+                                                                    color: DesignTokens.cocoa;
+                                                                    horizontal-alignment: center;
+                                                                    vertical-alignment: center;
+                                                                }
+                                                            }
+                                                            Hint {
+                                                                text: ev.meta;
+                                                                horizontal-stretch: 1;
+                                                                min-width: 0px;
+                                                                wrap: no-wrap;
+                                                                overflow: elide;
+                                                            }
+                                                        }
+                                                        Label {
+                                                            text: ev.raw == "" ? ev.text : ev.raw;
+                                                            wrap: char-wrap;
+                                                            font-weight: 700;
+                                                            font-size: 14px;
+                                                        }
+                                                        if ev.is-blocked : Hint { text: ev.rule-hit == "" ? "规则拦截" : ev.rule-hit; color: #A05602; font-weight: 700; }
+                                                    }
+                                                    for value[j] in [ev.recognition, ev.rule-hit, ev.final-action == "" ? ev.decision : ev.final-action] : VerticalLayout {
+                                                        preferred-width: 0px;
+                                                        min-width: 0px;
+                                                        horizontal-stretch: 3;
+                                                        alignment: center;
+                                                        spacing: 4px;
+                                                        Hint {
+                                                            text: j == 0 ? "识别结果" : j == 1 ? "规则命中" : "最终动作";
+                                                            color: DesignTokens.muted;
+                                                            font-size: 10px;
+                                                        }
+                                                        Label {
+                                                            text: value == "" ? "未记录" : value;
+                                                            vertical-alignment: center;
+                                                            wrap: char-wrap;
+                                                            color: j == 2 && ev.song-request ? DesignTokens.accent : DesignTokens.sub;
+                                                            font-weight: j == 2 ? 700 : 400;
+                                                            font-size: 12px;
+                                                        }
+                                                    }
+                                                }
                                             }
                                         }
                                     }
